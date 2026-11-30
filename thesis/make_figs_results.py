@@ -85,3 +85,15 @@ ax.set_xlabel("気温 [℃]"); ax.set_ylabel("相対湿度 [%]"); ax.legend(font
 ax.set_title("q = 12.9 × (34 − 湿球温度)。よく当たる位置、服の内側 34 ℃ の場合", fontsize=9)
 fig.tight_layout(); fig.savefig(FIG / "fig9_map.png", dpi=150); plt.close(fig)
 print("map ok")
+
+# 図6-z：回ごとの h と気象庁の風速・日射
+W = pd.read_csv(OUT / "weather_h_by_run.csv")
+cols = dict(zip(sorted(W.date.unique()), plt.cm.tab10.colors))
+fig, ax = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+for a, c, xl in [(ax[0], "wind", "噴霧中の平均風速（気象庁 大阪）[m/s]"), (ax[1], "rad_MJ", "全天日射量（気象庁 大阪）[MJ/(m²·h)]")]:
+    for d, g in W.groupby("date"):
+        a.scatter(g[c], g.h_front, color=cols[d], s=30, label=d[5:])
+    a.set_xlabel(xl)
+ax[0].set_ylabel("回ごとの h（前側4位置）[W/(m²K)]"); ax[1].legend(fontsize=8, ncol=2)
+fig.tight_layout(); fig.savefig(FIG / "fig6_weather.png", dpi=150); plt.close(fig)
+print("weather ok")
