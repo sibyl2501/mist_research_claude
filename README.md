@@ -18,6 +18,9 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python pandas n
 .venv/bin/python 05_indoor.py        # 室内測定
 .venv/bin/python 06_wetbulb.py       # 湿球温度差モデル
 .venv/bin/python 07_inner_model.py   # 容器側の熱収支モデル vs ChatGPT式
+.venv/bin/python 09_h_wet.py          # 噴霧中の熱流束と h(Ts − Twb)
+.venv/bin/python 10_persistence.py    # 停止後の持続
+.venv/bin/python 11_checks.py         # 送風だけの区間、9/26での検証
 .venv/bin/python 08_figures.py       # 報告書の図
 cd report && quarto render report.qmd
 ```

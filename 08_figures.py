@@ -132,3 +132,49 @@ b2.set_xticks(x, [f"P{j}" for j in x]); b2.set_ylabel("W/(m²·K)")
 b2.set_title("容器〜センサー間の熱コンダクタンス", fontsize=9.5); b2.legend(fontsize=7.5)
 fig.tight_layout(); fig.savefig(FIG / "E_inner_model.png", dpi=150); plt.close(fig)
 print("done")
+
+# ---- 図F: 噴霧中の熱流束と、湿球温度差・気温差 ----
+M = pd.read_csv(ROOT / "claude_work/out/mist_phase_points.csv")
+s = M.groupby(["date", "run", "pos"]).agg(q=("q", "median"), Ts=("Ts", "median"), Twb=("Twb", "first"), Ta=("Ta", "first")).reset_index()
+hp = pd.read_csv(ROOT / "claude_work/out/h_wet_by_pos.csv")
+fig, ax = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
+cols = dict(zip(sorted(s.date.unique()), C8))
+ex = s[s.pos.isin(EXPO)]
+for dd, g in ex.groupby("date"):
+    ax[0].scatter(g.Ts - g.Twb, g.q, color=cols[dd], s=18, label=dd[5:])
+    ax[1].scatter(g.Ts - g.Ta, g.q, color=cols[dd], s=18, label=dd[5:])
+hh = np.sum((ex.Ts - ex.Twb) * ex.q) / np.sum((ex.Ts - ex.Twb) ** 2)
+xx = np.linspace(0, 16, 10)
+ax[0].plot(xx, hh * xx, "k--", lw=1, label=f"q = {hh:.1f}·(Ts − Twb)")
+ax[0].set_xlabel("センサー温度 − 外気の湿球温度  [K]"); ax[0].set_xlim(0, 16)
+ax[1].axvline(0, color="k", lw=0.8)
+ax[1].set_xlabel("センサー温度 − 外気の気温  [K]")
+ax[1].text(-2.9, 15, "← 服の内側が気温より冷たいのに\n　 熱が外へ流れている", fontsize=9)
+ax[0].set_ylabel("噴霧中の熱流束 [W/m²]（基準を引かない値）")
+ax[0].set_title("湿球温度との差：右上がり（ただし回ごとのばらつきは大きい）", fontsize=10)
+ax[1].set_title("気温との差：関係が見えない。左半分は服の内側が気温より冷たい", fontsize=10)
+for a in ax:
+    a.set_ylim(0, None); a.legend(fontsize=8)
+fig.suptitle("露出側4位置 × 32回（噴霧開始2分後〜停止の中央値）", fontsize=10)
+fig.tight_layout(); fig.savefig(FIG / "F_hwet.png", dpi=150); plt.close(fig)
+
+# ---- 図G: 停止後の持続 ----
+cv = pd.read_csv(ROOT / "claude_work/out/persistence_curves.csv")
+P = pd.read_csv(ROOT / "claude_work/out/persistence.csv")
+ok = P[(P.excess_end > 20)][["date", "run", "pos"]]
+cv = cv.merge(ok, on=["date", "run", "pos"])
+cv["tb"] = (cv.t_min * 2).round() / 2
+fig, ax = plt.subplots(1, 2, figsize=(12, 4.3), sharey=True)
+for a, months, ttl in [(ax[0], ("2025-08",), "8月（8/18・8/22）"), (ax[1], ("2025-09",), "9月（9/06〜9/27）")]:
+    c = cv[cv.date.str[:7].isin(months)]
+    for pos_set, col, lab in [([1, 2], "tab:blue", "A前（P1, P2）"), ([7, 8], "tab:red", "B後（P7, P8）"), ([3, 4, 5, 6], "tab:gray", "陰側（P3〜P6）")]:
+        cc = c[c.pos.isin(pos_set)].groupby("tb").frac
+        m = cc.median(); lo = cc.quantile(0.25); hi = cc.quantile(0.75)
+        m = m[m.index <= 10]; lo = lo[m.index]; hi = hi[m.index]
+        a.plot(m.index, m.values, color=col, lw=1.8, label=lab)
+        a.fill_between(m.index, lo.values, hi.values, color=col, alpha=0.12)
+    a.axhline(0, color="k", lw=0.8); a.set_xlabel("噴霧停止からの時間 [分]"); a.set_title(ttl, fontsize=10)
+    a.set_xlim(0, 10); a.legend(fontsize=8)
+ax[0].set_ylabel("熱流束の超過分の残存率\n（停止直前 = 1、噴霧前 = 0）")
+fig.tight_layout(); fig.savefig(FIG / "G_persistence.png", dpi=150); plt.close(fig)
+print("F, G done")
