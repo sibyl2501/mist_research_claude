@@ -1,0 +1,29 @@
+# PDF（Typst）で出すときの追加設定
+#   quarto render thesis --profile pdf --to typst
+# ふだんの render（html・docx）には影響しない。
+project:
+  # ../fig の図を thesis/_fig にコピーする（Typst はプロジェクトの外のファイルを読めないため）
+  pre-render: prepare_pdf_figs.py
+
+language:
+  # 柱（ページ上の見出し）を「チャプター 1. 序論」ではなく「1. 序論」にする（ゼロ幅スペース）
+  crossref-ch-prefix: "\u200B"
+
+format:
+  typst:
+    papersize: a4
+    # 参考文献を「参考文献」の章に出す（Typst 標準の文献処理だと文書の最後に別に出るため）
+    citeproc: true
+    toc: true
+    toc-depth: 2
+    include-in-header:
+      text: |
+        // 欧文は Libertinus Serif、和文は明朝（Mac はヒラギノ明朝、無ければ Noto Serif JP、IPA 明朝の順）
+        #set text(font: ("Libertinus Serif", "Hiragino Mincho ProN", "Noto Serif JP", "IPAMincho", "IPAexMincho", "IPAGothic"), lang: "ja", region: "jp")
+        // 長い表がページをまたげるようにする（まとめて次のページに送られて空白ができるのを防ぐ）
+        #show figure: set block(breakable: true)
+        // 表の中は両端そろえにしない（狭い列で字間が広がるのを防ぐ）
+        #show table: set par(justify: false)
+    include-before-body:
+      text: |
+        #set text(size: 10.5pt)

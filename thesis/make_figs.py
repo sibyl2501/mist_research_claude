@@ -59,10 +59,29 @@ def save(fig, name):
     print("fig:", name)
 
 
+def _width(s):
+    """表示幅（全角は2）。数式は4とみなす"""
+    import re
+    import unicodedata
+    s = re.sub(r"\$[^$]*\$", "xxxx", str(s))
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in s.strip())
+
+
 def write_table(name, df, align=None):
+    """pipe table を書く。区切り行の「-」の数を列の中身の幅に比例させ、列幅の配分を決める"""
     cols = list(df.columns)
     align = align or ["---"] * len(cols)
-    lines = ["| " + " | ".join(cols) + " |", "|" + "|".join(align) + "|"]
+    seps = []
+    for c, a in zip(cols, align):
+        w = max([_width(c)] + [_width(v) for v in df[c]])
+        k = max(4, round(min(w, 40) / 2))
+        d = "-" * k
+        if a.startswith(":"):
+            d = ":" + d[1:]
+        if a.endswith(":"):
+            d = d[:-1] + ":"
+        seps.append(d)
+    lines = ["| " + " | ".join(cols) + " |", "|" + "|".join(seps) + "|"]
     for _, r in df.iterrows():
         lines.append("| " + " | ".join(str(v) for v in r.values) + " |")
     (TABLES / name).write_text("\n".join(lines) + "\n", encoding="utf-8")

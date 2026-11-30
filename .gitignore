@@ -4,3 +4,4 @@ __pycache__/
 report/report_files/
 thesis/_book/
 thesis/.quarto/
+thesis/_fig/
