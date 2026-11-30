@@ -43,8 +43,8 @@ R.to_csv(ROOT / "claude_work/out/persistence.csv", index=False)
 pd.concat(curves).to_csv(ROOT / "claude_work/out/persistence_curves.csv", index=False)
 pd.set_option("display.width", 200)
 ex = R[R.pos.isin([1, 2, 7, 8]) & (R.excess_end > 20)].copy()
-ex["box"] = np.where(ex.pos.isin([1, 2]), "A前(P1,P2)", "B後(P7,P8)")
-print("露出側: 終了直前の超過分に対する停止後の残存率（中央値）")
+ex["box"] = np.where(ex.pos.isin([1, 2]), "A前(P1,P2)", "B前(P7,P8)")
+print("前側: 終了直前の超過分に対する停止後の残存率（中央値）")
 print(ex.groupby("box")[["frac_1min", "frac_3min", "frac_5min", "frac_8min"]].median().round(2))
 print(ex.groupby(["date", "box"])[["frac_3min", "frac_5min"]].median().unstack().round(2))
 print("停止後10分の超過熱量 / 噴霧中の超過熱量")
@@ -52,7 +52,7 @@ ex["ratio"] = ex.E_post10_kJ / ex.E_mist_kJ
 print(ex.groupby("box")[["E_mist_kJ", "E_post10_kJ", "ratio"]].median().round(2))
 # 同じ回の A と B の対比較（位置平均）
 pv = ex.groupby(["date", "run", "box"]).frac_5min.mean().unstack().dropna()
-print("同じ回で B後 > A前 だった回:", int((pv.iloc[:, 1] > pv.iloc[:, 0]).sum()), "/", len(pv),
+print("同じ回で B前 > A前 だった回:", int((pv.iloc[:, 1] > pv.iloc[:, 0]).sum()), "/", len(pv),
       " 差の中央値:", round((pv.iloc[:, 1] - pv.iloc[:, 0]).median(), 2))
 # 乾き方と外気の乾燥度
 evl = ex.groupby(["date", "run"]).agg(f5=("frac_5min", "mean"), Twb=("Twb", "first"), Ta=("Ta", "first"), VPD=("VPD", "first")).dropna()

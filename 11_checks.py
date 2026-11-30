@@ -47,6 +47,6 @@ for a, b in ON:
                          q=w[f"q{j}"].median(), Ts=Ts, pred=hp.loc[j, "h_wet"] * (Ts - Twb)))
 r = pd.DataFrame(rows)
 r.to_csv(ROOT / "claude_work/out/holdout_0926.csv", index=False)
-for grp, sel in [("露出側", r.pos.isin([1, 2, 7, 8])), ("陰側", r.pos.isin([3, 4, 5, 6]))]:
+for grp, sel in [("前側", r.pos.isin([1, 2, 7, 8])), ("後側", r.pos.isin([3, 4, 5, 6]))]:
     e = r[sel]
     print(f"9/26 {grp}: 実測 {e.q.mean():.0f} / 予測 {e.pred.mean():.0f} W/m2, RMSE {np.sqrt(((e.q-e.pred)**2).mean()):.0f}")

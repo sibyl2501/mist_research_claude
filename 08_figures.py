@@ -36,7 +36,7 @@ for a in ax:
     a.axvspan(e.t_on, e.t_off, color="tab:blue", alpha=0.1)
 ax[0].set_ylabel("熱流束 [W/m²]"); ax[1].set_ylabel("温度 [°C]"); ax[2].set_ylabel("温度 [°C]")
 ax[0].legend(ncol=4, fontsize=7.5, loc="upper right"); ax[1].legend(fontsize=8, loc="lower right"); ax[2].legend(fontsize=8, ncol=2, loc="lower right")
-ax[0].set_title("9月19日 第4回（10分噴霧、青帯＝噴霧中）。実線＝露出側、破線＝陰側")
+ax[0].set_title("9月19日 第4回（10分噴霧、青帯＝噴霧中）。実線＝前側（ファン側）、破線＝後側")
 ax[2].xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
 fig.tight_layout(); fig.savefig(FIG / "A_example_event.png", dpi=150); plt.close(fig)
 
@@ -155,7 +155,7 @@ ax[0].set_title("湿球温度との差：右上がり（ただし回ごとのば
 ax[1].set_title("気温との差：関係が見えない。左半分は服の内側が気温より冷たい", fontsize=10)
 for a in ax:
     a.set_ylim(0, None); a.legend(fontsize=8)
-fig.suptitle("露出側4位置 × 32回（噴霧開始2分後〜停止の中央値）", fontsize=10)
+fig.suptitle("前側4位置 × 32回（噴霧開始2分後〜停止の中央値）", fontsize=10)
 fig.tight_layout(); fig.savefig(FIG / "F_hwet.png", dpi=150); plt.close(fig)
 
 # ---- 図G: 停止後の持続 ----
@@ -167,7 +167,7 @@ cv["tb"] = (cv.t_min * 2).round() / 2
 fig, ax = plt.subplots(1, 2, figsize=(12, 4.3), sharey=True)
 for a, months, ttl in [(ax[0], ("2025-08",), "8月（8/18・8/22）"), (ax[1], ("2025-09",), "9月（9/06〜9/27）")]:
     c = cv[cv.date.str[:7].isin(months)]
-    for pos_set, col, lab in [([1, 2], "tab:blue", "A前（P1, P2）"), ([7, 8], "tab:red", "B後（P7, P8）"), ([3, 4, 5, 6], "tab:gray", "陰側（P3〜P6）")]:
+    for pos_set, col, lab in [([1, 2], "tab:blue", "A前（P1, P2）"), ([7, 8], "tab:red", "B前（P7, P8）"), ([3, 4, 5, 6], "tab:gray", "後側（P3〜P6）")]:
         cc = c[c.pos.isin(pos_set)].groupby("tb").frac
         m = cc.median(); lo = cc.quantile(0.25); hi = cc.quantile(0.75)
         m = m[m.index <= 10]; lo = lo[m.index]; hi = hi[m.index]

@@ -67,7 +67,7 @@ for name, x in models.items():
                 pred[te.index] = np.average(tr.q, weights=tr.w)
             else:
                 pred[te.index] = h_fit(tr, x) * te[x]
-    for grp, sel in [("露出側", M.pos.isin([1, 2, 7, 8])), ("陰側", M.pos.isin([3, 4, 5, 6])), ("全体", M.pos > 0)]:
+    for grp, sel in [("前側", M.pos.isin([1, 2, 7, 8])), ("後側", M.pos.isin([3, 4, 5, 6])), ("全体", M.pos > 0)]:
         e = (M.q - pred)[sel]; ww = M.w[sel]; y = M.q[sel]
         res.append(dict(model=name, group=grp, RMSE=np.sqrt(np.average(e ** 2, weights=ww)),
                         R2=1 - np.average(e ** 2, weights=ww) / np.average((y - np.average(y, weights=ww)) ** 2, weights=ww)))
@@ -95,6 +95,6 @@ for j in range(1, 9):
 o = pd.DataFrame(out)
 o.to_csv(ROOT / "claude_work/out/h_wet_by_pos.csv", index=False)
 print(o.round(3).to_string())
-# 露出側4位置をまとめた h
+# 前側4位置をまとめた h
 s = M[M.pos.isin([1, 2, 7, 8])]
-print("露出側まとめ h =", round(h_fit(s, "x_wb"), 2))
+print("前側まとめ h =", round(h_fit(s, "x_wb"), 2))

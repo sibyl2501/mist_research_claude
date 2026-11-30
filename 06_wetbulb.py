@@ -56,7 +56,7 @@ for name, spec in models.items():
         p[te.index] = fit_predict(tr, te, spec)
     preds[name] = p
     err = f[Y] - p
-    for grp, sel in [("全位置", f.pos > 0), ("露出側 P1,2,7,8", f.pos.isin([1, 2, 7, 8])), ("陰側 P3-6", f.pos.isin([3, 4, 5, 6]))]:
+    for grp, sel in [("全位置", f.pos > 0), ("前側 P1,2,7,8", f.pos.isin([1, 2, 7, 8])), ("後側 P3-6", f.pos.isin([3, 4, 5, 6]))]:
         e = err[sel]
         rows.append(dict(model=name, group=grp, RMSE=np.sqrt((e ** 2).mean()), MAE=e.abs().mean(),
                          R2=1 - (e ** 2).sum() / ((f[Y][sel] - f[Y][sel].mean()) ** 2).sum()))
@@ -87,7 +87,7 @@ print(ks.round(2))
 # 図
 fig, ax = plt.subplots(1, 2, figsize=(13, 5.2))
 cols = dict(zip(sorted(f.date.unique()), plt.cm.tab10.colors))
-for grp, sel, a in [("露出側 P1,P2,P7,P8", f.pos.isin([1, 2, 7, 8]), ax[0]), ("陰側 P3–P6", f.pos.isin([3, 4, 5, 6]), ax[1])]:
+for grp, sel, a in [("前側 P1,P2,P7,P8", f.pos.isin([1, 2, 7, 8]), ax[0]), ("後側 P3–P6", f.pos.isin([3, 4, 5, 6]), ax[1])]:
     e = f[sel].groupby(["date", "run"]).agg(x=("x_Tswb", "mean"), y=(Y, "mean")).reset_index()
     for d, g in e.groupby("date"):
         a.scatter(g.x, g.y, color=cols[d], label=d[5:], s=40)
