@@ -10,9 +10,9 @@ lang: ja
 
 book:
   title: "ミスト噴霧を受けた作業服模擬系の熱流束と湿球温度"
-  subtitle: "卒業論文（下書き 第1版）"
+  subtitle: "卒業論文（下書き 第2版・全章ラフ）"
   author: "著者"
-  date: "2026-11-30"
+  date: "2026-12-01"
   output-file: "thesis_draft"
   chapters:
     - index.qmd

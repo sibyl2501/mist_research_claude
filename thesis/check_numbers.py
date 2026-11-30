@@ -59,10 +59,10 @@ def _lag(date, run, kind):
 
 # (ファイル, 本文の文字列, 計算した値から作った文字列) のリスト
 CHECKS = [
-    ("index.qmd", "6日、32回、8位置", f"{ev.date.nunique()}日、{len(ev)}回、{f.pos.nunique()}位置"),
+    ("index.qmd", "6日・32回・8位置", f"{ev.date.nunique()}日・{len(ev)}回・{f.pos.nunique()}位置"),
     ("index.qmd", "中央値で約95 W/m²", f"中央値で約{f[front].dq_mist.median():.0f} W/m²"),
-    ("index.qmd", "$h \\approx 13$", f"$h \\approx {hp[hp.pos.isin([1, 2, 7, 8])].h_wet.mean():.0f}$"),
-    ("index.qmd", "噴霧中の追加の放熱の約半分", "噴霧中の追加の放熱の約半分" if abs(ratio.median() - 0.5) < 0.1 else "×"),
+    ("index.qmd", "$h$ ≈ 13 W/(m²K)", f"$h$ ≈ {hp[hp.pos.isin([1, 2, 7, 8])].h_wet.mean():.0f} W/(m²K)"),
+    ("index.qmd", "追加の放熱は噴霧中の約半分", "追加の放熱は噴霧中の約半分" if abs(ratio.median() - 0.5) < 0.1 else "×"),
     ("01_intro.qmd", "すべての噴霧回で気温が31 ℃を超えていた",
      "すべての噴霧回で気温が31 ℃を超えていた" if ev[ev.date.isin(["2025-08-18", "2025-08-22", "2025-09-06"])].Ta.min() > 31 else "×"),
     ("02_theory.qmd", "20 ℃で約0.14 kPa/K、30 ℃で約0.24 kPa/K", f"20 ℃で約{dpdT(20):.2f} kPa/K、30 ℃で約{dpdT(30):.2f} kPa/K"),
