@@ -2,3 +2,5 @@
 __pycache__/
 .DS_Store
 report/report_files/
+thesis/_book/
+thesis/.quarto/

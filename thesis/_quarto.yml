@@ -1,0 +1,59 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - figs/*.png
+  # 本文は図を ../fig/ から読む。HTML の本のために、render の後で _book/fig/ にコピーする
+  post-render: copy_figs.py
+
+lang: ja
+
+book:
+  title: "ミスト噴霧を受けた作業服模擬系の熱流束と湿球温度"
+  subtitle: "卒業論文（下書き 第1版）"
+  author: "著者"
+  date: "2026-11-30"
+  output-file: "thesis_draft"
+  chapters:
+    - index.qmd
+    - 01_intro.qmd
+    - 02_theory.qmd
+    - 03_methods.qmd
+    - 04_processing.qmd
+    - 05_result_response.qmd
+    - 06_result_hwet.qmd
+    - 07_result_persistence.qmd
+    - 08_result_apparatus.qmd
+    - 09_discussion.qmd
+    - 10_conclusion.qmd
+    - references.qmd
+  appendices:
+    - 99_appendix.qmd
+
+bibliography: references.bib
+link-citations: true
+
+# 日本語の文の間の改行を空白にしない／HTML で ../fig/ の図を読めるようにする
+filters:
+  - filters.lua
+
+crossref:
+  chapters: true
+
+format:
+  html:
+    theme: cosmo
+    toc-depth: 3
+    number-depth: 3
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    mainfont: "Hiragino Sans"
+  docx:
+    # A4・本文10.5 pt・1ページ40行の参照用ファイル
+    reference-doc: reference.docx
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    number-depth: 3
+    fig-cap-location: bottom
+    tbl-cap-location: top
