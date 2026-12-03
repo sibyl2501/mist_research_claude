@@ -54,9 +54,10 @@ cd report && quarto render report.qmd
 .venv/bin/python 20_fig_0926_day.py     # 図J（9/26 の一日の流れ）
 .venv/bin/python 21_uncertainty_mc.py   # 不確かさのモンテカルロ計算と、日ごとのまとまりを考えた検定（元データも読む）
 .venv/bin/python 22_sensor_order_check.py  # 熱流束センサーの感度定数の並びの確認（05 の室内の結果を使う）
+.venv/bin/python 23_persistence_timing.py  # 停止後の残存率の、噴霧の時刻のずれに対する確かさ（10・15・16 の結果と元データを使う。1分半ほど）
 ```
 
-12〜22 は、01〜11 の出力（`out/features.csv`、`out/mist_phase_points.csv`、`out/indoor_phases.csv`、`out/persistence.csv` など）を使います。
+12〜23 は、01〜11 の出力（`out/features.csv`、`out/mist_phase_points.csv`、`out/indoor_phases.csv`、`out/persistence.csv` など）を使います。
 まとめのメモは `report/` にあります（`0926_baseline_note.md`、`uncertainty_note.md`）。
 
 ## 卒論の下書きを作る
