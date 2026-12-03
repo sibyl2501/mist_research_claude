@@ -48,16 +48,26 @@ cvd = (tab.std(axis=1) / tab.mean(axis=1))
 print("日間の変動係数:", cvd.round(2).to_dict())
 tab.to_csv(ROOT / "claude_work/out/h_wet_by_day.csv")
 
+def ab_fit(s, x):
+    """切片つきの重み付き最小二乗 q = a + b x"""
+    sw = np.sqrt(s.w.values)
+    A = np.c_[np.ones(len(s)), s[x].values] * sw[:, None]
+    return np.linalg.lstsq(A, s.q.values * sw, rcond=None)[0]
+
+
 # 1日抜きの交差検証（噴霧中の絶対熱流束）
+# 切片つきの2行は、原点を通るという仮定に結果が左右されないかの確認（2026-12-03 追加）
 models = {
-    "位置ごとの平均値": None,
-    "h(Ts − Twb)  湿球": "x_wb",
-    "h(Ts − Ta)  気温": "x_db",
-    "(Tin − Twb)/R  噴霧中Ts不要": "x_in_wb",
-    "(Tin − Ta)/R  噴霧中Ts不要": "x_in_db",
+    "位置ごとの平均値": (None, False),
+    "h(Ts − Twb)  湿球": ("x_wb", False),
+    "h(Ts − Ta)  気温": ("x_db", False),
+    "(Tin − Twb)/R  噴霧中Ts不要": ("x_in_wb", False),
+    "(Tin − Ta)/R  噴霧中Ts不要": ("x_in_db", False),
+    "a + h(Ts − Twb)  湿球・切片つき": ("x_wb", True),
+    "a + h(Ts − Ta)  気温・切片つき": ("x_db", True),
 }
 res = []
-for name, x in models.items():
+for name, (x, icpt) in models.items():
     pred = pd.Series(index=M.index, dtype=float)
     for day in M.date.unique():
         for j in range(1, 9):
@@ -65,6 +75,9 @@ for name, x in models.items():
             te = M[(M.date == day) & (M.pos == j)]
             if x is None:
                 pred[te.index] = np.average(tr.q, weights=tr.w)
+            elif icpt:
+                a, b = ab_fit(tr, x)
+                pred[te.index] = a + b * te[x]
             else:
                 pred[te.index] = h_fit(tr, x) * te[x]
     for grp, sel in [("前側", M.pos.isin([1, 2, 7, 8])), ("後側", M.pos.isin([3, 4, 5, 6])), ("全体", M.pos > 0)]:

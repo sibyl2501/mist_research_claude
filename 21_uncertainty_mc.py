@@ -9,11 +9,15 @@
   S3 熱流束のゼロ点：位置ごとに、室内の2日で測ったゼロ点の範囲（−2.0〜−11.1 W/m²）から一様に選んで補正する
   S4 湿球温度：日ごとに、気温 ±0.3 ℃・相対湿度 ±3%（標準偏差）の温湿度計の誤差と、Stull の式の誤差（標準偏差 0.35 K）
   S4b 湿球温度（悲観的）：気温 ±0.5 ℃・相対湿度 ±5%
-  S5 時刻：日ごとに ±20秒（一様分布）。噴霧の終わりが早かった場合は、区間の終わりの点を除く
+  S5 時刻：日ごとに ±20秒（一様分布）。噴霧の開始と停止を同じだけずらし、元データから区間（開始2分後〜停止10秒前）を切り直す
+  S5b 時刻（回ごと）：開始と停止を、回ごとに別々に ±20秒ずらして切り直す（悲観的。メモと熱流束の変化のずれは、
+      日ごとの中央値からほとんど数秒以内なので、これは大きめの見積もり）
   ALL  S1〜S5 を同時に
   ALL+U  ALL に、熱流束センサー自身の熱抵抗による過小評価（Ducharme ら 1990）を加える：
          測った熱流束は真の値の (1 − u) 倍、u は 0〜35% の一様分布（全センサー共通）
-対象：09_h_wet.py と同じ噴霧中の点（out/mist_phase_points.csv、晴れの6日、開始2分後〜停止10秒前の10秒値）
+対象：09_h_wet.py と同じ噴霧中の点（out/mist_phase_points.csv、晴れの6日、開始2分後〜停止10秒前の10秒値）。
+時刻をずらせるよう、09_h_wet.py と同じ方法で、区間の前後に20秒の余白をつけて元データから切り出し直す
+（2026-12-03 修正：以前の S5 は、切り出し済みの点から停止側の点を落とすだけで、開始側のずれと、遅れる向きのずれを扱っていなかった）。
 
 後半では、日ごとのまとまりを考えた検定をする（同じ日の回は似るので、回を独立とみなした p 値は高めに出る）：
   停止5分後の残存率と日射、回ごとの h と日射・風速について、日単位のブートストラップと、日の平均どうしの順位相関の正確な並べ替え検定。
@@ -28,32 +32,74 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from mistlib import ROOT, S, wet_bulb
+from mistlib import ROOT, S, read_gl820, read_gl840, wet_bulb
 
 OUT, FIG = ROOT / "claude_work/out", ROOT / "claude_work/fig"
 rng = np.random.default_rng(20261203)
 N_DRAW = 5000
 FRONT = np.array([1, 2, 7, 8])
 
-M = pd.read_csv(OUT / "mist_phase_points.csv", parse_dates=["time"])
-M = M.sort_values(["date", "run", "pos", "time"]).reset_index(drop=True)
+SHIFT = 20  # 時刻をずらす最大の幅 [秒]
+
+
+def load_points():
+    """09_h_wet.py と同じ切り出しを、区間の前後に SHIFT 秒の余白をつけて行う。
+    rel_on・rel_off は、補正後の噴霧開始・停止からの時間 [秒]"""
+    M0 = pd.read_csv(OUT / "mist_phase_points.csv")
+    f = pd.read_csv(OUT / "features.csv", parse_dates=["t_on", "t_off"])
+    ev = f.groupby(["date", "run"]).agg(t_on=("t_on", "first"), t_off=("t_off", "first"), Twb=("Twb", "first"),
+                                         Ta=("Ta", "first"), RH=("RH", "first")).reset_index()
+    ev = ev[ev.date.isin(M0.date.unique())]
+    rows = []
+    for date, g in ev.groupby("date"):
+        d = read_gl840(date).resample("10s").median()
+        gi = read_gl820(date).resample("10s").median()
+        for _, e in g.iterrows():
+            w = d[e.t_on + pd.Timedelta(seconds=120 - SHIFT): e.t_off + pd.Timedelta(seconds=-10 + SHIFT)]
+            wi = gi.reindex(w.index, method="nearest")
+            for j in range(1, 9):
+                rows.append(pd.DataFrame({"time": w.index, "date": date, "run": e.run, "pos": j,
+                                          "q": w[f"q{j}"].values, "Ts": w[f"T{j}"].values, "Tin": wi[f"CH{j}"].values,
+                                          "Twb": e.Twb, "Ta": e.Ta, "RH": e.RH,
+                                          "rel_on": (w.index - e.t_on).total_seconds(),
+                                          "rel_off": (w.index - e.t_off).total_seconds()}))
+    E = pd.concat(rows).dropna().sort_values(["date", "run", "pos", "time"]).reset_index(drop=True)
+    # 余白を除いた点が mist_phase_points.csv と一致することを確かめる
+    b = E[(E.rel_on >= 120) & (E.rel_off <= -10)]
+    assert len(b) == len(M0) and np.allclose(b.q.sum(), M0.q.sum()), (len(b), len(M0))
+    return E
+
+
+M = load_points()
 days = sorted(M.date.unique()); D = len(days)
 day_id = M.date.map({d: i for i, d in enumerate(days)}).values
 pos_id = M.pos.values - 1
 is_front = np.isin(M.pos.values, FRONT)
-w = M.w.values
 q0, Ts, Ta0, RH0 = M.q.values, M.Ts.values, M.Ta.values, M.RH.values
-rank_end = M.groupby(["date", "run", "pos"]).cumcount(ascending=False).values  # 区間の終わりから何点目か
+rel_on, rel_off = M.rel_on.values, M.rel_off.values
+grp_id = M.groupby(["date", "run", "pos"]).ngroup().values
 runs = M[["date", "run", "Ta", "RH"]].drop_duplicates(["date", "run"]).reset_index(drop=True)
 run_key = pd.MultiIndex.from_frame(M[["date", "run"]])
 run_idx = pd.MultiIndex.from_frame(runs[["date", "run"]]).get_indexer(run_key)
 run_day = runs.date.map({d: i for i, d in enumerate(days)}).values
+KEEP0 = (rel_on >= 120) & (rel_off <= -10)  # 今の解析の区間（開始2分後〜停止10秒前）
+
+
+def weights(keep):
+    """09_h_wet.py と同じく、回 × 位置ごとの点の数の逆数で重みをつける"""
+    n = np.bincount(grp_id[keep], minlength=grp_id.max() + 1)
+    w = np.zeros(len(keep))
+    w[keep] = 1.0 / n[grp_id[keep]]
+    return w
+
+
+w = weights(KEEP0)
 ind = pd.read_csv(OUT / "indoor_phases.csv").drop_duplicates(["date", "pos"])
 Z_LO = ind.groupby("pos").zero.min().reindex(range(1, 9)).values
 Z_HI = ind.groupby("pos").zero.max().reindex(range(1, 9)).values
 
 
-def analyse(q, Twb, Ta, keep):
+def analyse(q, Twb, Ta, keep, w=w):
     """1回分の解析。09_h_wet.py と同じ重み付きの原点を通る比例と、1日抜きの交差検証"""
     k = keep
     out = {}
@@ -84,7 +130,7 @@ def analyse(q, Twb, Ta, keep):
 
 
 def draw(sc):
-    on = lambda f: sc in (f, "ALL", "ALL+U") or (f == "S4" and sc == "S4b")
+    on = lambda f: sc in (f, "ALL", "ALL+U") or (f == "S4" and sc == "S4b") or (f == "S5" and sc == "S5b")
     scale = np.ones(8)
     if on("S1"):
         scale *= S / S[rng.permutation(8)]  # q = V/S → 別の S で割り直す
@@ -102,23 +148,28 @@ def draw(sc):
         rh_r = np.clip(runs.RH.values + dR[run_day], 5, 99)
         twb_r = wet_bulb(ta_r, rh_r) + dS[run_day]
         Ta, Twb = ta_r[run_idx], twb_r[run_idx]
-    keep = np.ones(len(M), bool)
+    keep, ww = KEEP0, w
     if on("S5"):
-        dt = rng.uniform(-20, 20, D)
-        ndrop = np.where(dt < -10, np.ceil((-dt - 10) / 10), 0).astype(int)
-        keep = rank_end >= ndrop[day_id]
-    r = analyse(q, Twb, Ta, keep)
+        # 本当の開始・停止が t + d だったとして、区間 [開始 + d + 120 s, 停止 + d − 10 s] を切り直す
+        if sc == "S5b":
+            d_on = rng.uniform(-SHIFT, SHIFT, len(runs))[run_idx]
+            d_off = rng.uniform(-SHIFT, SHIFT, len(runs))[run_idx]
+        else:
+            d_on = d_off = rng.uniform(-SHIFT, SHIFT, D)[day_id]
+        keep = (rel_on >= 120 + d_on) & (rel_off <= -10 + d_off)
+        ww = weights(keep)
+    r = analyse(q, Twb, Ta, keep, ww)
     r["u"] = u
     return r
 
 
-base = analyse(q0, M.Twb.values, Ta0, np.ones(len(M), bool))
+base = analyse(q0, M.Twb.values, Ta0, KEEP0)
 print("基準（今の解析）：h 前側 %.2f、後側 %.2f、R² 湿球 前 %.2f 後 %.2f、気温 前 %.2f 後 %.2f" % (
     base["h_前側"], base["h_後側"], base["R2_wb_前側"], base["R2_wb_後側"], base["R2_db_前側"], base["R2_db_後側"]))
 print("日ごとの h（前側）:", [round(base[f"h_前側_{d}"], 1) for d in days])
 
 SCEN = {"S1": "感度定数の対応", "S2": "感度定数の校正 ±5%", "S3": "ゼロ点", "S4": "湿球温度", "S4b": "湿球温度（悲観的）",
-        "S5": "時刻 ±20秒", "ALL": "すべて同時", "ALL+U": "すべて＋センサーの過小評価"}
+        "S5": "時刻 ±20秒", "S5b": "時刻（回ごと・開始と停止を別々）", "ALL": "すべて同時", "ALL+U": "すべて＋センサーの過小評価"}
 rows = []
 for sc in SCEN:
     n = N_DRAW if sc.startswith("ALL") else 2000
@@ -151,13 +202,16 @@ for sc in ("ALL", "ALL+U"):
 
 
 # ---------------- 日ごとのまとまりを考えた検定 ----------------
+rng_ct = np.random.default_rng(20261204)  # 検定の乱数は MC と別にする（MC の回数を変えても検定の結果が変わらないように）
+
+
 def cluster_tests(df, x, y, label, n_boot=5000):
     df = df.dropna(subset=[x, y])
     dd = sorted(df.date.unique())
     rho, p_naive = stats.spearmanr(df[x], df[y])
     bs = []
     for _ in range(n_boot):
-        pick = rng.choice(dd, len(dd))
+        pick = rng_ct.choice(dd, len(dd))
         b = pd.concat([df[df.date == d] for d in pick])
         if b[x].nunique() > 2:
             bs.append(stats.spearmanr(b[x], b[y])[0])
