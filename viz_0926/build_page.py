@@ -1,0 +1,23 @@
+"""9/26 可視化ページを組み立てる：テンプレートにデータ（と、あれば plotly.js）を埋め込む
+
+使い方: .venv/bin/python viz_0926/build_page.py [plotly.min.js のパス]
+出力: ../../viz_0926/9月26日のデータ.html（リポジトリの外。生データ由来のため）
+plotly.js のパスを渡すとページに埋め込み、オフラインでも開けるようにする。渡さなければ cdnjs から読む。
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+OUTDIR = ROOT / "viz_0926"
+tpl = (HERE / "page_template.html").read_text(encoding="utf-8")
+data = (OUTDIR / "data_0926.json").read_text(encoding="utf-8")
+html = tpl.replace("/*DATA*/null", data)
+if len(sys.argv) > 1:
+    js = Path(sys.argv[1]).read_text(encoding="utf-8")
+    tag = '<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>'
+    assert tag in html
+    html = html.replace(tag, "<script>" + js.replace("</script", "<\\/script") + "</script>")
+out = OUTDIR / "9月26日のデータ.html"
+out.write_text(html, encoding="utf-8")
+print(out, round(out.stat().st_size / 1e6, 2), "MB")

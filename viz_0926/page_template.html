@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9月26日のデータ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10); --other: #b9b7ae;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6;
+  --shade: rgba(42,120,214,0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --other: #5c5b57;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9;
+    --shade: rgba(57,135,229,0.16);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --other: #5c5b57;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9;
+  --shade: rgba(57,135,229,0.16);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Segoe UI", sans-serif; line-height: 1.7; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.2rem; margin: 40px 0 6px; padding-top: 8px; border-top: 1px solid var(--grid); }
+.lead { color: var(--ink2); margin: 0 0 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .k { color: var(--ink2); font-size: .85rem; }
+.tile .v { font-size: 1.35rem; font-weight: 600; }
+.tile .s { color: var(--muted); font-size: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 8px 4px; margin: 10px 0; }
+.chart { width: 100%; }
+.notes { margin: 8px 0 0; padding-left: 1.2em; color: var(--ink2); }
+.notes li { margin: 2px 0; }
+.how { font-size: .85rem; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; margin: 6px 0; }
+.seg button { font: inherit; font-size: .85rem; border: 0; background: transparent; color: var(--ink2); padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+details { margin: 8px 0; }
+summary { cursor: pointer; color: var(--ink2); }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; margin: 8px 0; }
+th, td { border-bottom: 1px solid var(--grid); padding: 4px 8px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink2); font-weight: 600; }
+.caveat { background: var(--surface); border-left: 3px solid var(--axis); padding: 8px 12px; color: var(--ink2); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>9月26日のデータを見る</h1>
+<p class="lead">実験メモがなく、主な解析に使わなかった日です。6日間で決めた式 q = h(Ts − Twb) を当てはめると大きく外れました。その日のデータを、ほかの6日と比べながら見ます。</p>
+<p class="how">操作：グラフをドラッグで拡大、ダブルクリックで元に戻る。凡例をクリックするとその線を隠せます。点や線にカーソルを当てると値が出ます。</p>
+
+<div class="tiles" id="tiles"></div>
+
+<h2>1. 一日の流れ</h2>
+<p class="how">青い帯が噴霧の区間（熱流束の跳ねから検出した6回）。上から、熱流束、センサー面の温度、温湿度計の気温と湿球温度、相対湿度、噴霧の検出に使った信号。</p>
+<div class="card"><div id="c1" class="chart"></div></div>
+<ul class="notes" id="n1"></ul>
+
+<h2>2. 噴霧の時間割（ほかの日との比較）</h2>
+<p class="how">横軸はその日の最初の噴霧からの経過時間。9/26 は熱流束から検出した区間、ほかの日はメモの時刻を熱流束で補正した区間です（求め方が違う点に注意）。</p>
+<div class="card"><div id="c2" class="chart"></div></div>
+<ul class="notes" id="n2"></ul>
+
+<h2>3. 噴霧開始でそろえた熱流束</h2>
+<p class="how">灰色はほかの6日（32回）、青は 9/26（6回。線の右端の数字が何回目か）。左が前側（ファン側）4か所の平均、右が後側4か所の平均。</p>
+<div class="seg" role="group" aria-label="縦軸">
+  <button id="b3abs" aria-pressed="true">そのままの値</button><button id="b3rel" aria-pressed="false">噴霧前を0にそろえる</button>
+</div>
+<div class="card"><div id="c3" class="chart"></div></div>
+<ul class="notes" id="n3"></ul>
+
+<h2>4. 噴霧前の値と、噴霧で増えた分</h2>
+<p class="how">1つの点が1回の噴霧（前側・後側それぞれ4か所の平均）。左は噴霧直前（開始の90秒前〜10秒前）の熱流束、右は噴霧中（開始90秒後〜終了10秒前）からそれを引いた増加分。</p>
+<div class="card"><div id="c4" class="chart"></div></div>
+<ul class="notes" id="n4"></ul>
+
+<h2>5. 式との比較</h2>
+<p class="how">1つの点が「1回の噴霧×1か所」。9/26 の点の数字は何回目の噴霧か。直線は6日間で決めた式（前側 h = <span id="hf"></span>、後側 h = <span id="hb"></span> W/(m²K)、位置ごとの h の平均）。横軸を気温との差に切り替えると、乾いた服の考え方での比較になります。</p>
+<div class="seg" role="group" aria-label="横軸">
+  <button id="b5wb" aria-pressed="true">Ts − 湿球温度</button><button id="b5ta" aria-pressed="false">Ts − 気温</button>
+</div>
+<div class="card"><div id="c5" class="chart"></div></div>
+<ul class="notes" id="n5"></ul>
+
+<h2>6. 天気（気象庁 大阪）</h2>
+<p class="how">左と中央は11〜16時の時別値（灰色がほかの6日、青が 9/26）。右は、噴霧前の熱流束（前側平均）と、その時間の全天日射量の関係（1点が1回の噴霧）。実験地点の値ではありません。</p>
+<div class="card"><div id="c6" class="chart"></div></div>
+<ul class="notes" id="n6"></ul>
+
+<h2>7. 表で見る（9/26 の噴霧回）</h2>
+<details open><summary>噴霧回ごとの値（前側・後側は4か所の平均）</summary><div class="tbl" id="tbl"></div></details>
+
+<h2>まとめ（見えたこと）</h2>
+<ul class="notes" id="nsum"></ul>
+<p class="caveat">ここに書いたのはグラフから読み取れることで、原因の結論ではありません。9/26 はファンの向き・距離・噴霧の設定の記録がなく、気象庁の値も実験地点の値ではありません。</p>
+<p class="how" id="foot"></p>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const DATE = "2025-09-26";
+const FRONT = [1, 2, 7, 8], BACK = [3, 4, 5, 6];
+const POSNAME = {1: "A前1", 2: "A前2", 3: "A後1", 4: "A後2", 5: "B後1", 6: "B後2", 7: "B前1", 8: "B前2"};
+const POSGROUP = {1: 1, 2: 1, 7: 2, 8: 2, 3: 3, 4: 3, 5: 4, 6: 4};  // 色の枠：A前, B前, A後, B後
+const POSDASH = {1: "solid", 2: "dot", 3: "solid", 4: "dot", 5: "solid", 6: "dot", 7: "solid", 8: "dot"};
+const md = d => d.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/");
+const ts = t => `${DATE} ${t}`;
+const mean = a => { const v = a.filter(x => x != null && isFinite(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : NaN; };
+const fmt = (x, n = 0) => (x == null || !isFinite(x)) ? "–" : x.toFixed(n);
+
+function tok() {
+  const s = getComputedStyle(document.documentElement);
+  const g = k => s.getPropertyValue(k).trim();
+  return { page: g("--page"), surface: g("--surface"), ink: g("--ink"), ink2: g("--ink2"), muted: g("--muted"),
+    grid: g("--grid"), axis: g("--axis"), border: g("--border"), other: g("--other"), shade: g("--shade"),
+    s: [null, g("--s1"), g("--s2"), g("--s3"), g("--s4"), g("--s5"), g("--s6"), g("--s7")] };
+}
+function ax(C, extra = {}) {
+  return Object.assign({ gridcolor: C.grid, linecolor: C.axis, zeroline: false, tickfont: { color: C.muted, size: 11 },
+    title: { font: { color: C.ink2, size: 12 } }, automargin: true }, extra);
+}
+function base(C, extra = {}) {
+  return Object.assign({ paper_bgcolor: C.surface, plot_bgcolor: C.surface,
+    font: { family: 'system-ui, -apple-system, "Hiragino Sans", "Segoe UI", sans-serif', color: C.ink2, size: 12 },
+    margin: { l: 60, r: 16, t: 76 + NARROW(), b: 44 }, showlegend: true,
+    legend: { orientation: "h", x: 0, xanchor: "left", y: 0.995, yref: "container", yanchor: "top", font: { color: C.ink2, size: 11 }, bgcolor: "rgba(0,0,0,0)" },
+    hoverlabel: { bgcolor: C.surface, bordercolor: C.axis, font: { color: C.ink, size: 12 } } }, extra);
+}
+const NARROW = () => (window.innerWidth < 720 ? 44 : 0);
+// 複数のパネル：広い画面では横に並べ、狭い画面（720px 未満）では縦に積む
+function panels(C, titles, axes, hWide, hEach) {
+  const n = titles.length, narrow = window.innerWidth < 720, L = { annotations: [] };
+  for (let i = 0; i < n; i++) {
+    const xs = i ? `x${i + 1}` : "x", ys = i ? `y${i + 1}` : "y";
+    let xd = [0, 1], yd = [0, 1];
+    if (narrow) { const h = (1 - 0.14 * (n - 1)) / n, top = 1 - i * (h + 0.14); yd = [top - h, top]; }
+    else { const w = (1 - 0.08 * (n - 1)) / n; xd = [i * (w + 0.08), i * (w + 0.08) + w]; }
+    L[i ? `xaxis${i + 1}` : "xaxis"] = ax(C, Object.assign({ domain: xd, anchor: ys }, axes[i].x || {}));
+    L[i ? `yaxis${i + 1}` : "yaxis"] = ax(C, Object.assign({ domain: yd, anchor: xs }, axes[i].y || {}));
+    L.annotations.push({ text: titles[i], xref: `${xs} domain`, yref: `${ys} domain`, x: 0, y: 1, xanchor: "left", yanchor: "bottom", showarrow: false, font: { size: 12, color: C.ink } });
+  }
+  L.height = narrow ? hEach * n + 120 : hWide;
+  return L;
+}
+const CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"], locale: "ja" };
+const sprays26 = D.sprays.filter(s => s.date === DATE);
+
+// ---------- tiles ----------
+function tiles() {
+  const ev = D.ev, n = ev.date.length;
+  const pick = (side) => { const q = [], p = []; for (let i = 0; i < n; i++) if (ev.date[i] === DATE && (side === "F" ? FRONT : BACK).includes(ev.pos[i])) { q.push(ev.q[i]); p.push(ev.pred[i]); } return [mean(q), mean(p)]; };
+  const [qf, pf] = pick("F"), [qb, pb] = pick("B");
+  const ta = [], rh = [], wb = [];
+  for (let i = 0; i < n; i++) if (ev.date[i] === DATE && ev.pos[i] === 1) { ta.push(ev.Ta[i]); rh.push(ev.RH[i]); wb.push(ev.Twb[i]); }
+  const mm = a => `${Math.min(...a).toFixed(1)}〜${Math.max(...a).toFixed(1)}`;
+  const T = [
+    ["噴霧の回数（検出）", `${sprays26.length} 回`, `${sprays26[0].on.slice(0, 5)}〜${sprays26.at(-1).off.slice(0, 5)}`],
+    ["外気（温湿度計 C）", `${mm(ta)} ℃`, `相対湿度 ${Math.min(...rh)}〜${Math.max(...rh)}％、湿球温度 ${mm(wb)} ℃`],
+    ["前側の熱流束（噴霧中）", `実測 ${fmt(qf)} / 式 ${fmt(pf)}`, "W/m²、6回×4か所の平均"],
+    ["後側の熱流束（噴霧中）", `実測 ${fmt(qb)} / 式 ${fmt(pb)}`, "W/m²、6回×4か所の平均"],
+  ];
+  document.getElementById("tiles").innerHTML = T.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+}
+
+// ---------- 1. 一日の流れ ----------
+function c1(C) {
+  const d = D.day, x = d.t.map(ts), tr = [];
+  for (let j = 1; j <= 8; j++) {
+    const col = C.s[POSGROUP[j]], nm = POSNAME[j];
+    tr.push({ x, y: d[`q${j}`], name: nm, legendgroup: nm, type: "scattergl", mode: "lines", yaxis: "y",
+      line: { color: col, width: 1.5, dash: POSDASH[j] }, hovertemplate: `${nm} %{y:.0f} W/m²<extra></extra>` });
+    tr.push({ x, y: d[`T${j}`], name: nm, legendgroup: nm, showlegend: false, type: "scattergl", mode: "lines", yaxis: "y2",
+      line: { color: col, width: 1.5, dash: POSDASH[j] }, hovertemplate: `${nm} %{y:.2f} ℃<extra></extra>` });
+  }
+  const envCol = { C: C.s[5], T7: C.s[6], T2: C.s[7] };
+  const envName = { C: "温湿度計 C", T7: "温湿度計 T7", T2: "温湿度計 T2" };
+  for (const k of ["C", "T7", "T2"]) {
+    const e = d.env[k]; if (!e) continue; const xe = e.t.map(ts);
+    tr.push({ x: xe, y: e.air, name: envName[k], legendgroup: k, type: "scatter", mode: "lines", yaxis: "y3",
+      line: { color: envCol[k], width: 2 }, hovertemplate: `${envName[k]} 気温 %{y:.1f} ℃<extra></extra>` });
+    if (k !== "T2") tr.push({ x: xe, y: e.twb, name: `${envName[k]} 湿球`, legendgroup: k, showlegend: false, type: "scatter", mode: "lines", yaxis: "y3",
+      line: { color: envCol[k], width: 1.5, dash: "dash" }, hovertemplate: `${envName[k]} から計算した湿球温度 %{y:.1f} ℃<extra></extra>` });
+    tr.push({ x: xe, y: e.rh, name: envName[k], legendgroup: k, showlegend: false, type: "scatter", mode: "lines", yaxis: "y4",
+      line: { color: envCol[k], width: 2 }, hovertemplate: `${envName[k]} 相対湿度 %{y:.0f}％<extra></extra>` });
+  }
+  tr.push({ x, y: d.diff20, name: "前側平均の20秒変化", type: "scattergl", mode: "lines", yaxis: "y5", showlegend: false,
+    line: { color: C.ink2, width: 1.2 }, hovertemplate: `20秒変化 %{y:.0f} W/m²<extra></extra>` });
+  const shapes = sprays26.map(s => ({ type: "rect", xref: "x", yref: "paper", x0: ts(s.on), x1: ts(s.off), y0: 0, y1: 1, fillcolor: C.shade, line: { width: 0 }, layer: "below" }));
+  for (const yv of [30, -25]) shapes.push({ type: "line", xref: "paper", yref: "y5", x0: 0, x1: 1, y0: yv, y1: yv, line: { color: C.muted, width: 1, dash: "dot" } });
+  const dom = [[0.74, 1], [0.52, 0.70], [0.32, 0.48], [0.15, 0.28], [0, 0.11]];
+  const titles = ["熱流束 q [W/m²]", "センサー面の温度 Ts [℃]", "温湿度計の気温（実線）と湿球温度（破線） [℃]", "相対湿度 [％]", "噴霧の検出に使った信号：前側平均 q の20秒変化 [W/m²]（点線がしきい値 +30 / −25）"];
+  const ann = titles.map((t, i) => ({ text: t, xref: "paper", yref: "paper", x: 0, y: dom[i][1], xanchor: "left", yanchor: "bottom", showarrow: false, font: { size: 12, color: C.ink } }));
+  sprays26.forEach((s, i) => ann.push({ text: `${i + 1}`, xref: "x", yref: "paper", x: ts(s.on), y: 1, xanchor: "left", yanchor: "top", showarrow: false, font: { size: 11, color: C.s[1] } }));
+  const L = base(C, { height: 1040 + NARROW(), margin: { l: 60, r: 16, t: 100 + NARROW(), b: 40 }, hovermode: "x unified", shapes, annotations: ann,
+    xaxis: ax(C, { type: "date", tickformat: "%H:%M", anchor: "y5" }),
+    yaxis: ax(C, { domain: dom[0] }), yaxis2: ax(C, { domain: dom[1] }), yaxis3: ax(C, { domain: dom[2] }),
+    yaxis4: ax(C, { domain: dom[3] }), yaxis5: ax(C, { domain: dom[4] }) });
+  Plotly.react("c1", tr, L, CFG);
+}
+
+// ---------- 2. 時間割 ----------
+function c2(C) {
+  const dates = [...new Set(D.sprays.map(s => s.date))].sort();
+  const toMin = t => { const [h, m, s] = t.split(":").map(Number); return h * 60 + m + s / 60; };
+  const tr = [];
+  for (const dt of dates) {
+    const ss = D.sprays.filter(s => s.date === dt), t0 = toMin(ss[0].on), is26 = dt === DATE;
+    tr.push({ type: "bar", orientation: "h", y: ss.map(() => md(dt)), base: ss.map(s => toMin(s.on) - t0), x: ss.map(s => s.dur),
+      marker: { color: is26 ? C.s[1] : C.other, line: { color: C.surface, width: 2 } }, width: 0.6, showlegend: false,
+      customdata: ss.map((s, i) => [i + 1, s.on, s.off, s.dur, s.gap == null ? "–" : s.gap]),
+      hovertemplate: `${md(dt)} %{customdata[0]}回目<br>%{customdata[1]}〜%{customdata[2]}（%{customdata[3]}分）<br>前の噴霧からの間隔 %{customdata[4]}分<extra></extra>` });
+  }
+  const L = base(C, { height: 320, barmode: "overlay", showlegend: false,
+    xaxis: ax(C, { title: { text: "最初の噴霧からの経過時間 [分]", font: { color: C.ink2, size: 12 } } }),
+    yaxis: ax(C, { type: "category", categoryorder: "array", categoryarray: dates.map(md).reverse() }) });
+  Plotly.react("c2", tr, L, CFG);
+}
+
+// ---------- 3. 噴霧開始でそろえた熱流束 ----------
+let c3mode = "abs";
+function c3(C) {
+  const lagm = D.lag.map(s => s / 60), tr = [];
+  let firstOther = true;
+  const A = [...D.align].sort((a, b) => (a.date === DATE) - (b.date === DATE));
+  for (const a of A) {
+    const is26 = a.date === DATE;
+    for (const [side, key, xa, ya, bkey] of [["前側", "qf", "x", "y", "base_f"], ["後側", "qb", "x2", "y2", "base_b"]]) {
+      const y = c3mode === "abs" ? a[key] : a[key].map(v => v == null ? null : v - a[bkey]);
+      tr.push({ x: lagm, y, xaxis: xa, yaxis: ya, type: "scatter", mode: "lines",
+        name: is26 ? "9/26（6回、右端の数字は回）" : "ほかの6日（32回）", legendgroup: is26 ? "d26" : "other",
+        showlegend: side === "前側" && (is26 ? a.run === 1 : firstOther),
+        line: { color: is26 ? C.s[1] : C.other, width: is26 ? 2 : 1 }, opacity: is26 ? 1 : 0.7,
+        hovertemplate: `${md(a.date)} ${a.run}回目（${a.dur}分）${side}<br>開始から %{x:.1f}分：%{y:.0f} W/m²<extra></extra>` });
+    }
+    if (!is26) firstOther = false;
+  }
+  // 9/26 の線の右端に回の番号
+  const endLabels = [];
+  for (const a of D.align.filter(a => a.date === DATE)) {
+    for (const [key, xr, yr, bkey] of [["qf", "x", "y", "base_f"], ["qb", "x2", "y2", "base_b"]]) {
+      let k = a[key].length - 1; while (k > 0 && a[key][k] == null) k--;
+      const y = c3mode === "abs" ? a[key][k] : a[key][k] - a[bkey];
+      endLabels.push({ text: `${a.run}`, x: lagm[k], y, xref: xr, yref: yr, xanchor: "left", showarrow: false, font: { size: 11, color: C.s[1] }, xshift: 3 });
+    }
+  }
+  const vline = (xr, yr) => ({ type: "line", xref: xr, yref: `${yr} domain`, x0: 0, x1: 0, y0: 0, y1: 1, line: { color: C.axis, width: 1, dash: "dot" } });
+  const yt = c3mode === "abs" ? "熱流束 q [W/m²]" : "噴霧前からの増加 [W/m²]";
+  const xt = { title: { text: "噴霧開始からの時間 [分]" } };
+  const P = panels(C, ["前側（ファン側）の平均", "後側の平均"], [{ x: xt, y: { title: { text: yt } } }, { x: xt, y: { title: { text: yt } } }], 460, 340);
+  P.annotations = P.annotations.concat(endLabels);
+  const L = base(C, Object.assign({ hovermode: "closest", shapes: [vline("x", "y"), vline("x2", "y2")] }, P));
+  Plotly.react("c3", tr, L, CFG);
+}
+
+// ---------- 4. 噴霧前と増加分 ----------
+function runSides() {
+  const ev = D.ev, n = ev.date.length, m = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = `${ev.date[i]}|${ev.run[i]}`;
+    if (!m.has(k)) m.set(k, { date: ev.date[i], run: ev.run[i], F: { q0: [], q: [], pred: [], Ts: [] }, B: { q0: [], q: [], pred: [], Ts: [] }, Ta: ev.Ta[i], RH: ev.RH[i], Twb: ev.Twb[i] });
+    const r = m.get(k), sd = FRONT.includes(ev.pos[i]) ? r.F : r.B;
+    sd.q0.push(ev.q0[i]); sd.q.push(ev.q[i]); sd.pred.push(ev.pred[i]); sd.Ts.push(ev.Ts[i]);
+  }
+  return [...m.values()].map(r => { for (const s of ["F", "B"]) for (const k of ["q0", "q", "pred", "Ts"]) r[s][k] = mean(r[s][k]); return r; });
+}
+function c4(C) {
+  const R = runSides(), tr = [];
+  for (const [side, nm, col] of [["F", "前側", C.s[1]], ["B", "後側", C.s[2]]]) {
+    for (const [ya, xa, f, lab] of [["y", "x", r => r[side].q0, "噴霧前"], ["y2", "x2", r => r[side].q - r[side].q0, "増加分"]]) {
+      tr.push({ type: "box", x: R.map(r => md(r.date)), y: R.map(f), name: nm, legendgroup: side, showlegend: ya === "y",
+        xaxis: xa, yaxis: ya, boxpoints: "all", jitter: 0.35, pointpos: 0, offsetgroup: side,
+        marker: { color: col, size: 8, line: { color: C.surface, width: 2 } }, line: { color: col, width: 1 }, fillcolor: "rgba(0,0,0,0)",
+        customdata: R.map(r => r.run), hovertemplate: `%{x} %{customdata}回目 ${nm} ${lab} %{y:.0f} W/m²<extra></extra>` });
+    }
+  }
+  const cats = [...new Set(R.map(r => r.date))].sort().map(md);  // 日付の順に並べる
+  const xa = { type: "category", categoryorder: "array", categoryarray: cats };
+  const L = base(C, Object.assign({ boxmode: "group", hovermode: "closest" },
+    panels(C, ["噴霧前の熱流束 q0", "噴霧中の増加 q − q0"], [{ x: xa, y: { title: { text: "W/m²" } } }, { x: xa, y: { title: { text: "W/m²" } } }], 420, 300)));
+  Plotly.react("c4", tr, L, CFG);
+}
+
+// ---------- 5. 式との比較 ----------
+let c5mode = "wb";
+function c5(C) {
+  const ev = D.ev, n = ev.date.length, tr = [];
+  const xs = i => c5mode === "wb" ? ev.Ts[i] - ev.Twb[i] : ev.Ts[i] - ev.Ta[i];
+  for (const [side, P, xa, ya] of [["前側", FRONT, "x", "y"], ["後側", BACK, "x2", "y2"]]) {
+    for (const grp of [0, 1, 2, 3, 4, 5, 6]) {  // 0 = ほかの6日、1〜6 = 9/26 の回
+      const is26 = grp > 0;
+      const idx = []; for (let i = 0; i < n; i++) if (P.includes(ev.pos[i]) && (is26 ? (ev.date[i] === DATE && ev.run[i] === grp) : ev.date[i] !== DATE)) idx.push(i);
+      tr.push({ type: "scatter", mode: "markers", x: idx.map(xs), y: idx.map(i => ev.q[i]), xaxis: xa, yaxis: ya,
+        name: is26 ? "9/26（点の数字は回）" : "ほかの6日", legendgroup: is26 ? "d26" : "oth", showlegend: side === "前側" && grp <= 1,
+        mode: is26 ? "markers+text" : "markers", text: is26 ? idx.map(() => `${grp}`) : undefined, textposition: "middle center",
+        textfont: { size: 9, color: "#ffffff" },
+        marker: { color: is26 ? C.s[1] : C.other, size: is26 ? 14 : 7, opacity: is26 ? 1 : 0.75, line: { color: C.surface, width: is26 ? 2 : 1 } },
+        customdata: idx.map(i => [md(ev.date[i]), ev.run[i], POSNAME[ev.pos[i]], ev.Ts[i], ev.Twb[i], ev.Ta[i]]),
+        hovertemplate: "%{customdata[0]} %{customdata[1]}回目 %{customdata[2]}<br>q %{y:.0f} W/m²<br>Ts %{customdata[3]:.1f} ℃、湿球 %{customdata[4]:.1f} ℃、気温 %{customdata[5]:.1f} ℃<extra></extra>" });
+    }
+  }
+  const shapes = [];
+  if (c5mode === "wb") {
+    for (const [h, xr, yr] of [[D.h.front, "x", "y"], [D.h.back, "x2", "y2"]])
+      shapes.push({ type: "line", xref: xr, yref: yr, x0: 0, x1: 18, y0: 0, y1: 18 * h, line: { color: C.ink2, width: 1.5, dash: "dash" } });
+  } else {
+    for (const [xr, yr] of [["x", "y"], ["x2", "y2"]]) shapes.push({ type: "line", xref: xr, yref: `${yr} domain`, x0: 0, x1: 0, y0: 0, y1: 1, line: { color: C.axis, width: 1, dash: "dot" } });
+  }
+  const xt = c5mode === "wb" ? "Ts − 湿球温度 [K]" : "Ts − 気温 [K]";
+  const yq = { title: { text: "噴霧中の熱流束 q [W/m²]" } };
+  const L = base(C, Object.assign({ hovermode: "closest", shapes },
+    panels(C, ["前側（ファン側）", "後側"], [{ x: { title: { text: xt } }, y: yq }, { x: { title: { text: xt } }, y: yq }], 440, 320)));
+  Plotly.react("c5", tr, L, CFG);
+}
+
+// ---------- 6. 天気 ----------
+function c6(C) {
+  const J = D.jma, n = J.date.length, dates = [...new Set(J.date)].sort(), tr = [];
+  let firstOther = true;
+  for (const dt of [...dates.filter(d => d !== DATE), DATE]) {
+    const is26 = dt === DATE, idx = []; for (let i = 0; i < n; i++) if (J.date[i] === dt) idx.push(i);
+    for (const [key, xa, ya, unit] of [["rad", "x", "y", "MJ/m²"], ["wind", "x2", "y2", "m/s"]]) {
+      tr.push({ type: "scatter", mode: "lines+markers", x: idx.map(i => J.hour[i]), y: idx.map(i => J[key][i]), xaxis: xa, yaxis: ya,
+        name: is26 ? "9/26" : "ほかの6日", legendgroup: is26 ? "d26" : "oth", showlegend: key === "rad" && (is26 || firstOther),
+        line: { color: is26 ? C.s[1] : C.other, width: is26 ? 2 : 1 }, marker: { size: is26 ? 8 : 6, color: is26 ? C.s[1] : C.other },
+        hovertemplate: `${md(dt)} %{x}時：%{y} ${unit}<extra></extra>` });
+    }
+    if (!is26) firstOther = false;
+  }
+  // 噴霧前の熱流束 vs 日射
+  const R = runSides();
+  const sp = new Map(D.sprays.map(s => [`${s.date}|${s.run}`, s]));
+  const radAt = (dt, h) => { for (let i = 0; i < n; i++) if (J.date[i] === dt && J.hour[i] === h) return J.rad[i]; return null; };
+  for (const is26 of [false, true]) {
+    const rr = R.filter(r => (r.date === DATE) === is26).map(r => { const s = sp.get(`${r.date}|${r.run}`); const h = Number(s.on.slice(0, 2)) + 1; return { r, rad: radAt(r.date, h), h }; });
+    tr.push({ type: "scatter", mode: "markers", x: rr.map(o => o.rad), y: rr.map(o => o.r.F.q0), xaxis: "x3", yaxis: "y3", showlegend: false,
+      marker: { color: is26 ? C.s[1] : C.other, size: is26 ? 9 : 8, line: { color: C.surface, width: 2 } },
+      customdata: rr.map(o => [md(o.r.date), o.r.run, o.h]),
+      hovertemplate: "%{customdata[0]} %{customdata[1]}回目（%{customdata[2]}時の日射）<br>日射 %{x} MJ/m²、噴霧前の前側 %{y:.0f} W/m²<extra></extra>" });
+  }
+  const L = base(C, Object.assign({ hovermode: "closest" },
+    panels(C, ["全天日射量（1時間）", "風速（1時間平均）", "噴霧前の熱流束と日射"], [
+      { x: { title: { text: "時刻 [時]" }, dtick: 1 }, y: { title: { text: "MJ/m²" }, rangemode: "tozero" } },
+      { x: { title: { text: "時刻 [時]" }, dtick: 1 }, y: { title: { text: "m/s" }, rangemode: "tozero" } },
+      { x: { title: { text: "全天日射量 [MJ/m²]" } }, y: { title: { text: "噴霧前の熱流束（前側） [W/m²]" } } }], 400, 280)));
+  Plotly.react("c6", tr, L, CFG);
+}
+
+// ---------- 7. 表 ----------
+function table() {
+  const R = runSides().filter(r => r.date === DATE).sort((a, b) => a.run - b.run);
+  const sp = new Map(sprays26.map(s => [s.run, s]));
+  const head = ["回", "開始", "終了", "長さ[分]", "間隔[分]", "気温[℃]", "湿度[％]", "湿球[℃]",
+    "前 噴霧前", "前 噴霧中", "前 式", "後 噴霧前", "後 噴霧中", "後 式"];
+  const rows = R.map(r => { const s = sp.get(r.run); return [r.run, s.on, s.off, s.dur, s.gap ?? "–", fmt(r.Ta, 1), fmt(r.RH), fmt(r.Twb, 1),
+    fmt(r.F.q0), fmt(r.F.q), fmt(r.F.pred), fmt(r.B.q0), fmt(r.B.q), fmt(r.B.pred)]; });
+  document.getElementById("tbl").innerHTML = `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="how">熱流束の単位は W/m²。「式」は q = h(Ts − Twb) の予測（位置ごとの h）。</p>`;
+}
+
+// ---------- 見るポイント（数値は prep の出力で確かめたもの） ----------
+function notes() {
+  const N = {
+    n1: [
+      "記録は12:03に始まり、最初の約35分は容器が温まる途中だった（センサー面の温度が約28 ℃から34 ℃へ上がる）。熱流束もこの間にゆっくり上がり、1回目の噴霧の直前で、前側の平均は約48 W/m²、後側は約39 W/m² だった。",
+      "噴霧のたびに前側の熱流束が跳ね上がる。噴霧と噴霧の間でも元の値までは戻らず、噴霧直前の値（前側平均）は1回目の約48 W/m² から6回目の約123 W/m² へ上がっていった。回を重ねると上がる傾向はほかの日にもあるが（1回あたり +2〜+10 W/m²）、9/26 は約 +15 W/m² と一番大きかった。",
+      "温湿度計 T2 は、1回目の噴霧で湿度100％になり、その後は記録の終わりまで100％のままだった（気温の表示は約22〜24 ℃）。T2 はミストの近くに置いてあり、水が直接かかったためと考えられる（実験者の記憶）。C と T7 は、噴霧中も湿度の変化が2％以内、気温の変化が0.6 K 以内だった。",
+      "一番下の信号では、6回の噴霧の始まり（+54〜+89）と終わり（−27〜−42）で、しきい値を超える跳ねがある。2回目は、1回目が終わった約2分後に始まっている。",
+      "そのほかにも、しきい値を少し超える跳ねがある：12:15ごろ（+34）と、噴霧の1〜2分前の13:03ごろ（+35）、13:40ごろ（+34）、14:02ごろ（+41）の上向き、13:16ごろ（−27）、13:34ごろ（−31）、13:51ごろ（−53）の下向き。噴霧の直前の上向きは送風を先に始めた跡かもしれない。13:51 の下向きは、噴霧の終わりのどの下がりより大きいが、近くに噴霧はない。記録がないので理由は分からない。拡大して確かめられる。",
+    ],
+    n2: [
+      "ほかの日の噴霧は5分か10分で、次の噴霧までの間隔は8〜57分だった。",
+      "9/26 は、1回目が約10分、2〜6回目が約4〜4.6分で、2回目は1回目の約2分後だった。",
+      "9/26 の長さは熱流束の跳ねから求めたので、ほかの日（メモの時刻）と直接は比べられない。5分の噴霧の始めと終わりを数十秒ずつ取りこぼしている可能性がある。",
+    ],
+    n3: [
+      "「そのままの値」では、9/26 の線は前側・後側とも噴霧前から高い位置にある。後側は、ほかの日のほとんどの線より上にある。",
+      "「噴霧前を0にそろえる」に切り替えると、9/26 の増え方は、ほかの日の線の範囲に入る（前側は範囲の低いほう）。",
+    ],
+    n4: [
+      "噴霧直前の熱流束は、9/26 が7日の中で一番大きい（前側平均 約87、後側 約68 W/m²）。8月の2日は、ほぼ0か負だった。",
+      "噴霧で増えた分は、9/26 の前側が約69 W/m²（ほかの日の平均は70〜138）、後側が約19 W/m²（同12〜36）で、ほかの日と大きくは違わない。",
+      "9/26 で式より大きく出たのは、噴霧中の増え方ではなく、噴霧前から熱流束が大きかったことによるように見える。",
+    ],
+    n5: [
+      "湿球温度との差で見ると、ほかの6日の点はばらつきが大きいが、直線の上下に散らばっている。9/26 の後側の点は、24点すべてが直線より上にある。",
+      "9/26 の前側は、1回目の噴霧では式とほぼ合っていた（実測は式の0.97倍）。2回目は1.2倍、3〜6回目は1.9〜2.1倍で、回を重ねるほど式から離れた。後側も1回目は1.5倍、2回目以降は3〜5倍だった。",
+      "9/26 の横軸（Ts − 湿球温度）は前側で約6〜9 K で、8月の2日と同じくらいの範囲にある。横軸の範囲が特別なわけではない。",
+      "気温との差に切り替えると、ほかの日も含めて点がまとまらない。気温との差が負なのに熱が外へ流れている点が、ほかの日に36点ある（主に8月と9/6）。",
+    ],
+    n6: [
+      "9/26 の12〜15時の全天日射量は0.5〜0.8 MJ/m²（1時間）で、ほかの6日（1.9〜3.3）の4分の1ほどだった。風速も平均1.6 m/s と、ほかの日（2.1〜3.7）より弱かった。",
+      "右の図では、日射が小さい回ほど噴霧直前の熱流束が大きい傾向がある（相関係数は全7日で −0.73、9/26 を除いても −0.60）。9/26 の点は、その傾向の端にある。",
+    ],
+    nsum: [
+      "9/26 は、噴霧で増えた熱流束の大きさは、ほかの日と同じくらいだった。",
+      "違ったのは、噴霧前から熱流束が大きかったこと。回を重ねると噴霧前の値が上がるのはほかの日も同じだが、9/26 は上がり方も一番大きかった。1回目の噴霧では、前側は式とほぼ合っていた。",
+      "噴霧前の熱流束は、日射が弱い回ほど大きい傾向があり、9/26 は7日の中で一番日射が弱く、風も弱かった。式を決めた6日はすべて日射のある日だった。",
+      "噴霧の間隔が短い回もあった（2回目は約2分後）。ただし、ほかの日では、噴霧の間隔と噴霧前の値の関係は弱く（相関係数 −0.11）、間隔の短さだけでは説明できない。曇りで湿度が約70％と高く、服が乾きにくかった可能性はある。",
+      "9/26 は容器側の温度（GL820）の記録が見つかっていないので、温水の温度がほかの日と同じだったかは確かめられない。",
+    ],
+  };
+  for (const [id, items] of Object.entries(N)) document.getElementById(id).innerHTML = items.map(t => `<li>${t}</li>`).join("");
+  document.getElementById("hf").textContent = D.h.front.toFixed(1);
+  document.getElementById("hb").textContent = D.h.back.toFixed(1);
+  document.getElementById("foot").textContent = "データ：GL840（熱流束・センサー面の温度、1秒を5秒の中央値に）、温湿度計 C・T7・T2（10秒）、気象庁 大阪の時別値。ほかの6日の噴霧区間と外気は out/features.csv、h は out/h_wet_by_pos.csv から。作成：claude_work/viz_0926/prep_0926.py、build_page.py（2026-12-02）。";
+}
+
+function drawAll() { CFG.displayModeBar = window.innerWidth >= 720 ? "hover" : false; const C = tok(); c1(C); c2(C); c3(C); c4(C); c5(C); c6(C); }
+tiles(); table(); notes(); drawAll();
+const seg = (a, b, on) => { document.getElementById(a).setAttribute("aria-pressed", on); document.getElementById(b).setAttribute("aria-pressed", !on); };
+document.getElementById("b3abs").onclick = () => { c3mode = "abs"; seg("b3abs", "b3rel", true); c3(tok()); };
+document.getElementById("b3rel").onclick = () => { c3mode = "rel"; seg("b3abs", "b3rel", false); c3(tok()); };
+document.getElementById("b5wb").onclick = () => { c5mode = "wb"; seg("b5wb", "b5ta", true); c5(tok()); };
+document.getElementById("b5ta").onclick = () => { c5mode = "ta"; seg("b5wb", "b5ta", false); c5(tok()); };
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawAll, 300); });
+new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
+</body>
+</html>
