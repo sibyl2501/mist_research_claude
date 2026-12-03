@@ -434,14 +434,18 @@ def table_other_days():
     write_table("tab3_other.md", pd.DataFrame(rows))
 
 
+# 熱流束センサーのラベルの番号（写真の順に入力した mistlib.S と同じ並び。22_sensor_order_check.py で確認）
+SENSOR_IDS = ["6410-557", "6410-561", "6410-931", "6410-558", "5802-545", "5802-544", "5802-546", "6410-559"]
+
+
 def table_positions():
     rows = []
     for j in range(1, 9):
         lab = POS[j - 1]
         rows.append({"位置": f"P{j}", "ラベル": lab, "容器": lab[0], "前後": "前（ファン側）" if "前" in lab else "後",
-                     "GL840": f"第{j}組", "GL820（$T_{{in}}$）": f"CH{j}",
-                     "感度定数 [µV/(W/m²)]": f"{S[j - 1] * 1000:.2f}［要確認］"})
-    write_table("tab3_positions.md", pd.DataFrame(rows), [":-:", ":-:", ":-:", ":-:", ":-:", ":-:", "--:"])
+                     "GL840": f"第{j}組", "GL820（$T_{{in}}$）": f"CH{j}", "センサー": SENSOR_IDS[j - 1],
+                     "感度定数 [µV/(W/m²)]": f"{S[j - 1] * 1000:.2f}"})
+    write_table("tab3_positions.md", pd.DataFrame(rows), [":-:", ":-:", ":-:", ":-:", ":-:", ":-:", ":-:", "--:"])
 
 
 def fig_photo_placeholders():
