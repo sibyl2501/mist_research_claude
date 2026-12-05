@@ -155,7 +155,7 @@ ax[0].set_title("湿球温度との差：右上がり（ただし回ごとのば
 ax[1].set_title("気温との差：関係が見えない。左半分は服の内側が気温より冷たい", fontsize=10)
 for a in ax:
     a.set_ylim(0, None); a.legend(fontsize=8)
-fig.suptitle("前側4位置 × 32回（噴霧開始2分後〜停止の中央値）", fontsize=10)
+fig.suptitle("前側4位置 × 33回（噴霧開始2分後〜停止の中央値）", fontsize=10)
 fig.tight_layout(); fig.savefig(FIG / "F_hwet.png", dpi=150); plt.close(fig)
 
 # ---- 図G: 停止後の持続 ----

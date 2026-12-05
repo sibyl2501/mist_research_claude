@@ -12,7 +12,7 @@ tc = pd.read_csv(ROOT / "claude_work/out/timing_check.csv")
 LAG = {d: float(np.median(np.r_[g.lag_on_s, g.lag_off_s])) for d, g in tc.groupby("date")}
 rows = []
 for date, g in ev[ev.wide_start.notna()].groupby("date"):
-    d = read_gl840(date); lag = pd.Timedelta(seconds=LAG[date])
+    d = read_gl840(date); lag = pd.Timedelta(seconds=LAG.get(date, 0.0))
     q = d[[f"q{j}" for j in (1, 2, 7, 8)]].mean(axis=1).rolling(10, center=True).median()
     for _, e in g.iterrows():
         ws = pd.Timestamp(f"{date} {e.wide_start}") + lag

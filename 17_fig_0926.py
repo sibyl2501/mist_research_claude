@@ -50,7 +50,7 @@ a.legend(fontsize=8, ncol=2, loc="lower right", frameon=False)
 B = pd.read_csv(OUT / "drying_by_run.csv").dropna(subset=["frac_5min"])
 a = ax[1]
 o, n = B[B.date != D26], B[B.date == D26]
-a.scatter(o.G, o.frac_5min, s=40, color=GRAY, edgecolor="white", lw=1, label="ほかの6日")
+a.scatter(o.G, o.frac_5min, s=40, color=GRAY, edgecolor="white", lw=1, label="ほかの7日")
 a.scatter(n.G, n.frac_5min, s=60, color=BLUE, edgecolor="white", lw=1.5, label="9/26", zorder=3)
 rho, p = stats.spearmanr(B.G, B.frac_5min); rho6, p6 = stats.spearmanr(o.G, o.frac_5min)
 a.text(0.0, 1.0, f"順位相関 {rho:.2f}（p={p:.3f}）／9/26 を除くと {rho6:.2f}（p={p6:.3f}）", transform=a.transAxes,
@@ -72,7 +72,7 @@ for k, (sd, col) in enumerate((("前側", BLUE), ("後側", ORANGE))):
         a.text(x, y + (0.02 if y >= 0 else -0.02), f"{y:.2f}", ha="center", va="bottom" if y >= 0 else "top", fontsize=8, color=INK2)
 a.axhline(0, color="#c3c2b7", lw=1)
 a.set_xticks(xs, [lab[m] for m in ["A", "B", "E"]], fontsize=8); a.set_ylim(-0.15, 1)
-a.set_ylabel("1日抜きの交差検証の R²（9/26 を含む7日）")
+a.set_ylabel("1日抜きの交差検証の R²（9/26 を含む8日）")
 a.set_title("(c) 噴霧前の値を入れると後側はよく合う", fontsize=10, loc="left")
 a.legend(fontsize=8, frameon=False, loc="upper left")
 fig.tight_layout(); fig.savefig(FIG / "H_0926_explained.png", dpi=150); plt.close(fig)

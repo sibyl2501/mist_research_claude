@@ -39,7 +39,7 @@ plt.rcParams.update({
 import logging
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
-DATES = ["2025-08-18", "2025-08-22", "2025-09-06", "2025-09-19", "2025-09-22", "2025-09-27"]
+DATES = ["2025-08-01", "2025-08-18", "2025-08-22", "2025-09-06", "2025-09-19", "2025-09-22", "2025-09-27"]
 DCOL = dict(zip(DATES, plt.cm.tab10.colors))
 DLAB = {d: f"{int(d[5:7])}/{int(d[8:10])}" for d in DATES}
 
@@ -138,8 +138,8 @@ def fig_concept():
 # 第2章
 # =====================================================================
 def fig_layers():
-    layers = [("温水\n（約37 ℃）", 1.6, "#bdd7ee"), ("容器壁", 0.5, "#a6a6a6"), ("シリコン布", 0.7, "#ffe699"),
-              ("熱流束・\n温度センサー\n(M55A)", 0.35, "#c00000"), ("透明\nビニール", 0.3, "#deebf7"),
+    layers = [("温水\n（37 ℃ 近傍）", 1.6, "#bdd7ee"), ("容器壁", 0.5, "#a6a6a6"), ("シリコン布", 0.7, "#ffe699"),
+              ("熱流束・\n温度センサー\n(M55A)", 0.35, "#c00000"),
               ("作業服素材\n（綿／ポリエステル）", 1.1, "#c5e0b4"), ("外気\n（ミスト・送風）", 2.0, "#ffffff")]
     fig, ax = plt.subplots(figsize=(9, 3.3))
     x = 0
@@ -183,11 +183,11 @@ def fig_circuit():
         nodes = [0, 3, 5.6, 10] if wet else [0, 3, 6.3, 10]
         _resistor(ax, nodes[0], nodes[1], 0, "$R_{in}$", "容器壁＋シリコン布")
         if wet:
-            _resistor(ax, nodes[1], nodes[2], 0, "$R_{cl}$", "ビニール＋服（伝導）")
+            _resistor(ax, nodes[1], nodes[2], 0, "$R_{cl}$", "服（伝導）")
             _resistor(ax, nodes[2], nodes[3], 0, "$1/h_{wet}$", "濡れた表面→空気（顕熱＋蒸発）")
             names = ["$T_{in}$", "$T_s$", "$T_w$", "$T_{wb}$"]
         else:
-            _resistor(ax, nodes[1], nodes[2], 0, "$R_{cl}$", "ビニール＋服（伝導）")
+            _resistor(ax, nodes[1], nodes[2], 0, "$R_{cl}$", "服（伝導）")
             _resistor(ax, nodes[2], nodes[3], 0, "$1/(h_c+h_r)$", "乾いた表面→空気（対流＋放射）")
             names = ["$T_{in}$", "$T_s$", "表面", "$T_a$"]
         for xn, nm in zip(nodes, names):
@@ -359,14 +359,14 @@ def fig_schedule():
                 ax.barh(i, (w1 - w0).total_seconds() / 86400, left=matplotlib.dates.date2num(w0), height=0.6,
                         color="0.85", edgecolor="0.6", lw=0.5)
             ax.barh(i, (t1 - t0).total_seconds() / 86400, left=matplotlib.dates.date2num(t0), height=0.6,
-                    color="tab:blue" if dur == 5 else "tab:orange")
+                    color="tab:blue" if 5 * round(dur / 5) == 5 else "tab:orange")
             lab = e.distance_m if isinstance(e.distance_m, str) else "?"
             ax.text(matplotlib.dates.date2num(t0 + (t1 - t0) / 2), i + 0.42, lab, ha="center", fontsize=7)
     ax.set_yticks(range(len(DATES)), [DLAB[d] for d in DATES]); ax.invert_yaxis()
     ax.xaxis_date(); ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M"))
-    ax.set_xlabel("時刻（実験メモ）")
+    ax.set_xlabel("時刻（実験メモ。8/1 は熱流束から検出）")
     ax.legend(handles=[mpatches.Patch(color="tab:blue", label="5分噴霧"), mpatches.Patch(color="tab:orange", label="10分噴霧"),
-                       mpatches.Patch(fc="0.85", ec="0.6", label="メモの2つ目の時間帯（送風・観察）")],
+                       mpatches.Patch(fc="0.85", ec="0.6", label="解析用の時間帯（メモ、噴霧の前後を含む）")],
               fontsize=8, loc="upper center", ncol=3, bbox_to_anchor=(0.5, -0.17))
     ax.set_title("実験日ごとの噴霧スケジュール（棒の上の数字はファンからの距離 [m]、? は記録なし）", fontsize=10)
     save(fig, "fig3_schedule.png")
@@ -418,8 +418,10 @@ def table_other_days():
     h = pd.read_csv(OUT / "holdout_0926.csv")
     ind = pd.read_csv(OUT / "indoor_phases.csv")
     rows = [
-        {"日付": "7/21", "区分": "予備実験", "使い方": "解析に入れない", "内容": "噴霧時刻の記録がない。手順が6日間と違うとみられる"},
-        {"日付": "8/1", "区分": "予備実験", "使い方": "解析に入れない", "内容": "噴霧時刻の記録がない。手順が6日間と違うとみられる"},
+        {"日付": "7/21", "区分": "屋外（メモなし）", "使い方": "湿球温度の確認だけ（5-4節）",
+         "内容": "噴霧2回を熱流束から検出。熱流束がほかの日の約4倍（前側の h ≈ 41〜60 W/(m²K)）で、装置の構成が違っていた可能性があるため、熱流束の解析には入れない［要確認：実験条件］"},
+        {"日付": "8/1", "区分": "屋外（メモなし）", "使い方": "1回を主解析に加える",
+         "内容": "熱流束から検出した5分の噴霧1回（14:15〜14:20）を使う。記録の開始時にすでに噴霧中だった区間と、20分以上続いた連続噴霧の区間は使わない"},
         {"日付": "9/26", "区分": "屋外（メモなし）", "使い方": "検証日（第9章）",
          "内容": f"噴霧区間{h.groupby(['on', 'off']).ngroups}つを熱流束から検出。外気 {fmt_range(h.Ta.min(), h.Ta.max())} ℃、"
                     f"{fmt_range(h.RH.min(), h.RH.max(), 0)}%、湿球温度 {fmt_range(h.Twb.min(), h.Twb.max())} ℃［要確認：実験条件］"},
@@ -467,6 +469,8 @@ def table_timing():
     rows = []
     for d in DATES:
         g = t[t.date == d]
+        if g.empty:  # メモが無い日（8/1）は照合しない
+            continue
         lag = float(np.median(np.r_[g.lag_on_s, g.lag_off_s]))
         rows.append({"実験日": DLAB[d], "回数": len(g),
                      "開始のずれ 中央値 [秒]": f"{g.lag_on_s.median():+.1f}",
@@ -514,6 +518,8 @@ def fig_ambient():
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
     for d in DATES:
         g = ev[ev.date == d]
+        if g.plume.isna().all():  # ミスト内の計が無い日（8/1）
+            continue
         ax[0].scatter(g.RH, g.plume_rh_max, color=DCOL[d], s=30, edgecolor="k", lw=0.4, label=f"{DLAB[d]}（外気 {g.amb.iloc[0]}／ミスト内 {g.plume.iloc[0]}）")
         ax[1].scatter(g.Ta, g.plume_air_min, color=DCOL[d], s=30, edgecolor="k", lw=0.4)
     ax[0].plot([0, 100], [0, 100], "k:", lw=0.8); ax[1].plot([20, 40], [20, 40], "k:", lw=0.8)
@@ -529,16 +535,16 @@ def fig_ambient():
 
 def fig_cv():
     fig, ax = plt.subplots(figsize=(8, 3.3))
-    for i in range(6):
+    for i in range(len(DATES)):
         for j, d in enumerate(DATES):
             test = i == j
-            ax.add_patch(mpatches.Rectangle((j, 5 - i), 0.95, 0.8, fc="tab:orange" if test else "#d9d9d9", ec="w"))
-            ax.text(j + 0.475, 5 - i + 0.4, "予測" if test else "学習", ha="center", va="center", fontsize=8)
-        ax.text(-0.1, 5 - i + 0.4, f"{i + 1}回目", ha="right", va="center", fontsize=9)
+            ax.add_patch(mpatches.Rectangle((j, len(DATES) - 1 - i), 0.95, 0.8, fc="tab:orange" if test else "#d9d9d9", ec="w"))
+            ax.text(j + 0.475, len(DATES) - 1 - i + 0.4, "予測" if test else "学習", ha="center", va="center", fontsize=8)
+        ax.text(-0.1, len(DATES) - 1 - i + 0.4, f"{i + 1}回目", ha="right", va="center", fontsize=9)
     for j, d in enumerate(DATES):
-        ax.text(j + 0.475, 6.0, DLAB[d], ha="center", fontsize=9)
-    ax.text(6.2, 3.4, "1日を丸ごと抜いて\n残り5日で係数を決め、\n抜いた日を予測する。\n6回くり返して\n全日の予測誤差を集計する。", fontsize=8.5, va="center")
-    ax.set_xlim(-1.0, 8.6); ax.set_ylim(-0.2, 6.5); ax.axis("off")
+        ax.text(j + 0.475, len(DATES), DLAB[d], ha="center", fontsize=9)
+    ax.text(len(DATES) + 0.2, len(DATES) / 2, f"1日を丸ごと抜いて\n残り{len(DATES) - 1}日で係数を決め、\n抜いた日を予測する。\n{len(DATES)}回くり返して\n全日の予測誤差を集計する。", fontsize=8.5, va="center")
+    ax.set_xlim(-1.0, len(DATES) + 2.6); ax.set_ylim(-0.2, len(DATES) + 0.5); ax.axis("off")
     save(fig, "fig4_cv.png")
 
 

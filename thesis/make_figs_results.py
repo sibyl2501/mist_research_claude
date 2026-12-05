@@ -56,7 +56,7 @@ P = pd.read_csv(OUT / "persistence.csv")
 x = P[P.pos.isin(FRONT) & (P.excess_end > 20)].copy()
 x["box"] = np.where(x.pos.isin([1, 2]), "A前（P1, P2）", "B前（P7, P8）")
 fig, ax = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
-for a, mon, ttl in [(ax[0], "2025-08", "(a) 8月（8/18・8/22）"), (ax[1], "2025-09", "(b) 9月（9/06〜9/27）")]:
+for a, mon, ttl in [(ax[0], "2025-08", "(a) 8月（8/1・8/18・8/22）"), (ax[1], "2025-09", "(b) 9月（9/06〜9/27）")]:
     g = x[x.date.str[:7] == mon].groupby(["date", "run", "box"]).frac_3min.mean().unstack()
     for k, (_, r) in enumerate(g.iterrows()):
         a.plot([0, 1], [r.iloc[0], r.iloc[1]], color="gray", lw=0.8, alpha=0.7)

@@ -128,6 +128,23 @@ def read_gl840(date: str) -> pd.DataFrame:
         d[f"q{j+1}"] = d[f"V{j+1}"] / S[j]
     d.index.name = "time"
     assert str(d.index[0].date()) == date, (date, d.index[0])
+    if date in SWAP_B:
+        d = _swap_b(d, "{}{}")
+    return d
+
+
+# 7/21・8/01 は、容器 B で第5・6組の方が大きく応答した（ほかの日は第7・8組）。
+# 「値が高い方が前（ファン側）」の決め方に合わせ、この2日は B の前後の組を入れ替えて位置 P5〜P8 に当てる。
+SWAP_B = {"2025-07-21", "2025-08-01"}
+
+
+def _swap_b(d, fmt):
+    d = d.copy()
+    for a, b in ((5, 7), (6, 8)):
+        for pre in ("T", "V", "q", "CH"):
+            ca, cb = fmt.format(pre, a), fmt.format(pre, b)
+            if ca in d.columns and cb in d.columns:
+                d[[ca, cb]] = d[[cb, ca]].values
     return d
 
 
@@ -143,6 +160,8 @@ def read_gl820(date: str) -> pd.DataFrame:
     d = pd.DataFrame({c: [_num(r[3 + k]) for r in body] for k, c in enumerate(cols)},
                      index=pd.DatetimeIndex(t))
     d.index.name = "time"
+    if date in SWAP_B:  # 容器側の温度も、熱流束センサーの組と同じく入れ替える
+        d = _swap_b(d, "{}{}")
     return d
 
 

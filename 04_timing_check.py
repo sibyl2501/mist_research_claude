@@ -4,6 +4,7 @@ import pandas as pd
 from mistlib import *
 
 ev = pd.read_csv(ROOT / "claude_work/events_notes.csv", dtype=str)
+ev = ev[ev.status != "detected"]  # メモが無く熱流束から検出した回は照合しない（補正0）
 out = []
 for date, g in ev.groupby("date"):
     d = read_gl840(date)

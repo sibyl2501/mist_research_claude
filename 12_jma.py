@@ -11,7 +11,7 @@ import pandas as pd
 import requests
 from mistlib import ROOT
 
-DAYS = ["2025-08-18", "2025-08-22", "2025-09-06", "2025-09-19", "2025-09-22", "2025-09-26", "2025-09-27"]
+DAYS = ["2025-08-01", "2025-08-18", "2025-08-22", "2025-09-06", "2025-09-19", "2025-09-22", "2025-09-26", "2025-09-27"]
 BASE = "https://www.data.jma.go.jp/stats/etrn/view/{kind}_s1.php?prec_no=62&block_no=47772&year={y}&month={m}&day={d}&view="
 
 

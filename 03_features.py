@@ -15,12 +15,12 @@ rows = []
 for date, g in ev.groupby("date"):
     d = read_gl840(date)
     env = read_env(date)
-    lag0 = pd.Timedelta(seconds=LAG[date])
+    lag0 = pd.Timedelta(seconds=LAG.get(date, 0.0))
     wins = [(pd.Timestamp(f"{date} {a}") + lag0, pd.Timestamp(f"{date} {b}") + lag0) for a, b in zip(g.mist_start, g.mist_end)]
     amb_key, plume_key, sc = ambient_sensor(date, wins)
     print(date, "外気:", amb_key, "ミスト内:", plume_key, sc.round(0).to_dict())
     gi = read_gl820(date) if date in GL820 else None
-    lag = pd.Timedelta(seconds=LAG[date])
+    lag = pd.Timedelta(seconds=LAG.get(date, 0.0))
     starts = [pd.Timestamp(f"{date} {s}") + lag for s in g.mist_start]
     for k, (_, e) in enumerate(g.iterrows()):
         t0 = pd.Timestamp(f"{date} {e.mist_start}") + lag
@@ -57,7 +57,7 @@ for date, g in ev.groupby("date"):
             tm = (mist.index - t0).total_seconds() / 60
             rate = np.polyfit(tm, mist[T].values, 1)[0]
             r = dict(date=date, run=int(e.run), pos=j, label=POS[j - 1], t_on=t0, t_off=t1,
-                     dur_min=(t1 - t0).total_seconds() / 60, dist=e.distance_m,
+                     dur_min=5 * round((t1 - t0).total_seconds() / 300), dur_actual_min=(t1 - t0).total_seconds() / 60, dist=e.distance_m,  # dur_min は呼び（5分・10分）
                      T0=base[T].median(), q0=base[q].median(), drift0=drift,
                      dq_mist=mist[q].mean() - base[q].median(),
                      dq_late=late[q].median() - base[q].median(),
