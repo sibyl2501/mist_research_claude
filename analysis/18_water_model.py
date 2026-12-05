@@ -41,6 +41,8 @@ from mistlib import REPO, read_env, read_gl840, psat_kpa
 
 OUT = REPO / "results/csv"
 D26 = "2025-09-26"
+# 8/1 は噴霧が1回だけで、一日の中での水の量の変化を追えないので、このモデルには使わない（モデルは晴れの6日のまま。卒論 v.2 の 6-4節）
+SKIP = {"2025-08-01"}
 ON26 = [("12:41:23", "12:51:33"), ("12:53:35", "12:57:36"), ("13:05:25", "13:09:57"),
         ("13:17:29", "13:22:04"), ("13:41:17", "13:45:14"), ("14:03:24", "14:07:11")]
 L, CP, P_ATM, H_RAD, DT = 2.45e6, 1006.0, 101.325, 5.5, 10.0
@@ -110,7 +112,7 @@ def load_day(date: str, windows, amb_key: str) -> dict:
 
 def load_all(dates=None) -> dict:
     w, amb = spray_windows()
-    dates = dates or sorted(w)
+    dates = dates or [d for d in sorted(w) if d not in SKIP]
     return {d: load_day(d, w[d], amb[d]) for d in dates}
 
 
@@ -215,7 +217,7 @@ def _loo_job(args):
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "fit"
-    six = [d for d in sorted(spray_windows()[0]) if d != D26]
+    six = [d for d in sorted(spray_windows()[0]) if d != D26 and d not in SKIP]
     if mode == "fit":
         days = load_all(six)
         print("データ点:", {d: v["q"].shape[1] for d, v in days.items()}, flush=True)
