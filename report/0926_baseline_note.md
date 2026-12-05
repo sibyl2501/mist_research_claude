@@ -1,13 +1,13 @@
 # 9/26 の外れの内訳と、噴霧前の熱流束を入れた式の検証（2026-12-02）
 
-作成：`15_baseline_models.py`、`16_drying_0926.py`、`17_fig_0926.py`。図は `fig/H_0926_explained.png`。
-数値は `out/baseline_model_cv.csv`、`out/baseline_model_coef.csv`、`out/drying_by_run.csv`、`out/fig_H_runs.csv` から。
+作成：`15_baseline_models.py`、`16_drying_0926.py`、`17_fig_0926.py`。図は `results/figures/H_0926_explained.png`。
+数値は `results/csv/baseline_model_cv.csv`、`results/csv/baseline_model_coef.csv`、`results/csv/drying_by_run.csv`、`results/csv/fig_H_runs.csv` から。
 
 ## 1. 分かったこと
 
 1. **9/26 の1回目の噴霧は、6日で決めた日射つきの式（卒論の @eq-solar）とよく合う。**
    前側は実測110・予測112 W/m²、後側は49・43 W/m²。
-   2回目以降は実測が予測より大きくなり、差は前側で +16〜+99、後側で +46〜+92 W/m² に広がった（`out/fig_H_runs.csv`）。
+   2回目以降は実測が予測より大きくなり、差は前側で +16〜+99、後側で +46〜+92 W/m² に広がった（`results/csv/fig_H_runs.csv`）。
 2. **9/26 は、噴霧を止めた後の冷却が7日の中で一番長く残った。**
    前側の停止5分後の残存率は中央値0.52（ほかの日は0.10〜0.39）。
    残存率は日射が弱い回ほど大きかった（順位相関 −0.44、p = 0.011、33回。9/26 を除いた6日でも −0.41、p = 0.028）。

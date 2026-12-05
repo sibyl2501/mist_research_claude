@@ -168,7 +168,7 @@ $$ {#eq-stull}
 ::: {#tbl-psychro}
 {{< include tables/tab2_psychro.md >}}
 
-実験日ごとの外気の状態と計算例。気温と相対湿度は各回の値の中央値（`out/features.csv`）。ほかの列はそれらから @eq-magnus、@eq-x、@eq-stull で計算した。$\Delta/\gamma$ は @sec-theory-wet で使う
+実験日ごとの外気の状態と計算例。気温と相対湿度は各回の値の中央値（`results/csv/features.csv`）。ほかの列はそれらから @eq-magnus、@eq-x、@eq-stull で計算した。$\Delta/\gamma$ は @sec-theory-wet で使う
 :::
 
 ### 水が蒸発して空気が冷えても、湿球温度はほぼ変わらない
@@ -206,7 +206,7 @@ $$ {#eq-enthalpy}
 同じように、濡れた面も、ほかに熱を奪うものがなければ湿球温度より下がらない（@sec-theory-wet）。
 つまり、ミストによる冷却の下限は、その日の外気の湿球温度で決まる。
 気温と湿球温度の差が大きい乾いた日ほど、ミストで冷やせる余地が大きい。
-本研究の実験日では、気温と湿球温度の差は7.5〜13.0 K であった（`out/features.csv`）。
+本研究の実験日では、気温と湿球温度の差は7.5〜13.0 K であった（`results/csv/features.csv`）。
 ミストを浴びた空気の湿球温度が外気の湿球温度と一致することは、第5章でデータから確かめる。
 
 ## 濡れた面の蒸発冷却 {#sec-theory-wet}
@@ -305,7 +305,7 @@ $$ {#eq-tau}
 $\tau$ を時定数という。
 時間 $\tau$ がたつと、温度は変化の約63%まで進む。
 $3\tau$ では約95%まで進む。
-本装置の容器側の時定数 $R_{in}C$ は、屋外のデータから65〜107秒と求まった（第8章、`out/timeseries_coef.csv`）。
+本装置の容器側の時定数 $R_{in}C$ は、屋外のデータから65〜107秒と求まった（第8章、`results/csv/timeseries_coef.csv`）。
 @fig-response の (a) に、この範囲の両端の時定数での応答を示す。
 
 ![(a) 一次遅れ系のステップ応答。時定数は本装置の推定範囲の両端。(b) 5分噴霧に対するセンサー温度の遅れ（説明用の計算。時定数は8位置の中央値）](figs/fig2_response.png){#fig-response width=80%}

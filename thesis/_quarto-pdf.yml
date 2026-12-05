@@ -2,8 +2,8 @@
 #   quarto render thesis --profile pdf --to typst
 # ふだんの render（html・docx）には影響しない。
 project:
-  # ../fig の図を thesis/_fig にコピーする（Typst はプロジェクトの外のファイルを読めないため）
-  pre-render: prepare_pdf_figs.py
+  # ../results/figures の図を thesis/_fig にコピーする（Typst はプロジェクトの外のファイルを読めないため）
+  pre-render: scripts/prepare_pdf_figs.py
 
 language:
   # 柱（ページ上の見出し）を「チャプター 1. 序論」ではなく「1. 序論」にする（ゼロ幅スペース）

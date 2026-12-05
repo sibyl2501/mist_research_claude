@@ -3,10 +3,10 @@
 -- 1. 日本語の文と文の間の改行を空白にしない。
 --    原稿は「1文1行」で書くが、pandoc は段落内の改行を空白に変える。
 --    pandoc の east_asian_line_breaks 拡張は Quarto では効かないので、ここで同じことをする。
--- 2. リポジトリ直下の fig/ の図を、HTML と PDF（Typst）でも読めるようにする。
---    HTML：本の出力先にコピーした fig/ から読む（コピーは copy_figs.py が render の後に行う）。
---    Typst：thesis/_fig/ から読む（コピーは prepare_pdf_figs.py が render の前に行う）。
---    docx では元の ../fig/ をそのまま埋め込む。
+-- 2. リポジトリの results/figures/ の図を、HTML と PDF（Typst）でも読めるようにする。
+--    HTML：本の出力先にコピーした fig/ から読む（コピーは scripts/copy_figs.py が render の後に行う）。
+--    Typst：thesis/_fig/ から読む（コピーは scripts/prepare_pdf_figs.py が render の前に行う）。
+--    docx では元の ../results/figures/ をそのまま埋め込む。
 
 local function is_wide(cp)
   return cp and (
@@ -38,12 +38,15 @@ function Inlines(inlines)
   return inlines
 end
 
+local FIG_PREFIX = "../results/figures/"
+
 function Image(img)
-  if quarto and img.src:sub(1, 7) == "../fig/" then
+  if quarto and img.src:sub(1, #FIG_PREFIX) == FIG_PREFIX then
+    local rest = img.src:sub(#FIG_PREFIX + 1)
     if quarto.doc.is_format("html") then
-      img.src = img.src:sub(4)            -- _book/fig/ を読む（copy_figs.py）
+      img.src = "fig/" .. rest            -- _book/fig/ を読む（scripts/copy_figs.py）
     elseif quarto.doc.is_format("typst") then
-      img.src = "_" .. img.src:sub(4)     -- thesis/_fig/ を読む（prepare_pdf_figs.py）
+      img.src = "_fig/" .. rest           -- thesis/_fig/ を読む（scripts/prepare_pdf_figs.py）
     end
   end
   return img

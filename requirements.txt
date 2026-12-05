@@ -1,0 +1,7 @@
+# 解析に使う Python パッケージ（Python 3.12 で動作を確認した版、2026-12）
+# 入れ方: uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -r requirements.txt
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+requests==2.34.2  # analysis/12_jma.py（気象庁のデータの取得）だけで使う

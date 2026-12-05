@@ -3,8 +3,8 @@ project:
   output-dir: _book
   resources:
     - figs/*.png
-  # 本文は図を ../fig/ から読む。HTML の本のために、render の後で _book/fig/ にコピーする
-  post-render: copy_figs.py
+  # 本文は図を ../results/figures/ から読む。HTML の本のために、render の後で _book/fig/ にコピーする
+  post-render: scripts/copy_figs.py
 
 lang: ja
 
@@ -33,7 +33,7 @@ book:
 bibliography: references.bib
 link-citations: true
 
-# 日本語の文の間の改行を空白にしない／HTML で ../fig/ の図を読めるようにする
+# 日本語の文の間の改行を空白にしない／HTML と PDF で ../results/figures/ の図を読めるようにする
 filters:
   - filters.lua
 
