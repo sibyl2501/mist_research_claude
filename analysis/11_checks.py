@@ -9,16 +9,21 @@ from mistlib import *
 # ---- 1. 送風だけの区間 ----
 ev = pd.read_csv(REPO / "data/events_notes.csv", dtype=str)
 tc = pd.read_csv(REPO / "results/csv/timing_check.csv")
+# 日ごとの時刻補正（03_features.py と同じ）
 LAG = {d: float(np.median(np.r_[g.lag_on_s, g.lag_off_s])) for d, g in tc.groupby("date")}
 rows = []
+# メモに広い区間（wide_start）がある回だけを見る
 for date, g in ev[ev.wide_start.notna()].groupby("date"):
     d = read_gl840(date); lag = pd.Timedelta(seconds=LAG.get(date, 0.0))
+    # 前側4位置の熱流束の平均を、10秒の移動中央値でならす
     q = d[[f"q{j}" for j in (1, 2, 7, 8)]].mean(axis=1).rolling(10, center=True).median()
     for _, e in g.iterrows():
         ws = pd.Timestamp(f"{date} {e.wide_start}") + lag
         ms = pd.Timestamp(f"{date} {e.mist_start}") + lag
+        # 送風の開始から噴霧開始までが2分より短い回は除く
         if ms - ws < pd.Timedelta("2min"):
             continue
+        # 送風だけの区間と噴霧開始の直後のそれぞれで、熱流束の20秒差分の最大値（跳ね）を比べる
         rows.append(dict(date=date, run=e.run,
                          pre_jump=q.diff(20)[ws - pd.Timedelta("60s"): ms - pd.Timedelta("10s")].max(),
                          mist_jump=q.diff(20)[ms - pd.Timedelta("10s"): ms + pd.Timedelta("60s")].max()))
@@ -37,9 +42,11 @@ ON = [("12:41:23", "12:51:33"), ("12:53:35", "12:57:36"), ("13:05:25", "13:09:57
 rows = []
 for a, b in ON:
     t0, t1 = pd.Timestamp(f"{date} {a}"), pd.Timestamp(f"{date} {b}")
+    # 外気は C の温湿度計の、噴霧開始5分前〜終了の中央値。T2_soaked はミストを浴びた T2 の気温（参考）
     amb = env["C"][t0 - pd.Timedelta("5min"): t1]
     Ta, RH = amb.air.median(), amb.rh.median()
     Twb = float(wet_bulb(Ta, RH))
+    # 噴霧開始の90秒後〜停止の10秒前の中央値を使い、09_h_wet.py で求めた位置ごとの h で q = h(Ts − Twb) を予測する
     w = d[t0 + pd.Timedelta("90s"): t1 - pd.Timedelta("10s")]
     for j in range(1, 9):
         Ts = w[f"T{j}"].median()

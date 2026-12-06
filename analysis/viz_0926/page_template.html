@@ -98,7 +98,7 @@ th { color: var(--ink2); font-weight: 600; }
 <div class="card"><div id="c5" class="chart"></div></div>
 <ul class="notes" id="n5"></ul>
 
-<h2>6. 天気（気象庁 大阪）</h2>
+<h2>6. 天気（気象庁：日射・日照は大阪、風・気温・湿度は堺）</h2>
 <p class="how">左と中央は11〜16時の時別値（灰色がほかの6日、青が 9/26）。右は、噴霧前の熱流束（前側平均）と、その時間の全天日射量の関係（1点が1回の噴霧）。実験地点の値ではありません。</p>
 <div class="card"><div id="c6" class="chart"></div></div>
 <ul class="notes" id="n6"></ul>
@@ -417,7 +417,7 @@ function notes() {
   for (const [id, items] of Object.entries(N)) document.getElementById(id).innerHTML = items.map(t => `<li>${t}</li>`).join("");
   document.getElementById("hf").textContent = D.h.front.toFixed(1);
   document.getElementById("hb").textContent = D.h.back.toFixed(1);
-  document.getElementById("foot").textContent = "データ：GL840（熱流束・センサー面の温度、1秒を5秒の中央値に）、温湿度計 C・T7・T2（10秒）、気象庁 大阪の時別値。ほかの6日の噴霧区間と外気は out/features.csv、h は out/h_wet_by_pos.csv から。作成：claude_work/viz_0926/prep_0926.py、build_page.py（2026-12-02）。";
+  document.getElementById("foot").textContent = "データ：GL840（熱流束・センサー面の温度、1秒を5秒の中央値に）、温湿度計 C・T7・T2（10秒）、気象庁の時別値（日射・日照は大阪、風・気温・湿度は堺）。ほかの6日の噴霧区間と外気は out/features.csv、h は out/h_wet_by_pos.csv から。作成：claude_work/viz_0926/prep_0926.py、build_page.py（2026-12-02）。";
 }
 
 function drawAll() { CFG.displayModeBar = window.innerWidth >= 720 ? "hover" : false; const C = tok(); c1(C); c2(C); c3(C); c4(C); c5(C); c6(C); }

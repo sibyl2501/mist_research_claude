@@ -48,6 +48,7 @@ GL840 = {
     "2025-10-28": ("どれかがミストを使わずに室内でやったやつ/251105/251105-115342.CSV", 8),
 }
 
+# 実験日 -> GL820（容器側の温度 CH1〜8 と外気温の熱電対 CH9・CH10、1秒）のファイル。ファイルがある日だけ載せる
 GL820 = {
     "2025-07-21": "250721☆/250721-125341_UG.CSV",
     "2025-08-01": "250801☆/250801-140237_UG.CSV",
@@ -59,6 +60,7 @@ GL820 = {
     "2025-09-27": "250927☆/250927-inside.CSV",
 }
 
+# 実験日 -> 温湿度計（C・T2・T7・M、10秒）の CSV が入っているフォルダ
 ENV_DIR = {
     "2025-07-21": "250721☆", "2025-08-01": "250801☆", "2025-08-18": "250818☆",
     "2025-08-22": "250822☆", "2025-09-06": "250906☆", "2025-09-19": "250919☆",
@@ -71,6 +73,7 @@ def ambient_sensor(date: str, windows) -> tuple[str, str | None, pd.DataFrame]:
     """噴霧区間で湿度の変化が最も小さい温湿度計を「外気」、最も大きいものを「ミスト内」とする。
     windows: [(t_on, t_off), ...]"""
     env = read_env(date)
+    # 温湿度計ごとに、各噴霧区間（前後2分を含む）の湿度の振れ幅を求め、その中央値を点数にする
     score = {}
     for k, e in env.items():
         r = []
@@ -79,12 +82,14 @@ def ambient_sensor(date: str, windows) -> tuple[str, str | None, pd.DataFrame]:
             if len(w) > 3:
                 r.append(w.rh.max() - w.rh.min())
         score[k] = np.nanmedian(r) if r else np.nan
+    # 点数が最も小さい1台を外気計、最も大きい1台をミスト内の計とする（振れ幅が15%以下なら、ミスト内の計はなしとする）
     sc = pd.Series(score).dropna().sort_values()
     amb = sc.index[0]
     plume = sc.index[-1] if sc.iloc[-1] > 15 else None
     return amb, plume, sc
 
 
+# CSV を行のリストとして読む。ロガーの出力は Shift_JIS（cp932）が多いので、文字コードを順に試す
 def _rows(path: Path):
     raw = path.read_bytes()
     for enc in ("cp932", "utf-8-sig", "utf-8"):
@@ -95,6 +100,7 @@ def _rows(path: Path):
     raise ValueError(path)
 
 
+# 文字列を数値にする（空白と「+」を取り除く）。数値にできなければ NaN を返す
 def _num(x):
     try:
         return float(str(x).replace(" ", "").replace("+", ""))
@@ -102,6 +108,7 @@ def _num(x):
         return np.nan
 
 
+# ロガーの CSV の頭にある「開始時刻」の行から、記録を始めた日時を読む
 def _start_time(rows):
     for r in rows[:40]:
         if r and r[0] == "開始時刻":
@@ -110,6 +117,7 @@ def _start_time(rows):
     raise ValueError("開始時刻 not found")
 
 
+# 「番号」の行を見出しとして、その2行下から始まるデータの行（先頭が数値の行）を取り出す
 def _body(rows):
     h = next(i for i, r in enumerate(rows) if r and r[0].strip() in ("番号",))
     body = [r for r in rows[h + 2:] if r and np.isfinite(_num(r[0]))]
@@ -126,13 +134,16 @@ def read_gl840(date: str) -> pd.DataFrame:
     t_raw = pd.to_datetime([r[1].replace("/", "-") for r in body], errors="coerce")
     if pd.Series(t_raw).duplicated().any() or pd.isna(t_raw).any():
         t_raw = _start_time(rows) + pd.to_timedelta(idx - idx[0], unit="s")
+    # GL840 の内部時計のずれ（8/22 以降は+8日）を引いて、実際の日時にする
     t = pd.DatetimeIndex(t_raw) - pd.Timedelta(days=offset)
     d = pd.DataFrame(index=t)
+    # GL840 の列は「温度・電圧」の組が8組並ぶ。電圧を感度定数で割って熱流束にする
     for j in range(8):
         d[f"T{j+1}"] = [_num(r[3 + 2 * j]) for r in body]
         d[f"V{j+1}"] = [_num(r[4 + 2 * j]) for r in body]
         d[f"q{j+1}"] = d[f"V{j+1}"] / S[j]
     d.index.name = "time"
+    # 補正した日付が実験日と合っているかを確かめる（合わなければ止まる）
     assert str(d.index[0].date()) == date, (date, d.index[0])
     if date in SWAP_B:
         d = _swap_b(d, "{}{}")
@@ -144,6 +155,7 @@ def read_gl840(date: str) -> pd.DataFrame:
 SWAP_B = {"2025-07-21", "2025-08-01"}
 
 
+# 容器 B の前後の組（第5・6組 ⇔ 第7・8組）の列を入れ替える。fmt は列名の形（"{}{}" なら T5・q5・CH5 など）
 def _swap_b(d, fmt):
     d = d.copy()
     for a, b in ((5, 7), (6, 8)):
@@ -154,6 +166,7 @@ def _swap_b(d, fmt):
     return d
 
 
+# GL820 を読む。列は CH1〜CH20（使っているのは CH1〜10）。時刻の秒が消えていれば、開始時刻と番号から作り直す
 def read_gl820(date: str) -> pd.DataFrame:
     rel = GL820[date]
     rows = _rows(ROOT / rel)
@@ -162,6 +175,7 @@ def read_gl820(date: str) -> pd.DataFrame:
     if pd.Series(t).duplicated().any() or pd.isna(t).any():
         idx = np.array([int(_num(r[0])) for r in body])
         t = _start_time(rows) + pd.to_timedelta(idx - idx[0], unit="s")
+    # 見出しから列名を取り、各列を数値にして表にする
     cols = [c.strip() for c in header[3:23]]
     d = pd.DataFrame({c: [_num(r[3 + k]) for r in body] for k, c in enumerate(cols)},
                      index=pd.DatetimeIndex(t))
@@ -191,6 +205,7 @@ def read_env(date: str) -> dict[str, pd.DataFrame]:
     return out
 
 
+# GL240（別のロガー）の CSV を読む。ファイルのパスを直接渡す
 def read_gl240(path: str) -> pd.DataFrame:
     rows = _rows(ROOT / path)
     header, body = _body(rows)

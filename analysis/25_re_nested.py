@@ -24,10 +24,13 @@ from reanalib import (BACK, FIG, FRONT, MAIN7, OUT, enthalpy, enthalpy_sat, humi
 plt.rcParams["font.family"] = "Hiragino Sans"
 P = pd.read_csv(OUT / "re_panel.csv", parse_dates=["time"])
 R = pd.read_csv(OUT / "re_runs.csv", parse_dates=["t_on", "t_off"])
+# 晴れの7日の噴霧中（開始2分後〜停止10秒前）の点に、回ごとの外気の値を付ける
 M = P[P.date.isin(MAIN7) & (P.t_rel >= 120) & (P.t_post <= -10)].dropna(subset=["q", "Ts", "Tin"]).copy()
 M = M.merge(R[["date", "run", "Ta", "RH", "Twb", "Twb_exact", "Ta_plume", "RH_plume", "P_jma"]], on=["date", "run"])
 M = M.reset_index(drop=True)
 M["w"] = 1 / M.groupby(["date", "run", "pos"]).q.transform("size")
+# 説明変数：xd＝Ts − Ta、xw＝Ts − Twb、dep＝Ta − Twb（湿球温度差）、vpd＝飽差 [kPa]、
+# dh＝エンタルピー差を cp で割って温度の単位にしたもの、xp＝Ts − ミスト内の気温、xwe＝Ts − 厳密な湿球温度
 M["xd"] = M.Ts - M.Ta
 M["xw"] = M.Ts - M.Twb
 M["dep"] = M.Ta - M.Twb
@@ -38,6 +41,7 @@ M["xwe"] = M.Ts - M.Twb_exact
 print("点:", len(M), " 回:", M.groupby(["date", "run"]).ngroups, " 日:", M.date.nunique())
 
 one = lambda d: np.ones(len(d))
+# 比べる式：キー -> (表示名, 説明変数の並びを作る関数)。None は位置ごとの平均だけ
 MODELS = {
     "mean": ("位置ごとの平均値", lambda d: None),
     "db": ("h(Ts−Ta)  気温", lambda d: np.c_[d.xd]),
@@ -53,6 +57,7 @@ MODELS = {
 
 # ---------------- 1日抜きの交差検証と、抜いた日ごとの RMSE ----------------
 cv, dw, PRED = [], [], {}
+# 式ごとに1日抜きで予測し（reanalib.lodo_predict）、前側・後側の R²・RMSE と、抜いた日ごとの RMSE・偏りを求める
 for key, (name, des) in MODELS.items():
     p = lodo_predict(M, des)
     PRED[key] = p
@@ -74,6 +79,7 @@ print(CV.pivot_table(index="name", columns="side", values=["R2", "RMSE"], sort=F
 # ミスト内の気温を基準にした式は、ミストを浴びた温湿度計がある日だけで比べる
 pd_days = sorted(M.dropna(subset=["Ta_plume"]).date.unique())
 Mp = M[M.date.isin(pd_days)].copy()
+# 日を絞ったので、重みを付け直す
 Mp["w"] = 1 / Mp.groupby(["date", "run", "pos"]).q.transform("size")
 plume_rows = []
 for key, des in [("wb", MODELS["wb"][1]), ("plume", lambda d: np.c_[d.xp]), ("db", MODELS["db"][1]), ("two", MODELS["two"][1])]:
@@ -92,6 +98,7 @@ wins = []
 for side in ["前側", "後側"]:
     t = DW[DW.side == side].pivot(index="date", columns="model", values="RMSE")
     for rival in ["db", "db_i", "wb_i", "two", "two_i", "vpd", "enth", "mean"]:
+        # 湿球温度の式の RMSE が相手より小さかった日の数。7日中の勝ち数を、五分五分の二項分布で検定する
         nwin = int((t.wb < t[rival]).sum())
         p = stats.binomtest(nwin, 7, 0.5).pvalue
         wins.append(dict(side=side, rival=rival, wins=nwin, p=p, med_diff=float((t[rival] - t.wb).median())))
@@ -101,11 +108,13 @@ print(W.round(3).to_string(index=False))
 print(DW[(DW.side == "前側") & DW.model.isin(["wb", "two", "db_i", "wb_i"])].pivot(index="date", columns="model", values="RMSE").round(1))
 
 # ---------------- 係数 b/a と、日を単位にした検定（回×位置の中央値、132系列） ----------------
+# 回 × 位置ごとの中央値にまとめる（1系列1点）
 S = M.groupby(["date", "run", "pos"]).agg(q=("q", "median"), Ts=("Ts", "median"), Ta=("Ta", "first"), Twb=("Twb", "first")).reset_index()
 S["xd"], S["dep"], S["xw"] = S.Ts - S.Ta, S.Ta - S.Twb, S.Ts - S.Twb
 coef_rows = []
 for side, poss in [("前側", FRONT), ("後側", BACK)]:
     s = S[S.pos.isin(poss)].reset_index(drop=True)
+    # クラスター（日）の番号
     cl = s.date.astype("category").cat.codes.values
     w = np.ones(len(s))
     # (1) 位置で共通の係数
@@ -121,10 +130,12 @@ for side, poss in [("前側", FRONT), ("後側", BACK)]:
         jk.append(bb / aa)
     # (2) 位置ごとの係数で、b − a の位置平均を検定
     pos_idx = {p: i for i, p in enumerate(poss)}
+    # 位置ごとに a・b を別に持つ説明変数の行列を作る（前半の列が各位置の Ts − Ta、後半が Ta − Twb）
     Xp = np.zeros((len(s), 2 * len(poss)))
     for i, (p, xd, dep) in enumerate(zip(s.pos, s.xd, s.dep)):
         Xp[i, pos_idx[p]] = xd
         Xp[i, len(poss) + pos_idx[p]] = dep
+    # 検定する組み合わせ：b の位置平均 − a の位置平均 = 0
     Rm = np.r_[-np.ones(len(poss)), np.ones(len(poss))] / len(poss)
     t_abp = wild_cluster_test(Xp, s.q.values, w, cl, Rm)
     bp = t_abp["b"]
@@ -142,6 +153,7 @@ idf = []
 for v, lab in [("xw", "Ts − Twb"), ("xd", "Ts − Ta"), ("dep", "Ta − Twb"), ("Twb", "Twb"), ("Ta", "Ta")]:
     for side, poss in [("前側", FRONT)]:
         s = S[S.pos.isin(poss)]
+        # 各量の全体の分散と、日の平均を引いた後の分散（日の中のばらつき）を比べる
         tot = s[v].var(ddof=0)
         within = (s[v] - s.groupby("date")[v].transform("mean")).var(ddof=0)
         idf.append(dict(var=lab, side=side, sd_total=np.sqrt(tot), sd_within_day=np.sqrt(within), share_within=within / tot))
@@ -155,6 +167,7 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=False)
 show = [("db_i", "気温・切片", "#C2650E", "s"), ("two", "2項", "#2F6DB5", "D"), ("wb_i", "湿球温度・切片", "#888888", "^"), ("wb", "湿球温度（卒論）", "#00927F", "o")]
 lab_day = {d: f"{int(d[5:7])}/{int(d[8:10])}" for d in MAIN7}
 for ax, side in zip(axes, ["前側", "後側"]):
+    # 抜いた日 × 式の RMSE の表から、4つの式を少しずつ上下にずらして並べる
     t = DW[DW.side == side].pivot(index="date", columns="model", values="RMSE").loc[MAIN7]
     y = np.arange(len(MAIN7))
     for k, (m, lab, col, mk) in enumerate(show):

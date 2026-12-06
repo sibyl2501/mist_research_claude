@@ -28,6 +28,7 @@ plt.rcParams["font.size"] = 13
 P = pd.read_csv(OUT / "re_panel.csv")
 R = pd.read_csv(OUT / "re_runs.csv")
 P = P[P.date.isin(MAIN7)].merge(R[["date", "run", "Twb", "Ta", "dur", "post_end_s", "G", "V", "k"]], on=["date", "run"])
+# 瞬時の見かけの熱伝達率 h(t) = q / (Ts − Twb)
 P["h"] = P.q / (P.Ts - P.Twb)
 
 
@@ -39,6 +40,7 @@ def first_cross(t, y, thr, below):
 
 
 rows, curves = [], []
+# 前側の回 × 位置ごとに、噴霧前と噴霧の終わりの h・q・Ts を求め、そこからの戻り方を見る
 for (date, run, pos), s in P[P.pos.isin([1, 2, 7, 8])].groupby(["date", "run", "pos"]):
     s = s.sort_values("t_rel")
     pre = s[(s.t_rel >= -180) & (s.t_rel <= -31)]
@@ -49,34 +51,42 @@ for (date, run, pos), s in P[P.pos.isin([1, 2, 7, 8])].groupby(["date", "run", "
     r = dict(date=date, run=run, pos=pos, box="A（ポリエステル）" if pos in (1, 2) else "B（綿）", dur=s.dur.iloc[0],
              Twb=s.Twb.iloc[0], dep=s.Ta.iloc[0] - s.Twb.iloc[0], G=s.G.iloc[0], V=s.V.iloc[0], k=s.k.iloc[0],
              post_end_s=s.post_end_s.iloc[0], h_pre=h_pre, h_mist=h_mist, q0=q0, q_end=q_end)
+    # h の変化が 3 W/(m²K) 未満の系列は、割合がぶれるので時間を求めない
     ok = (h_mist - h_pre) >= 3
     r["ok"] = ok
+    # on：噴霧中（開始〜停止10秒前）、off：停止後
     on = s[(s.t_rel >= 0) & (s.t_post <= -10)]
     off = s[s.t_post >= 0]
+    # φ：h の戻り方（1＝噴霧の終わり、0＝噴霧前）、rr：熱流束の残存率（卒論の r(t)）
     phi_on = (on.h - h_pre) / (h_mist - h_pre)
     phi = (off.h - h_pre) / (h_mist - h_pre)
     rr = (off.q - q0) / (q_end - q0)
     th = (off.Ts - T_end) / (T0 - T_end)          # 温度の戻り（0＝噴霧終わり、1＝噴霧前）
     if ok:
+        # 濡れ始め：φ・Ts・q がそれぞれ63%（φ は90%も）に達するまでの時間（開始からの秒）
         r["t63_on"] = first_cross(on.t_rel.values, phi_on.values, 0.63, below=False)
         r["t90_on"] = first_cross(on.t_rel.values, phi_on.values, 0.90, below=False)
         thon = (T0 - on.Ts) / (T0 - T_end)
         r["t63_on_Ts"] = first_cross(on.t_rel.values, thon.values, 0.63, below=False)
         r["t63_on_q"] = first_cross(on.t_rel.values, ((on.q - q0) / (q_end - q0)).values, 0.63, below=False)
+        # 乾き：φ が 0.5・0.37 を、r が 0.5 を下回るまでの時間と、Ts が63%戻るまでの時間（停止からの秒）
         r["t50_off"] = first_cross(off.t_post.values, phi.values, 0.5, below=True)
         r["t37_off"] = first_cross(off.t_post.values, phi.values, 0.37, below=True)
         r["t50_off_r"] = first_cross(off.t_post.values, rr.values, 0.5, below=True)
         r["t63_off_Ts"] = first_cross(off.t_post.values, th.values, 0.63, below=False)
+        # 停止後10分までの φ に φ = exp(−t/τ) を当てはめて τ_dry を求める（当てはめが収まらなければ NaN）
         sel = off.t_post <= 600
         try:
             tau, _ = curve_fit(lambda t, tau: np.exp(-t / tau), off.t_post[sel].values, phi[sel].values, p0=[120], bounds=(5, 5000))
             r["tau_dry"] = float(tau[0])
         except RuntimeError:
             r["tau_dry"] = np.nan
+        # 停止の0.5・1・3・5・8分後（前後30秒）の φ と r の中央値
         for m in (0.5, 1, 3, 5, 8):
             selm = (off.t_post >= m * 60 - 30) & (off.t_post < m * 60 + 30)
             r[f"phi_{m}min"] = float(phi[selm].median()) if selm.any() else np.nan
             r[f"r_{m}min"] = float(rr[selm].median()) if selm.any() else np.nan
+        # 図のために、停止後と噴霧中の曲線を残す
         curves.append(pd.DataFrame({"date": date, "run": run, "pos": pos, "box": r["box"], "t_post": off.t_post.values,
                                     "phi": phi.values, "r": rr.values, "theta": th.values}))
         curves.append(pd.DataFrame({"date": date, "run": run, "pos": pos, "box": r["box"], "t_rel": on.t_rel.values,
@@ -106,6 +116,7 @@ cc0 = C.dropna(subset=["t_post"])
 fit2 = []
 for box in ["A（ポリエステル）", "B（綿）"]:
     for var in ["phi", "r"]:
+        # 容器ごとに停止後の φ・r の中央値の曲線を作り、φ = f·exp(−t/τ1) + (1 − f)·exp(−t/τ2) を当てはめる
         m = cc0[cc0.box == box].groupby("tb_post")[var].median()
         m = m[(m.index <= 600) & (m.index >= 0)]
         f2 = lambda t, f, t1, t2: f * np.exp(-t / t1) + (1 - f) * np.exp(-t / t2)
@@ -126,6 +137,7 @@ print(dd.round(2).to_dict())
 
 # 乾きの速さと外気（日の平均どうしの順位相関。7日なので正確な並べ替え検定）
 from itertools import permutations
+# 日ごとに τ_dry の中央値と外気の量をまとめ、順位相関を、すべての並べ方で検定する（7日なら5,040通り）
 day = G.groupby("date").agg(tau=("tau_dry", "median"), dep=("dep", "first"), G=("G", "median"), V=("V", "median"), Twb=("Twb", "first"))
 print("\n== 日ごとの τ_dry と外気の量（日の中央値どうしの順位相関、正確な並べ替え検定）")
 for c in ["dep", "G", "V", "Twb"]:
@@ -146,6 +158,7 @@ ax.set_xlabel("噴霧開始からの時間 [分]")
 ax2 = ax.twinx()
 ax2.plot(ex.t_rel / 60, ex.Ts, color="#C2650E", lw=1.0, ls="--", label="Ts")
 ax2.set_ylabel("Ts [℃]", color="#C2650E")
+# 停止の時刻（分）。噴霧中を青く塗る
 t_off = ex.t_rel[ex.t_post >= 0].iloc[0] / 60
 ax.axvspan(0, t_off, color="#2F6DB5", alpha=0.08)
 ax.set_title("(a) 9/19 第4回 P1（A前）", fontsize=13)
@@ -165,6 +178,7 @@ ax.set_title("(b) 停止後の戻り方（前側の中央値）", fontsize=13)
 ax.legend(fontsize=10, frameon=False)
 # (c) τ_dry：同じ回の A と B
 ax = axes[2]
+# 横軸に容器A、縦軸に容器Bの τ_dry（両対数）。破線より上なら、B の方が乾きが遅い
 ax.scatter(pv.iloc[:, 0], pv.iloc[:, 1], s=22, color="#172B36")
 lim = [10, max(pv.values.max(), 100) * 1.2]
 ax.plot(lim, lim, color="#999", lw=0.8, ls="--")

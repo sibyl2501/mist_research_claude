@@ -13,34 +13,44 @@ import pandas as pd
 from mistlib import *
 
 f = pd.read_csv(REPO / "results/csv/features.csv", parse_dates=["t_on", "t_off"])
+# 噴霧回の一覧（日付・回・補正後の開始と終了の時刻）。features.csv の位置ごとの行を、1回1行にまとめる
 ev = f.groupby(["date", "run"]).agg(t_on=("t_on", "first"), t_off=("t_off", "first")).reset_index()
 rows = []
 for date, g in ev.groupby("date"):
+    # GL840 と GL820（CH1〜8）を10秒ごとの中央値にして、時刻で横に並べる
     d = read_gl840(date).resample("10s").median()
     gi = read_gl820(date).resample("10s").median()
     d = d.join(gi[[f"CH{k}" for k in range(1, 9)]], how="left")
     ons = list(g.t_on)
     for _, e in g.iterrows():
+        # 解析区間の終わり：噴霧終了の10分後、次の噴霧の60秒前、データの終わりのうち、いちばん早い時刻
         nxt = min([s for s in ons if s > e.t_on], default=d.index[-1])
         end = min(e.t_off + pd.Timedelta("10min"), nxt - pd.Timedelta("60s"), d.index[-1])
+        # base：噴霧前（3分前〜31秒前）。q0・T0 はここの中央値
         base = d[e.t_on - pd.Timedelta("180s"): e.t_on - pd.Timedelta("31s")]
         w = d[e.t_on - pd.Timedelta("10s"): end + pd.Timedelta("10s")]
         for j in range(1, 9):
             T = w[f"T{j}"]
             v = -(T.shift(-1) - T.shift(1)) / 20 * 60   # K/min（中心差分）
+            # 位置ごとに時系列の表を作る：q（熱流束）、T（センサー温度）、v（冷える速さ）、Tin（容器側の温度）、mist（噴霧中なら1）
             s = pd.DataFrame({"q": w[f"q{j}"], "T": T, "v": v, "Tin": w[f"CH{j}"],
                               "q0": base[f"q{j}"].median(), "T0": base[f"T{j}"].median(),
                               "mist": ((w.index >= e.t_on) & (w.index < e.t_off)).astype(int)})
             s = s[(s.index >= e.t_on) & (s.index <= end)].dropna()
+            # theta：噴霧前からの温度の下がり、dq：噴霧前からの熱流束の増え
             s["theta"] = s.T0 - s["T"]
             s["dq"] = s.q - s.q0
             s["date"], s["run"], s["pos"] = date, e.run, j
+            # 1つの系列（回 × 位置）の重みの合計が1になるようにする（長い系列が結果を左右しないように）
             s["w"] = 1 / len(s)
             rows.append(s)
 D = pd.concat(rows).reset_index()
 D.to_csv(REPO / "results/csv/timeseries_windows.csv", index=False)
 
 
+# モデルごとの説明変数の並びと、目的変数（dq：噴霧前からの差、q：熱流束そのもの）を返す
+# M1：dq = a + b·theta、M2：M1 に冷える速さ v を足す
+# PHYS0：q = a − b·T + c·v（T_in を定数とみなす）、PHYS：q = a + b·(Tin − T) + c·v
 def design(X, name):
     one = np.ones(len(X))
     if name == "M1":   return np.c_[one, X.theta], "dq"
@@ -50,6 +60,7 @@ def design(X, name):
 
 
 res, coef = [], []
+# 各モデルを、全位置で共通の係数（per_pos=False）と位置ごとの係数（True）の2通りで、1日抜きの交差検証にかける
 for name in ["M1", "M2", "PHYS0", "PHYS"]:
     for per_pos in [False, True]:
         pred = pd.Series(index=D.index, dtype=float)
@@ -58,11 +69,14 @@ for name in ["M1", "M2", "PHYS0", "PHYS"]:
             for j, sel in groups:
                 tr = D[sel & (D.date != day)]; te = D[sel & (D.date == day)]
                 A, y = design(tr, name)
+                # 重み付き最小二乗：各行に √重み をかけて、普通の最小二乗で解く
                 W = np.sqrt(tr.w.values)
                 b = np.linalg.lstsq(A * W[:, None], tr[y].values * W, rcond=None)[0]
                 B, _ = design(te, name)
                 p = B @ b
+                # dq のモデルは予測に噴霧前の値 q0 を足して熱流束そのものに戻し、どのモデルも q で比べる
                 pred[te.index] = p + (te.q0.values if y == "dq" else 0)
+        # 重み付きの RMSE・MAE・R²（熱流束そのものに対する当てはまり）
         e = D.q - pred
         rmse = np.sqrt(np.average(e ** 2, weights=D.w))
         mae = np.average(e.abs(), weights=D.w)

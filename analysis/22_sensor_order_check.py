@@ -53,23 +53,28 @@ assert np.allclose(LABELS.S.values, S), "mistlib.py の感度定数がラベル�
 # ---------- 1. 室内の一様な状態 ----------
 UNIFORM = [("2025-10-24", 2), ("2025-10-28", 1)]
 ind = pd.read_csv(OUT / "indoor_phases.csv")
+# 一様な2つの段の、位置ごとの出力電圧 V = q × S（今の並びの感度で熱流束に直す前の値に戻す）
 V = [ind[(ind.date == a) & (ind.phase == b)].sort_values("pos").q.values * S for a, b in UNIFORM]  # mV
 
 
+# 感度の並び Sn で V/S に直したときの、8位置のばらつき（変動係数）を2つの段で平均して返す。小さいほど均一
 def spread(Sn):
     Sn = np.asarray(Sn)
     return float(np.mean([np.std(v / Sn) / np.mean(v / Sn) for v in V]))
 
 
+# 8個の感度のすべての並び（8! = 40,320通り）について、ばらつきを計算する
 perms = list(itertools.permutations(range(8)))
 score = np.array([spread(S[list(p)]) for p in perms])
 s_now = spread(S)
+# 今の並びより均一な並びの割合
 frac_better = float(np.mean(score < s_now - 1e-12))
 # 今の並びと同じか、それより均一な並び（重複込み）で、各組に来るセンサーの割合
 top = [perms[i] for i in np.where(score <= s_now + 1e-12)[0]]
 pinned = {j + 1: pd.Series([NAMES[p[j]] for p in top]).value_counts(normalize=True) for j in range(8)}
 alt931 = float(score[[NAMES[p[2]] != "6410-931" for p in perms]].min())  # 931 が第3組でない並びの最良
 
+# 位置ごとに、電圧の比・今の感度の比・より均一な並びで最も多く来るセンサーを表にする
 ratio = pd.DataFrame({"pos": range(1, 9),
                       **{f"V比_{a[5:]}_{b}段": v / v.mean() for (a, b), v in zip(UNIFORM, V)},
                       "V比_平均": np.mean([v / v.mean() for v in V], axis=0),
@@ -95,9 +100,11 @@ is_front = np.isin(M.pos.values, FRONT)
 w, q0, Ts, Ta, Twb = M.w.values, M.q.values, M.Ts.values, M.Ta.values, M.Twb.values
 
 
+# 21_uncertainty_mc.py の analyse と同じ計算（乱数なし）：h、1日抜きの R²、日ごとの h を求める
 def analyse(q):
     out = {}
     for name, x in (("wb", Ts - Twb), ("db", Ts - Ta)):
+        # 位置 × 日ごとに Σw·x·q と Σw·x² を足し上げ、その日を除いた和から1日抜きの h を求める
         g = pos_id * D + day_id
         sxy = np.bincount(g, w * x * q, minlength=8 * D).reshape(8, D)
         sxx = np.bincount(g, w * x ** 2, minlength=8 * D).reshape(8, D)
@@ -120,6 +127,7 @@ def analyse(q):
     return out
 
 
+# 感度の並びを S_new に変えたときの解析結果。q = V/S なので、q に S_今 / S_新 をかけ直す
 def run(S_new):
     return analyse(q0 * (S / np.asarray(S_new))[pos_id])
 
@@ -140,7 +148,9 @@ def orders(groups):
             yield Sn, names
 
 
+# 感度が 0.00971〜0.00985 の5本（値がほとんど同じで、データでは並びを決められない）
 LOW5 = ["6410-557", "6410-561", "6410-558", "5802-545", "6410-559"]
+# 確かめる並びのケース：[(組のリスト, そこに並べるセンサーのリスト), ...]
 CASES = {
     "室内データに合う": [([3], ["6410-931"]), ([6, 7], ["5802-544", "5802-546"]), ([1, 2, 4, 5, 8], LOW5)],
     "室内データ＋テープ2本": [([3], ["6410-931"]), ([6, 7], ["5802-544", "5802-546"]), ([2], ["6410-559"]), ([5], ["6410-561"]),
@@ -148,6 +158,7 @@ CASES = {
     "テープ3本（参考）": [([2], ["6410-559"]), ([5], ["6410-561"]), ([6], ["5802-545"]),
                    ([1, 3, 4, 7, 8], ["6410-557", "6410-931", "6410-558", "5802-544", "5802-546"])],
 }
+# 今の並びと、各ケースのすべての並びで、解析をやり直す
 base = run(S)
 rows = [dict(case="今の並び", 室内の変動係数=s_now, **{f"P{j + 1}": NAMES[j] for j in range(8)}, **base)]
 for case, groups in CASES.items():
@@ -159,6 +170,7 @@ R.to_csv(OUT / "sensor_order_check.csv", index=False, float_format="%.5g")
 METRICS = ["室内の変動係数", "h_前側", "h_後側", "h_前側_日_最小", "h_前側_日_最大", "R2_wb_前側", "R2_db_前側", "dR2_前側",
            "R2_wb_後側", "R2_db_後側", "dR2_後側"] + [f"h_P{j}" for j in range(1, 9)]
 summ = []
+# ケース × 指標ごとに、今の値と、並びを変えたときの最小・中央値・最大をまとめる
 for case, g in R[R.case != "今の並び"].groupby("case", sort=False):
     for m in METRICS:
         now = s_now if m == "室内の変動係数" else base[m]

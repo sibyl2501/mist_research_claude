@@ -15,12 +15,16 @@ from mistlib import *
 
 plt.rcParams["font.family"] = "Hiragino Sans"
 f = pd.read_csv(REPO / "results/csv/features.csv")
+# 説明変数の候補：x_Tswb＝噴霧前のセンサー温度 − 外気の湿球温度、x_dTwb＝気温 − 湿球温度（湿球温度差）、
+# x_VPD＝飽差、x_Ta＝気温、x_RHdef＝100 − 相対湿度
 f["x_Tswb"] = f["T0"] - f["Twb"]
 f["x_dTwb"] = f["Ta"] - f["Twb"]
 f["x_VPD"] = f["VPD"]
 f["x_Ta"] = f["Ta"]
 f["x_RHdef"] = 100 - f["RH"]
+# 目的変数：噴霧中の熱流束の増加 Δq（03_features.py の dq_mist）
 Y = "dq_mist"
+# 比べるモデル：名前 -> (説明変数, 切片を入れるか)。None は位置ごとの平均だけ（説明変数なし）
 models = {
     "定数（位置別平均）": None,
     "k(Ts0−Twb) 原点通過": ("x_Tswb", False),
@@ -33,6 +37,7 @@ models = {
 }
 
 
+# 学習データで位置（P1〜P8）ごとに係数を決め、テストデータの Δq を予測する
 def fit_predict(train, test, spec):
     pred = pd.Series(index=test.index, dtype=float)
     for j in range(1, 9):
@@ -40,6 +45,7 @@ def fit_predict(train, test, spec):
         if spec is None:
             pred[te.index] = tr[Y].mean(); continue
         x, icpt = spec
+        # 切片ありなら [1, x]、原点通過なら [x] を並べて、最小二乗で係数を求める
         A = np.c_[np.ones(len(tr)), tr[x]] if icpt else tr[[x]].values
         b = np.linalg.lstsq(A, tr[Y].values, rcond=None)[0]
         B = np.c_[np.ones(len(te)), te[x]] if icpt else te[[x]].values
@@ -49,6 +55,7 @@ def fit_predict(train, test, spec):
 
 rows = []
 preds = {}
+# モデルごとに、1日ずつ抜いて残りの日で係数を決め、抜いた日を予測する（日をまたいだ予測の力を見る）
 for name, spec in models.items():
     p = pd.Series(index=f.index, dtype=float)
     for day in f.date.unique():
@@ -56,6 +63,7 @@ for name, spec in models.items():
         p[te.index] = fit_predict(tr, te, spec)
     preds[name] = p
     err = f[Y] - p
+    # 全位置・前側・後側に分けて、予測誤差の RMSE・MAE・R² を求める
     for grp, sel in [("全位置", f.pos > 0), ("前側 P1,2,7,8", f.pos.isin([1, 2, 7, 8])), ("後側 P3-6", f.pos.isin([3, 4, 5, 6]))]:
         e = err[sel]
         rows.append(dict(model=name, group=grp, RMSE=np.sqrt((e ** 2).mean()), MAE=e.abs().mean(),
@@ -72,8 +80,10 @@ rng = np.random.default_rng(0)
 days = f.date.unique()
 for j in range(1, 9):
     s = f[f.pos == j]
+    # 原点を通る直線 Δq = k·x の最小二乗解：k = Σxy / Σx²
     k = (s.x_Tswb * s[Y]).sum() / (s.x_Tswb ** 2).sum()
     boot = []
+    # 日を単位に、重複を許して日を選び直す（ブートストラップ）のを2000回くり返し、k の95%区間を求める
     for _ in range(2000):
         dd = rng.choice(days, len(days), replace=True)
         bb = pd.concat([s[s.date == d] for d in dd])
@@ -88,6 +98,7 @@ print(ks.round(2))
 fig, ax = plt.subplots(1, 2, figsize=(13, 5.2))
 cols = dict(zip(sorted(f.date.unique()), plt.cm.tab10.colors))
 for grp, sel, a in [("前側 P1,P2,P7,P8", f.pos.isin([1, 2, 7, 8]), ax[0]), ("後側 P3–P6", f.pos.isin([3, 4, 5, 6]), ax[1])]:
+    # 噴霧回ごとに、その群の位置で平均した点を1つ描き、原点を通る直線を重ねる
     e = f[sel].groupby(["date", "run"]).agg(x=("x_Tswb", "mean"), y=(Y, "mean")).reset_index()
     for d, g in e.groupby("date"):
         a.scatter(g.x, g.y, color=cols[d], label=d[5:], s=40)

@@ -56,20 +56,25 @@ def wet_bulb_exact(T, rh, p_kpa=101.325):
     W = humidity_ratio(T, rh, p_kpa)
     h = enthalpy(T, W)
 
+    # 断熱飽和の熱収支：湿球温度 tw で飽和した空気のエンタルピーから、蒸発させた水が持ち込んだ分を引いた値が、
+    # 元の空気のエンタルピー h と等しくなる。f(tw) = 0 となる tw を探す
     def f(tw):
         ws = humidity_ratio(tw, 100.0, p_kpa)
         return enthalpy(tw, ws) - (ws - W) * CW * tw - h
 
+    # tw は気温より低い範囲（T − 40 〜 T）にあるので、その中で f(tw) = 0 の解を brentq（区間を狭めていく方法）で求める
     return brentq(f, T - 40, T + 1e-6)
 
 
 # ---------------- 当てはめ ----------------
 def wls(X, y, w):
     """重み付き最小二乗。X は (n, k)"""
+    # 各行に √重み をかけると、普通の最小二乗の問題になる
     sw = np.sqrt(w)
     return np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
 
 
+# 重み付きの決定係数 R² と RMSE を返す（y：実測、p：予測、w：重み）
 def r2_rmse(y, p, w):
     e = y - p
     mse = np.average(e ** 2, weights=w)
@@ -83,6 +88,7 @@ def lodo_predict(M, design, days=None, by_pos=True):
     days = sorted(M.date.unique()) if days is None else days
     pred = pd.Series(np.nan, index=M.index)
     groups = [[j] for j in range(1, 9)] if by_pos else [list(range(1, 9))]
+    # 抜く日を1日ずつ選び、残りの日で係数を決めて、抜いた日を予測する（by_pos なら位置ごとに別の係数、でなければ全位置で共通）
     for day in days:
         for grp in groups:
             tr = M[(M.date != day) & M.pos.isin(grp)]
@@ -98,6 +104,7 @@ def lodo_predict(M, design, days=None, by_pos=True):
 
 
 # ---------------- 日を単位にしたワイルド・クラスター・ブートストラップ ----------------
+# Webb の6点の重み（平均0・分散1）。クラスター（日）の数が少ないときのワイルド・ブートストラップで、残差にかける
 WEBB = np.array([-np.sqrt(1.5), -1.0, -np.sqrt(0.5), np.sqrt(0.5), 1.0, np.sqrt(1.5)])
 
 
@@ -108,6 +115,7 @@ def _cluster_t(X, y, w, cl, R, r0=0.0):
     XtX_inv = np.linalg.inv(Xw.T @ Xw)
     b = XtX_inv @ Xw.T @ yw
     u = yw - Xw @ b
+    # サンドイッチ型の分散：日ごとに「説明変数 × 残差」を足し合わせてから外積をとる（同じ日の中の残差の相関を許す）
     G = np.unique(cl)
     meat = np.zeros((X.shape[1], X.shape[1]))
     for g in G:
@@ -115,6 +123,7 @@ def _cluster_t(X, y, w, cl, R, r0=0.0):
         sg = Xw[s].T @ u[s]
         meat += np.outer(sg, sg)
     n, k, g = len(y), X.shape[1], len(G)
+    # クラスター数と標本数による小標本の補正（CR1）をかける
     V = XtX_inv @ meat @ XtX_inv * (g / (g - 1)) * ((n - 1) / (n - k))
     est = R @ b - r0
     return est / np.sqrt(R @ V @ R), b
@@ -134,6 +143,7 @@ def wild_cluster_test(X, y, w, cl, R, r0=0.0, n_boot=None, seed=0):
     br = bu - Ai @ R * lam
     fit_r = X @ br
     res_r = y - fit_r
+    # 日ごとに、帰無仮説の下の残差に同じ重み（Webb の6点のどれか）をかけて仮のデータ y* を作り、t 値を計算し直す
     G = np.unique(cl)
     idx = [np.where(cl == g)[0] for g in G]
     rng = np.random.default_rng(seed)
@@ -148,5 +158,6 @@ def wild_cluster_test(X, y, w, cl, R, r0=0.0, n_boot=None, seed=0):
             ystar[ii] += WEBB[c[gi]] * res_r[ii]
         ts.append(_cluster_t(X, ystar, w, cl, R, r0)[0])
     ts = np.array(ts)
+    # p 値：仮のデータの |t| が、実際のデータの |t| 以上になった割合
     p = np.mean(np.abs(ts) >= abs(t_obs))
     return dict(t=t_obs, p=p, b=b, n=len(ts))

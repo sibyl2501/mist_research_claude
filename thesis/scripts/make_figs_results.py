@@ -90,7 +90,7 @@ print("map ok")
 W = pd.read_csv(OUT / "weather_h_by_run.csv")
 cols = dict(zip(sorted(W.date.unique()), plt.cm.tab10.colors))
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-for a, c, xl in [(ax[0], "wind", "噴霧中の平均風速（気象庁 大阪）[m/s]"), (ax[1], "rad_MJ", "全天日射量（気象庁 大阪）[MJ/(m²·h)]")]:
+for a, c, xl in [(ax[0], "wind", "噴霧中の平均風速（気象庁 堺）[m/s]"), (ax[1], "rad_MJ", "全天日射量（気象庁 大阪）[MJ/(m²·h)]")]:
     for d, g in W.groupby("date"):
         a.scatter(g[c], g.h_front, color=cols[d], s=30, label=d[5:])
     a.set_xlabel(xl)

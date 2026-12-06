@@ -32,6 +32,7 @@ TAUS = [10, 20, 30, 60]  # 濡れの履歴の時定数 [分]
 f = pd.read_csv(OUT / "features.csv", parse_dates=["t_on", "t_off"])
 runs = f.groupby(["date", "run"]).agg(t_on=("t_on", "first"), t_off=("t_off", "first"), Twb=("Twb", "first"),
                                        Ta=("Ta", "first"), RH=("RH", "first")).reset_index()
+# 9/26 はメモがないので、熱流束から検出した区間（ON26）と、C の温湿度計から求めた外気の値で噴霧回を作る
 env26 = read_env(D26)["C"]
 r26 = []
 for k, (a, b) in enumerate(ON26, 1):
@@ -40,6 +41,7 @@ for k, (a, b) in enumerate(ON26, 1):
     Ta, RH = amb.air.median(), amb.rh.median()
     r26.append(dict(date=D26, run=k, t_on=t0, t_off=t1, Ta=Ta, RH=RH, Twb=float(wet_bulb(Ta, RH))))
 runs = pd.concat([runs, pd.DataFrame(r26)], ignore_index=True).sort_values(["date", "t_on"]).reset_index(drop=True)
+# k：その日の何回目の噴霧か、gap_min：前の噴霧の停止からの間隔（分）
 runs["k"] = runs.groupby("date").cumcount() + 1
 runs["gap_min"] = (runs.t_on - runs.groupby("date").t_off.shift()).dt.total_seconds() / 60
 for tau in TAUS:  # その回の開始時点での、前の噴霧の減衰つき累積時間 [分]
@@ -48,20 +50,25 @@ for tau in TAUS:  # その回の開始時点での、前の噴霧の減衰つき
         prev = runs[(runs.date == e.date) & (runs.t_off <= e.t_on)]
         s = 0.0
         for _, p in prev.iterrows():
+            # 前の噴霧（開始 p.t_on〜停止 p.t_off）を、時定数 τ で指数的に小さくなる重みで積分する：
+            # ∫ exp(−経過時間/τ) dt = τ (exp(−b/τ) − exp(−a/τ))。a・b は、今の回の開始から見た前の回の開始・停止までの時間（分）
             a = (e.t_on - p.t_on).total_seconds() / 60; b = (e.t_on - p.t_off).total_seconds() / 60
             s += tau * (np.exp(-b / tau) - np.exp(-a / tau))
         W.append(s)
     runs[f"W{tau}"] = W
 
-# ---------------- 気象庁（日射・風） ----------------
-th = pd.read_csv(OUT / "jma_hourly.csv")
+# ---------------- 気象庁（日射は大阪、風は堺） ----------------
+th = pd.read_csv(OUT / "jma_osaka_hourly.csv")
 th["end"] = pd.to_datetime(th.date) + pd.to_timedelta(pd.to_numeric(th["時"], errors="coerce"), unit="h")
+# 日射量を、1時間の積算 MJ/m² から平均の W/m² に直す（× 10⁶ ÷ 3600）
 th["G"] = pd.to_numeric(th["全天 日射量 (MJ/㎡)"], errors="coerce") * 1e6 / 3600
 Gs = th.set_index("end").G
-t10 = pd.read_csv(OUT / "jma_10min.csv")
+t10 = pd.read_csv(OUT / "jma_sakai_10min.csv")
+# 10分値の時刻（区間の終わり）を作る。「24:00」は翌日の 0:00 に直す
 t10["end"] = pd.to_datetime(t10.date + " " + t10["時分"].replace("24:00", "00:00"), errors="coerce")
 t10.loc[t10["時分"] == "24:00", "end"] += pd.Timedelta("1D")
 Vs = t10.set_index("end")["風向・風速(m/s)_平均"].pipe(pd.to_numeric, errors="coerce")
+# 同じ時刻が2つある行は、最初の1つだけ残す
 Vs = Vs[~Vs.index.duplicated()]
 
 # ---------------- 点（10秒）と回ごとの値 ----------------
@@ -70,12 +77,15 @@ for date, g in runs.groupby("date"):
     d1 = read_gl840(date)
     d = d1.resample("10s").median()
     for _, e in g.iterrows():
+        # w：噴霧開始の2分後〜停止の10秒前（10秒中央値）。pre：噴霧開始の90秒前〜10秒前（1秒値）
         w = d[e.t_on + pd.Timedelta("2min"): e.t_off - pd.Timedelta("10s")]
         pre = d1[e.t_on - pd.Timedelta("90s"): e.t_on - pd.Timedelta("10s")]
+        # G_on：噴霧開始を含む1時間の日射量、V_on：噴霧開始を含む10分の平均風速
         G_on = Gs.reindex([e.t_on.ceil("h")]).iloc[0]
         V_on = Vs.reindex(pd.DatetimeIndex([e.t_on]).ceil("10min")).iloc[0]
         for j in range(1, 9):
             q0, Ts0 = pre[f"q{j}"].median(), pre[f"T{j}"].median()
+            # rr は回 × 位置ごとに1行（中央値）、pts は10秒ごとの点（交差検証に使う）
             rr.append(dict(date=date, run=e.run, k=e.k, pos=j, q0=q0, Ts0=Ts0, Ta=e.Ta, Twb=e.Twb, G=G_on, V=V_on,
                            gap_min=e.gap_min, **{f"W{t}": e[f"W{t}"] for t in TAUS},
                            q=w[f"q{j}"].median(), Ts=w[f"T{j}"].median()))
@@ -83,8 +93,11 @@ for date, g in runs.groupby("date"):
                                      "Ts": w[f"T{j}"].values, "Ta": e.Ta, "Twb": e.Twb, "q0": q0,
                                      **{f"W{t}": e[f"W{t}"] for t in TAUS}}))
 P = pd.concat(pts).dropna(subset=["q", "Ts"]).reset_index(drop=True)
+# 点ごとに、その時刻を含む1時間の日射量を付ける
 P["G"] = Gs.reindex(pd.DatetimeIndex(P.time).ceil("h")).values
+# 1つの系列（回 × 位置）の重みの合計を1にする
 P["w"] = 1 / P.groupby(["date", "run", "pos"]).q.transform("size")
+# x＝Ts − Twb、xd＝Ts − Ta（顕熱の推進力）、wbd＝Ta − Twb（蒸発の推進力）
 P["x"] = P.Ts - P.Twb
 P["xd"] = P.Ts - P.Ta
 P["wbd"] = P.Ta - P.Twb
@@ -95,6 +108,7 @@ R.to_csv(OUT / "baseline_runs.csv", index=False)
 # ---------------- 回ごとの見かけの h と、その説明候補 ----------------
 R["x"] = R.Ts - R.Twb
 side = np.where(R.pos.isin(FRONT), "前側", "後側")
+# 回 × 前後ごとに、見かけの h（原点を通る比例の傾き）と、その回の q0・日射・風速・何回目か・間隔・濡れの履歴をまとめる
 H = R.assign(side=side).groupby(["date", "run", "side"]).apply(
     lambda s: pd.Series({"h_app": (s.q * s.x).sum() / (s.x ** 2).sum(), "q0": s.q0.mean(), "G": s.G.iloc[0], "V": s.V.iloc[0],
                          "k": s.k.iloc[0], "gap": s.gap_min.iloc[0], **{f"W{t}": s[f"W{t}"].iloc[0] for t in TAUS}}),
@@ -102,6 +116,7 @@ H = R.assign(side=side).groupby(["date", "run", "side"]).apply(
 print("== 回ごとの見かけの h（= q/(Ts − Twb)）と各量の順位相関（7日、9/26 を除いた6日）")
 for sd in ["前側", "後側"]:
     h = H[H.side == sd]
+    # スピアマンの順位相関を、7日と（9/26 を除いた）6日の2通りで求める
     row = {c: (round(h.h_app.corr(h[c], method="spearman"), 2), round(h[h.date != D26].h_app.corr(h[h.date != D26][c], method="spearman"), 2))
            for c in ["G", "V", "k", "gap", "q0"] + [f"W{t}" for t in TAUS]}
     print(sd, row)
@@ -109,6 +124,7 @@ print(H.groupby(["date", "side"]).h_app.mean().unstack().round(1).to_string())
 
 
 # ---------------- 候補の式 ----------------
+# 候補の式（A〜G）ごとに、説明変数の並びを返す。tau は濡れの履歴 W の時定数（分）
 def design(df, m, tau=20):
     W = df[f"W{tau}"].values
     if m == "A": return np.c_[df.x]
@@ -124,11 +140,13 @@ NAMES = {"A": "h(Ts−Twb)", "B": "h(Ts−Twb) − cG", "C": "a(Ts−Ta) + b(Ta�
          "E": "h(Ts−Twb) + βq0［診断］", "F": "h(Ts−Twb)(1+γW)", "G": "h(Ts−Twb)(1+γW) − cG"}
 
 
+# 重み付き最小二乗で係数を求める
 def fit(tr, m, tau):
     A = design(tr, m, tau); W = np.sqrt(tr.w.values)
     return np.linalg.lstsq(A * W[:, None], tr.q.values * W, rcond=None)[0]
 
 
+# 重み付きの RMSE と R² を返す
 def score(y, p, w):
     e = y - p
     return np.sqrt(np.average(e ** 2, weights=w)), 1 - np.average(e ** 2, weights=w) / np.average((y - np.average(y, weights=w)) ** 2, weights=w)
@@ -137,8 +155,10 @@ def score(y, p, w):
 res, coef = [], []
 for tau in TAUS:
     for m in NAMES:
+        # 時定数 τ を変えて試すのは、W を使う F・G だけ（ほかは τ = 20 の1回だけ）
         if tau != 20 and m not in ("F", "G"):
             continue
+        # 7日すべてと、9/26 を除いた6日の2通りで、1日抜きの交差検証をする
         for days_set, lab in [(sorted(P.date.unique()), "7日"), ([d for d in sorted(P.date.unique()) if d != D26], "6日")]:
             S = P[P.date.isin(days_set)]
             pred = pd.Series(index=S.index, dtype=float)
@@ -149,6 +169,7 @@ for tau in TAUS:
             for sd, sel in [("前側", S.pos.isin(FRONT)), ("後側", S.pos.isin(BACK))]:
                 rm, r2 = score(S.q[sel], pred[sel], S.w[sel])
                 row = dict(model=m, name=NAMES[m], tau=tau if m in ("F", "G") else None, days=lab, side=sd, RMSE=rm, R2=r2)
+                # 7日の場合は、9/26 の実測と予測の平均と、9/26 の RMSE も残す
                 if lab == "7日":
                     s26 = sel & (S.date == D26)
                     row.update(obs_0926=np.average(S.q[s26], weights=S.w[s26]), pred_0926=np.average(pred[s26], weights=S.w[s26]),
@@ -158,6 +179,7 @@ for tau in TAUS:
                     row.update(RMSE_others=score(S.q[so], pred[so], S.w[so])[0], R2_others=score(S.q[so], pred[so], S.w[so])[1])
                 res.append(row)
         if tau == 20 or m in ("F", "G"):
+            # 全7日で、位置ごとの係数を求めて残す
             for j in range(1, 9):
                 b = fit(P[P.pos == j], m, tau)
                 coef.append(dict(model=m, tau=tau if m in ("F", "G") else None, pos=j, **{f"b{i}": v for i, v in enumerate(b)}))

@@ -150,7 +150,8 @@ def fig_layers():
         ax.text(x + w / 2, yl, name, ha="center", va="top", fontsize=8.5)
         x += w
     xs = 1.6 + 0.5 + 0.7 + 0.175
-    ax.annotate("$T_{in}$（GL820 CH1〜8）", xy=(2.0, 3.0), xytext=(0.6, 3.6), fontsize=9,
+    # GL820 CH1〜8 は容器の内側の、温水に接する部分（2026-12-06 確認。データとの照合は卒論 4-7節(4)）
+    ax.annotate("$T_{in}$（GL820 CH1〜8：温水に接する部分）", xy=(1.6, 3.0), xytext=(0.0, 3.6), fontsize=9,
                 arrowprops=dict(arrowstyle="->", lw=0.8))
     ax.annotate("$T_s$, $q$（GL840）", xy=(xs, 3.0), xytext=(xs - 0.4, 3.9), fontsize=9,
                 arrowprops=dict(arrowstyle="->", lw=0.8))

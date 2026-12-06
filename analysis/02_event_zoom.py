@@ -7,10 +7,13 @@ import pandas as pd
 from mistlib import *
 
 plt.rcParams["font.family"] = "Hiragino Sans"
+# 噴霧回の一覧（日付・回・噴霧の開始と終了・メモにある広い区間）
 ev = pd.read_csv(REPO / "data/events_notes.csv", dtype=str)
 OUT = REPO / "results/figures/events"
 cache = {}
+# 実験日ごとに1枚の図を作る。列＝その日の噴霧回、行＝熱流束・GL840 の温度・GL820 の温度・C の気温と湿度
 for date, g in ev.groupby("date"):
+    # 10点（10秒）の移動中央値でならしてから描く
     d = read_gl840(date).rolling(10, center=True).median()
     env = read_env(date)
     gi = read_gl820(date).rolling(10, center=True).median() if date in GL820 else None
@@ -19,6 +22,7 @@ for date, g in ev.groupby("date"):
     for k, (_, e) in enumerate(g.iterrows()):
         t0 = pd.Timestamp(f"{date} {e.mist_start}")
         t1 = pd.Timestamp(f"{date} {e.mist_end}")
+        # 噴霧開始の8分前から、噴霧終了の20分後までを切り出す
         w = d[t0 - pd.Timedelta("8min"): t1 + pd.Timedelta("20min")]
         for j in range(8):
             ax[0, k].plot(w.index, w[f"q{j+1}"], lw=0.8, label=f"P{j+1}")
@@ -32,6 +36,7 @@ for date, g in ev.groupby("date"):
             c = env["C"][t0 - pd.Timedelta("8min"): t1 + pd.Timedelta("20min")]
             ax[3, k].plot(c.index, c["air"], label="C 気温")
             a2 = ax[3, k].twinx(); a2.plot(c.index, c["rh"], "--", c="tab:cyan"); a2.set_ylim(20, 100)
+        # 噴霧区間を青く塗り、メモにある広い区間（wide_start〜wide_end）を点線で示す
         for a in ax[:, k]:
             a.axvspan(t0, t1, color="tab:blue", alpha=0.12)
             if isinstance(e.wide_start, str):

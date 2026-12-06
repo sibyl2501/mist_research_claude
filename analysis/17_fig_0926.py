@@ -22,20 +22,24 @@ P = pd.read_csv(OUT / "baseline_points.csv")
 rows = []
 for j in range(1, 9):
     tr = P[(P.date != D26) & (P.pos == j)]
+    # 日射つきの式 q = h(Ts − Twb) − cG を、重み付き最小二乗で当てはめる（predB）
     A = np.c_[tr.Ts - tr.Twb, -tr.G]; W = np.sqrt(tr.w.values)
     b = np.linalg.lstsq(A * W[:, None], tr.q.values * W, rcond=None)[0]
     te = P[(P.date == D26) & (P.pos == j)].copy()
     te["predB"] = np.c_[te.Ts - te.Twb, -te.G] @ b
+    # 卒論の式 q = h(Ts − Twb)（原点を通る比例）でも予測する（predA）
     te["predA"] = (te.Ts - te.Twb) * (np.sum(tr.w * (tr.Ts - tr.Twb) * tr.q) / np.sum(tr.w * (tr.Ts - tr.Twb) ** 2))
     rows.append(te)
 T = pd.concat(rows)
 T["side"] = np.where(T.pos.isin(FRONT), "前側", "後側")
+# 9/26 の回 × 前後ごとに、実測と予測を重み付きで平均する
 run = T.groupby(["run", "side"]).apply(lambda g: pd.Series({"obs": np.average(g.q, weights=g.w), "predB": np.average(g.predB, weights=g.w),
                                                             "predA": np.average(g.predA, weights=g.w)}), include_groups=False).reset_index()
 run.to_csv(OUT / "fig_H_runs.csv", index=False)
 
 fig, ax = plt.subplots(1, 3, figsize=(14, 4.4), gridspec_kw={"width_ratios": [1.15, 1, 0.9]})
 a = ax[0]
+# 前側（青）と後側（橙）について、実測を実線、日射つきの式の予測を破線で描く
 for sd, col in (("前側", BLUE), ("後側", ORANGE)):
     s = run[run.side == sd]
     a.plot(s.run, s.obs, "-o", color=col, lw=2, ms=7, mec="white", mew=1.5, label=f"{sd} 実測")
@@ -49,9 +53,11 @@ a.legend(fontsize=8, ncol=2, loc="lower right", frameon=False)
 # (b) 残存率と日射
 B = pd.read_csv(OUT / "drying_by_run.csv").dropna(subset=["frac_5min"])
 a = ax[1]
+# o：ほかの日、n：9/26
 o, n = B[B.date != D26], B[B.date == D26]
 a.scatter(o.G, o.frac_5min, s=40, color=GRAY, edgecolor="white", lw=1, label="ほかの7日")
 a.scatter(n.G, n.frac_5min, s=60, color=BLUE, edgecolor="white", lw=1.5, label="9/26", zorder=3)
+# 停止5分後の残存率と日射のスピアマン順位相関（9/26 を含む場合と、除く場合）
 rho, p = stats.spearmanr(B.G, B.frac_5min); rho6, p6 = stats.spearmanr(o.G, o.frac_5min)
 a.text(0.0, 1.0, f"順位相関 {rho:.2f}（p={p:.3f}）／9/26 を除くと {rho6:.2f}（p={p6:.3f}）", transform=a.transAxes,
        ha="left", va="bottom", fontsize=7.5, color=INK2)
@@ -61,10 +67,12 @@ a.legend(fontsize=8, loc="lower left", frameon=False)
 
 # (c) 交差検証の R²
 cv = pd.read_csv(OUT / "baseline_model_cv.csv")
+# 1日抜きの交差検証（7日）の結果から、式 A・B・E の行を取り出す（15_baseline_models.py の結果）
 cv = cv[(cv.days == "7日") & cv.model.isin(["A", "B", "E"])]
 lab = {"A": "卒論の式\nh(Ts−Twb)", "B": "日射つき\n− cG を追加", "E": "噴霧前の実測\n+ βq0 を追加"}
 a = ax[2]
 xs = np.arange(3)
+# 式ごとに、前側・後側の R² を棒で並べ、値を書き添える
 for k, (sd, col) in enumerate((("前側", BLUE), ("後側", ORANGE))):
     v = [cv[(cv.model == m) & (cv.side == sd)].R2.iloc[0] for m in ["A", "B", "E"]]
     bars = a.bar(xs + (k - 0.5) * 0.36, v, width=0.34, color=col, edgecolor="white", lw=2, label=sd)

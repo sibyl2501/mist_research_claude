@@ -11,18 +11,21 @@ from mistlib import REPO, read_gl840, read_env, wet_bulb
 
 OUT = REPO / "results/csv"
 FRONT = [1, 2, 7, 8]
-th = pd.read_csv(OUT / "jma_hourly.csv")
+th = pd.read_csv(OUT / "jma_osaka_hourly.csv")  # 全天日射量は大阪（堺では観測していない）
 th["end"] = pd.to_datetime(th.date) + pd.to_timedelta(pd.to_numeric(th["時"], errors="coerce"), unit="h")
+# 日射量の単位を、1時間の積算 MJ/m² から平均の W/m² に直す（× 10⁶ ÷ 3600）
 th["G"] = pd.to_numeric(th["全天 日射量 (MJ/㎡)"].astype(str).str.replace(r"[\)\]\s]", "", regex=True), errors="coerce") * 1e6 / 3600
 G = th.set_index("end").G
 
 
+# 時刻の並びに、その時刻を含む1時間の日射量 G を付けて返す
 def attach_G(times):
     # その時刻を含む1時間（終わりの時刻で表される）の値
     ends = pd.DatetimeIndex(times).ceil("h")
     return G.reindex(ends).values
 
 
+# 6日分の噴霧中の点（09_h_wet.py が作ったもの）に、日射量 G を付ける
 M = pd.read_csv(OUT / "mist_phase_points.csv", parse_dates=["time"])
 M["x"] = M.Ts - M.Twb
 M["G"] = attach_G(M.time)
@@ -36,6 +39,7 @@ ON = [("12:41:23", "12:51:33"), ("12:53:35", "12:57:36"), ("13:05:25", "13:09:57
 rows = []
 for k, (a, b) in enumerate(ON, start=1):
     t0, t1 = pd.Timestamp(f"{date} {a}"), pd.Timestamp(f"{date} {b}")
+    # 外気の湿球温度は、C の温湿度計の噴霧開始5分前〜停止の中央値から求める
     amb = C[t0 - pd.Timedelta("5min"): t1]
     Twb = float(wet_bulb(amb.air.median(), amb.rh.median()))
     w = d[t0 + pd.Timedelta("90s"): t1 - pd.Timedelta("10s")]
@@ -45,20 +49,24 @@ for k, (a, b) in enumerate(ON, start=1):
 H = pd.concat(rows).dropna().reset_index(drop=True)
 H["x"] = H.Ts - H.Twb
 H["G"] = attach_G(H.time)
+# 1つの系列（回 × 位置）の重みの合計を1にする
 H["w"] = 1 / H.groupby(["run", "pos"]).q.transform("size")
 
 
+# 重み付き最小二乗で係数を求める。日射ありなら q = h·x − c·G の [h, c]、なしなら q = h·x の [h]
 def fit(tr, sol):
     A = np.c_[tr.x, -tr.G] if sol else tr[["x"]].values
     W = np.sqrt(tr.w.values)
     return np.linalg.lstsq(A * W[:, None], tr.q.values * W, rcond=None)[0]
 
 
+# 求めた係数で q を予測する
 def pred(te, b, sol):
     return (np.c_[te.x, -te.G] if sol else te[["x"]].values) @ b
 
 
 res, coefs = [], []
+# 日射なし・ありのそれぞれで、1日抜きの交差検証（6日）をする
 for sol in [False, True]:
     p = pd.Series(index=M.index, dtype=float)
     for day in M.date.unique():
@@ -68,9 +76,11 @@ for sol in [False, True]:
     # 9/26
     p26 = pd.Series(index=H.index, dtype=float)
     for j in range(1, 9):
+        # 6日すべてで位置ごとの係数を決め、9/26 を予測する
         b = fit(M[M.pos == j], sol)
         coefs.append(dict(model="日射あり" if sol else "日射なし", pos=j, h=b[0], c=b[1] if sol else np.nan))
         te = H[H.pos == j]; p26[te.index] = pred(te, b, sol)
+    # 前側・後側ごとに、交差検証の RMSE・R² と、9/26 の実測・予測の平均と RMSE をまとめる
     for grp, sel, sel26 in [("前側", M.pos.isin(FRONT), H.pos.isin(FRONT)), ("後側", ~M.pos.isin(FRONT), ~H.pos.isin(FRONT))]:
         e = (M.q - p)[sel]; ww = M.w[sel]; y = M.q[sel]
         e26 = (H.q - p26)[sel26]
