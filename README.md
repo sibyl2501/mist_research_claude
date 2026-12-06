@@ -86,13 +86,11 @@
 ├── results/
 │   ├── csv/                解析結果の表（スクリプトが書き出す）
 │   └── figures/            解析の図（overview/：日ごとの全体図、events/：噴霧回ごとの拡大図）
-├── thesis/                 卒論の下書き（Quarto）
-│   ├── *.qmd               本文（章ごと）
+├── thesis/                 卒論の図表
 │   ├── figs/  tables/      卒論用に作った図と表
-│   ├── scripts/            図表を作るスクリプト、本文の数値の照合、render の前後処理
-│   ├── notes/              章立て案、図表計画
-│   └── _quarto.yml ほか    Quarto の設定、文献（references.bib）、Word のひな形
-└── report/                 解析の過程ノートと、まとめのメモ
+│   └── scripts/            図表を作るスクリプト（make_figs*.py）と、本文に書く数値の計算（results_numbers.py）
+├── report/                 解析の過程ノートと、まとめのメモ
+└── ゴミ箱/                 使わなくなったファイル（v4.4 までの Quarto 原稿と、その組み立て用の設定・スクリプト）。中の README に理由
 ```
 
 ## 論文の章と、スクリプト・図・CSV の対応
@@ -140,7 +138,7 @@
 
 | スクリプト | 内容 | 主な出力 |
 |---|---|---|
-| `12_jma.py` | 気象庁（大阪）の10分値・1時間値を取得する（ネット接続が必要） | `jma_10min.csv`、`jma_hourly.csv` |
+| `12_jma.py` | 気象庁の10分値・1時間値を取得する（ネット接続が必要）。風速・気温・湿度は堺（アメダス、実験地点から約4.5 km）、全天日射量・日照時間・気圧は大阪（約10 km） | `jma_sakai_10min.csv`、`jma_sakai_hourly.csv`、`jma_osaka_10min.csv`、`jma_osaka_hourly.csv` |
 | `13_weather_h.py` | 風速・日射と、回ごとの $h$ の関係 | `weather_h_by_run.csv` |
 | `14_solar.py` | 日射を加えた式（9/26 の予測） | `solar_model_*.csv` |
 | `15_baseline_models.py` | 噴霧前の熱流束を入れた式の比較（9/26 を含む） | `baseline_*.csv` |
@@ -157,6 +155,23 @@
 | `21_uncertainty_mc.py` | 不確かさのモンテカルロ計算と、日ごとのまとまりを考えた検定 | `mc_*.csv`、`cluster_tests.csv`、`K_uncertainty.png` |
 | `22_sensor_order_check.py` | 熱流束センサーの感度定数と位置の対応の確認（05 の結果を使う） | `sensor_order_*.csv` |
 | `23_persistence_timing.py` | 停止後の残存率の、噴霧の時刻のずれに対する頑健性（10・15・16 の結果を使う） | `persistence_timing.csv` |
+
+**再解析（2026-12-05〜。共通の関数は `reanalib.py`、出力はすべて `re_` で始まる）**
+
+評価資料「ミスト服研究_分析と考察の体系化と評価」の改善策 A2〜A7 を確かめる追加の解析。01〜23 の結果は変えない。
+
+| スクリプト | 内容 | 主な出力 |
+|---|---|---|
+| `24_re_panel.py` | 噴霧回ごとに「開始4分前〜停止12分後」の10秒値をまとめる（25〜28 の土台） | `re_panel.csv`、`re_runs.csv` |
+| `25_re_nested.py` | 湿球温度の式を、それを含む広い式（入れ子の式）と比べる。日ごとの勝敗と、日を単位にした検定 | `re_nested_*.csv`、`re_daywise*.csv`、`re_daywise.png` |
+| `26_re_physics.py` | 物理の構造を入れた式と、日内・日間の傾きの分解 | `re_physics_*.csv`、`re_within_between.csv` |
+| `27_re_multiverse.py` | マルチバース分析（解析の分かれ道 432通り。卒論 v.3 付録B） | `re_multiverse.csv`、`re_multiverse.png` |
+| `28_re_instant_h.py` | 瞬時の見かけの熱伝達率 h(t) で「濡れ始め」と「乾き」の速さを求める | `re_instant_h_*.csv`、`re_instant_h.png` |
+
+**使われ方の注**：卒論 v.3 では使っていないが、残しているもの
+
+- `18_water_model.py`・`19_water_eval.py`（服の水の量のモデル）と `20_fig_0926_day.py`（図J）：卒論 v.3 では 9/26 の外れを「服に残った水の可能性」とだけ書き、このモデルは載せていない。図I・図J は「ミスト服研究_これまでの成果_2026-12-02」で使った。
+- `02_event_zoom.py`（噴霧回ごとの拡大図）：卒論には載せていないが、個々の噴霧回の応答を確かめるときに使う。
 
 ## 再現の手順
 
@@ -222,21 +237,17 @@ done
 .venv/bin/python analysis/21_uncertainty_mc.py
 ```
 
-### 4. 卒論の図表と下書き（Quarto）
+### 4. 卒論の図表
 
 ```sh
 .venv/bin/python thesis/scripts/make_figs.py          # 第1〜4章の図と表（thesis/figs、thesis/tables）
 .venv/bin/python thesis/scripts/make_figs_results.py  # 第5〜9章の追加の図
-.venv/bin/python thesis/scripts/check_numbers.py      # 本文（.qmd）の数値と results/csv/ の照合（下の注を参照）
-cd thesis
-quarto render --to docx                               # Word 版：thesis/_book/thesis_draft.docx
-quarto render                                         # HTML 版も（thesis/_book/）
-quarto render --profile pdf --to typst                # PDF 版（Typst）
+.venv/bin/python thesis/scripts/results_numbers.py    # 本文に書く数値を results/csv/ から計算して表示する（本文との照合用）
 ```
 
-- `check_numbers.py` は、本文の数値が CSV と合っているかを確かめます。本文（`.qmd`）は v4.4 のままなので、今は v.2 での変更（6日・32回 → 7日・33回など）の分、13件の不一致が出ます。
-- 実験写真（`thesis/photos/`）は公開しないためリポジトリに入れていません。写真がないと、Word 版では写真の代わりに説明文が入り、PDF 版は止まります。
-- 本文は `results/figures/` の図を `../results/figures/xxx.png` で参照しています。HTML と PDF の出力では、`thesis/scripts/copy_figs.py`・`prepare_pdf_figs.py` が図を出力先にコピーします（`_quarto.yml` から自動で呼ばれます）。
+- 卒論の本文は Word で編集しています。v.3 の元の Markdown と組み立ての手順は `thesis/v3/`（`README.md`・`make.sh`）にあります（まだリポジトリには入れていません）。
+- v4.4 までの Quarto 原稿と、その組み立て（`quarto render`）に使っていた設定・スクリプトは `ゴミ箱/卒論_Quarto版_v4.4/` に移しました。
+- 実験写真（`thesis/photos/`）は公開しないためリポジトリに入れていません。
 
 ### 5. 9/26 の可視化ページ（任意）
 
@@ -262,7 +273,8 @@ quarto render --profile pdf --to typst                # PDF 版（Typst）
 
 ## 文書について
 
-- **`thesis/`**：卒論の Quarto 原稿です。本文（`.qmd`）は「全章ラフ v4.4」（2026-12-03）の時点のものです。v.1 以降は Word で直接編集しているため、v.2 での本文の変更（8/1 の追加で7日・33回になったことなど）は `.qmd` には入っていません。図表（`thesis/figs/`・`thesis/tables/`）は v.2 の解析で作り直してあります。Word 版・PDF 版は写真と個人情報を含むので、リポジトリには入れていません。
+- **`thesis/`**：卒論の図表です（`thesis/figs/`・`thesis/tables/`、v.2 の解析で作り直してある）。卒論の本文は Word で編集していて、v.3（2026-12-06）は `thesis/v3/` の Markdown から作りました（`thesis/v3/` はまだリポジトリに入れていません）。Word 版・PDF 版は写真と個人情報を含むので、リポジトリには入れていません。
+- **`ゴミ箱/卒論_Quarto版_v4.4/`**：v4.4（2026-12-03）までの Quarto 原稿と、その組み立て用の設定・スクリプト。v.2 以降の変更は入っていないので、今の卒論の参考にはしない（2026-12-07 に `thesis/` から移した）。
 - **`report/report.qmd`**（`.html`・`.docx`）：解析の過程ノート v0.3（2026-11-30）。第I部は「何をどう調べたか」（予備解析の整理、データの監査、解析1〜4）、第II部は論文の荒い下書きです。この時点のスナップショットで、12 以降の解析と 8/1 の追加は入っていません。
 - **`report/0926_baseline_note.md`**：9/26 の外れの内訳と、噴霧前の熱流束を入れた式の検証のまとめ（2026-12-02）。
 - **`report/uncertainty_note.md`**：不確かさのモンテカルロ計算と、感度定数の並びの確認のまとめ（2026-12-03）。
@@ -278,4 +290,6 @@ quarto render --profile pdf --to typst                # PDF 版（Typst）
 | 2026-12-02 | 9/26 の解析（日射、噴霧前の熱流束、服の水の量のモデル）→ ラフ v4 |
 | 2026-12-03 | 不確かさのモンテカルロ計算、感度定数の並びの確認、外部レビューへの対応 → ラフ v4.1〜v4.4 |
 | 2026-12-04 | 7/21・8/1 の見直し（8/1 の1回を主解析に追加し、7日・33回に）→ 卒業論文（仮）v.1・v.2（Word） |
-| 2026-12-05 | リポジトリのファイルとフォルダを整理し、README を書き直した |
+| 2026-12-05 | リポジトリのファイルとフォルダを整理し、README を書き直した。再解析 A2〜A7（24〜28） |
+| 2026-12-06 | 卒業論文（仮）v.3（`thesis/v3/` の Markdown から作り直し） |
+| 2026-12-07 | コードがどこで使われているかを確かめ、v4.4 までの Quarto 原稿と組み立て用のスクリプトを `ゴミ箱/` に移した |
