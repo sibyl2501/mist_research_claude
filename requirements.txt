@@ -4,4 +4,4 @@ pandas==3.1.1
 numpy==2.5.5
 scipy==1.18.1
 matplotlib==3.11.2
-requests==2.34.2  # analysis/12_jma.py（気象庁のデータの取得）だけで使う
+requests==2.34.2  # analysis/code/weather_and_0926.py の気象庁のデータの取得（fetch）だけで使う

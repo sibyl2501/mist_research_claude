@@ -4,8 +4,8 @@
     .venv/bin/python thesis/scripts/make_figs.py
 
 - 図は thesis/figs/*.png、表は thesis/tables/*.md に書き出す（本文は {{< include >}} で読み込む）。
-- 数値はすべて results/csv/ の CSV と data/events_notes.csv から計算する。生データは使わない。
-- 湿り空気の式（飽和水蒸気圧・湿球温度）は mistlib.py と同じ関数を使う。
+- 数値はすべて results/csv/ の CSV と analysis/data/events_notes.csv から計算する。生データは使わない。
+- 湿り空気の式（飽和水蒸気圧・湿球温度）は analysis/code/psychrometrics.py と同じ関数を使う。
 """
 from __future__ import annotations
 
@@ -22,8 +22,11 @@ import matplotlib.patches as mpatches
 from matplotlib.lines import Line2D
 
 REPO = Path(__file__).resolve().parents[2]  # リポジトリの直下（このファイルは thesis/scripts/ にある）
-sys.path.insert(0, str(REPO / "analysis"))
-from mistlib import POS, S, psat_kpa, wet_bulb  # noqa: E402
+sys.path.insert(0, str(REPO / "analysis" / "code"))  # 解析の共通の部品を読めるようにする
+from data_loading import HEAT_FLUX_SENSITIVITY as S  # noqa: E402  熱流束センサーの感度定数
+from psychrometrics import saturation_vapor_pressure_kpa as psat_kpa  # noqa: E402
+from psychrometrics import wet_bulb_temperature as wet_bulb  # noqa: E402
+from settings import POSITION_LABELS as POS  # noqa: E402  位置 P1〜P8 の名前
 
 OUT = REPO / "results" / "csv"
 FIGS = REPO / "thesis" / "figs"
@@ -347,7 +350,7 @@ def fig_layout():
 
 
 def fig_schedule():
-    en = pd.read_csv(REPO / "data" / "events_notes.csv", dtype=str)
+    en = pd.read_csv(REPO / "analysis" / "data" / "events_notes.csv", dtype=str)
     fig, ax = plt.subplots(figsize=(10, 3.9))
     for i, d in enumerate(DATES):
         g = en[en.date == d]
@@ -437,7 +440,7 @@ def table_other_days():
     write_table("tab3_other.md", pd.DataFrame(rows))
 
 
-# 熱流束センサーのラベルの番号（写真の順に入力した mistlib.S と同じ並び。22_sensor_order_check.py で確認）
+# 熱流束センサーのラベルの番号（写真の順に入力した data_loading.HEAT_FLUX_SENSITIVITY と同じ並び。device_and_sensor_checks.py で確認）
 SENSOR_IDS = ["6410-557", "6410-561", "6410-931", "6410-558", "5802-545", "5802-544", "5802-546", "6410-559"]
 
 
@@ -553,7 +556,7 @@ def fig_cv():
 # 付録
 # =====================================================================
 def table_events():
-    en = pd.read_csv(REPO / "data" / "events_notes.csv", dtype=str)
+    en = pd.read_csv(REPO / "analysis" / "data" / "events_notes.csv", dtype=str)
     rows = []
     for _, e in en.iterrows():
         k = ev[(ev.date == e.date) & (ev.run == int(e.run))].iloc[0]
