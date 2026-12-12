@@ -5,7 +5,7 @@
 
 - **卒論題目**：作業服素材を通したミストの熱ストレスに対する冷却効果の測定
   （Measurement of the Cooling Effect of Mist on Heat Stress Through Work Clothing Fabrics）
-- **今の版**：卒業論文（仮）v.2（2026-12-04）。このリポジトリの CSV と図は、この版の数値と同じです。
+- **今の版**：卒業論文（仮）v.4（2026-12-07）。原稿は [`thesis/v4/md/`](thesis/v4/md/) の Markdown です。下の「主な結果」は v.2 の数値です。
 - **含まないもの**：生データ（ロガーの CSV）、実験写真、卒論の Word・PDF 版。生データは別のフォルダに置き、スクリプトから読みます（[再現の手順](#再現の手順)）。
 
 ## 目次
@@ -81,16 +81,19 @@
 │   └── events_notes.csv    噴霧回の一覧（実験メモの時刻・距離など。手で作った入力）
 ├── analysis/               解析スクリプト（番号順に実行する）
 │   ├── mistlib.py          共通の読み込み関数（ロガーの時計の補正、湿球温度の計算など）
-│   ├── 01_overview.py 〜 23_persistence_timing.py
+│   ├── 01_overview.py 〜 29_baseline_window.py
 │   └── viz_0926/           9/26 を見るための可視化ページ（補助）
 ├── results/
 │   ├── csv/                解析結果の表（スクリプトが書き出す）
 │   └── figures/            解析の図（overview/：日ごとの全体図、events/：噴霧回ごとの拡大図）
-├── thesis/                 卒論の図表
+├── thesis/                 卒論
 │   ├── figs/  tables/      卒論用に作った図と表
-│   └── scripts/            図表を作るスクリプト（make_figs*.py）と、本文に書く数値の計算（results_numbers.py）
+│   ├── scripts/            図表を作るスクリプト（make_figs*.py）と、本文に書く数値の計算（results_numbers.py）
+│   ├── v3/                 卒業論文（仮）v.3 の原稿（md/）と、Word に組み立てるスクリプト
+│   └── v4/                 卒業論文（仮）v.4 の原稿（md/）と、Word に組み立てるスクリプト。本文から外した節は hold/
+├── notes/                  研究を理解するための学習用ノート（基礎ノート、公式一覧、数式スライド）
 ├── report/                 解析の過程ノートと、まとめのメモ
-└── ゴミ箱/                 使わなくなったファイル（v4.4 までの Quarto 原稿と、その組み立て用の設定・スクリプト）。中の README に理由
+└── preliminary/            ChatGPT で行った予備解析（2026-11-17、今は使っていない記録）。中の README に説明
 ```
 
 ## 論文の章と、スクリプト・図・CSV の対応
@@ -128,7 +131,7 @@
 |---|---|---|
 | `05_indoor.py` | 室内の基準測定（10/24・10/28）：ゼロ点と段差 | `indoor_phases.csv`、`indoor.png` |
 | `06_wetbulb.py` | 噴霧前からの増加 Δq と外気条件（気温・湿度・飽差・湿球温度）の比較 | `wetbulb_cv.csv`、`wetbulb_k.csv` |
-| `07_inner_model.py` | 容器側の熱収支モデルと、予備解析の経験式の比較 | `timeseries_*.csv` |
+| `07_inner_model.py` | 容器側の熱収支モデルと、予備解析（[`preliminary/`](preliminary/)）の経験式の比較 | `timeseries_*.csv` |
 | `09_h_wet.py` | 噴霧中の熱流束を $q = h(T_s - T_{wb})$ で表せるか | `h_wet_*.csv`、`mist_phase_points.csv` |
 | `10_persistence.py` | 停止後の冷却の持続（残存率） | `persistence*.csv` |
 | `11_checks.py` | 送風だけの区間の確認、9/26 での検証 | `fan_only_check.csv`、`holdout_0926.csv` |
@@ -167,6 +170,12 @@
 | `26_re_physics.py` | 物理の構造を入れた式と、日内・日間の傾きの分解 | `re_physics_*.csv`、`re_within_between.csv` |
 | `27_re_multiverse.py` | マルチバース分析（解析の分かれ道 432通り。卒論 v.3 付録B） | `re_multiverse.csv`、`re_multiverse.png` |
 | `28_re_instant_h.py` | 瞬時の見かけの熱伝達率 h(t) で「濡れ始め」と「乾き」の速さを求める | `re_instant_h_*.csv`、`re_instant_h.png` |
+
+**基準区間の感度（2026-12-07、卒論 v.4 の表 A.3）**
+
+| スクリプト | 内容 | 主な出力 |
+|---|---|---|
+| `29_baseline_window.py` | 噴霧前の値をとる区間（現行は開始の180〜31秒前）を変えたときの、主要な数値の変わり方（`03` の結果と元データを使う） | `baseline_window_sensitivity.csv` |
 
 **使われ方の注**：卒論 v.3 では使っていないが、残しているもの
 
@@ -235,6 +244,7 @@ done
 .venv/bin/python analysis/22_sensor_order_check.py
 .venv/bin/python analysis/23_persistence_timing.py
 .venv/bin/python analysis/21_uncertainty_mc.py
+.venv/bin/python analysis/29_baseline_window.py   # 基準区間の感度（元データを読み直す）
 ```
 
 ### 4. 卒論の図表
@@ -245,9 +255,9 @@ done
 .venv/bin/python thesis/scripts/results_numbers.py    # 本文に書く数値を results/csv/ から計算して表示する（本文との照合用）
 ```
 
-- 卒論の本文は Word で編集しています。v.3 の元の Markdown と組み立ての手順は `thesis/v3/`（`README.md`・`make.sh`）にあります（まだリポジトリには入れていません）。
-- v4.4 までの Quarto 原稿と、その組み立て（`quarto render`）に使っていた設定・スクリプトは `ゴミ箱/卒論_Quarto版_v4.4/` に移しました。
-- 実験写真（`thesis/photos/`）は公開しないためリポジトリに入れていません。
+- 卒論の本文は `thesis/v4/md/` の Markdown から Word に組み立てます（`zsh thesis/v4/make.sh`。手順は `thesis/v4/README.md`）。v.3 は `thesis/v3/` です。
+- 組み立てに使う素材 `thesis/v3/src/`（実験写真と、ひな形の Word の卒論）と出力 `out/` は、写真と個人情報を含むのでリポジトリに入れていません。組み立ては手元のフォルダでだけできます。
+- 実験写真（`thesis/photos/`）も公開しないためリポジトリに入れていません。
 
 ### 5. 9/26 の可視化ページ（任意）
 
@@ -273,8 +283,10 @@ done
 
 ## 文書について
 
-- **`thesis/`**：卒論の図表です（`thesis/figs/`・`thesis/tables/`、v.2 の解析で作り直してある）。卒論の本文は Word で編集していて、v.3（2026-12-06）は `thesis/v3/` の Markdown から作りました（`thesis/v3/` はまだリポジトリに入れていません）。Word 版・PDF 版は写真と個人情報を含むので、リポジトリには入れていません。
-- **`ゴミ箱/卒論_Quarto版_v4.4/`**：v4.4（2026-12-03）までの Quarto 原稿と、その組み立て用の設定・スクリプト。v.2 以降の変更は入っていないので、今の卒論の参考にはしない（2026-12-07 に `thesis/` から移した）。
+- **`thesis/`**：卒論の図表（`thesis/figs/`・`thesis/tables/`、v.2 の解析で作り直してある）と、v.3（2026-12-06）・v.4（2026-12-07）の Markdown 原稿（`thesis/v3/`・`thesis/v4/`）。Word で直接直した内容は md に入らないので、次の版を md から作るときは Word 側の修正を md に戻してから作る。Word 版・PDF 版は写真と個人情報を含むので、リポジトリには入れていません。
+- **`notes/`**：研究を理解するための学習用ノート。`basics/`（基礎ノート：わかりやすい版・式と物理の詳しい解説・v3 統合版）、`formula_sheet/`（数学と物理の公式一覧）、`slides_equations/`（数式スライドと、それを作る `build.js`）、`ミスト服研究_模式図と数式の対応.pptx`。Quarto（`.qmd`）が元の原稿で、PDF・HTML はそこから作ったもの。
+- **`preliminary/`**：ChatGPT で行った予備解析（2026-11-17）。経験式 Δq = 7.00 + 35.55θ + 60.96v を出したもの。卒論 v.4 では本文から外した。別のリポジトリ `mist-workwear-research` から履歴ごと取り込んだ（2026-12-12）。
+- 2026-12-07 まであった `ゴミ箱/`（v4.4 までの Quarto 原稿）は 2026-12-12 に消した。必要ならコミット 459eda6 から戻せる。
 - **`report/report.qmd`**（`.html`・`.docx`）：解析の過程ノート v0.3（2026-11-30）。第I部は「何をどう調べたか」（予備解析の整理、データの監査、解析1〜4）、第II部は論文の荒い下書きです。この時点のスナップショットで、12 以降の解析と 8/1 の追加は入っていません。
 - **`report/0926_baseline_note.md`**：9/26 の外れの内訳と、噴霧前の熱流束を入れた式の検証のまとめ（2026-12-02）。
 - **`report/uncertainty_note.md`**：不確かさのモンテカルロ計算と、感度定数の並びの確認のまとめ（2026-12-03）。
@@ -292,4 +304,5 @@ done
 | 2026-12-04 | 7/21・8/1 の見直し（8/1 の1回を主解析に追加し、7日・33回に）→ 卒業論文（仮）v.1・v.2（Word） |
 | 2026-12-05 | リポジトリのファイルとフォルダを整理し、README を書き直した。再解析 A2〜A7（24〜28） |
 | 2026-12-06 | 卒業論文（仮）v.3（`thesis/v3/` の Markdown から作り直し） |
-| 2026-12-07 | コードがどこで使われているかを確かめ、v4.4 までの Quarto 原稿と組み立て用のスクリプトを `ゴミ箱/` に移した |
+| 2026-12-07 | コードがどこで使われているかを確かめ、v4.4 までの Quarto 原稿と組み立て用のスクリプトを `ゴミ箱/` に移した。卒業論文（仮）v.4（`thesis/v4/`）、基準区間の感度（29） |
+| 2026-12-12 | ChatGPT の予備解析のリポジトリ `mist-workwear-research` を `preliminary/` に統合。`ゴミ箱/` を消し、卒論 v3・v4 の原稿と学習用ノートをリポジトリに入れた |
