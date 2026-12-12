@@ -1,18 +1,10 @@
-__pycache__/
-*.pyc
-.venv/
-.DS_Store
-*.log
+# 入力データ（生データのコピー）と計算結果はリポジトリに入れない
+reanalysis_v1/inputs/
+reanalysis_v1/results/
+reanalysis_v1/tables/
+reanalysis_v1/*.pdf
 *.aux
+*.log
 *.out
 *.synctex.gz
-mist_reanalysis/inputs/
-mist_reanalysis/results/
-mist_reanalysis/tables/
-mist_reanalysis/*.pdf
-mist_followup/inputs/
-mist_followup/inner_cache/
-mist_followup/outer_cache/
-mist_followup/results/
-mist_followup/followup_findings.md
-*.zip
+.venv/
