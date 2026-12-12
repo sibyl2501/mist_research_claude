@@ -12,12 +12,12 @@
   2. 9/26（曇り）の残存率を同じ定義で足し、日射・乾燥度との関係を見る
   3. 噴霧の開始・停止の時刻がずれていても、1. と 2. の数値が変わらないか（頑健性）
 
-入力   results/csv/features.csv、baseline_runs.csv（weather_and_0926.py が作る）、元データ（GL840）
+入力   results/csv/features.csv、baseline_runs.csv（05_weather_and_0926.py が作る）、元データ（GL840）
 出力   1. persistence.csv, persistence_curves.csv
        2. drying_0926.csv, drying_by_run.csv
        3. persistence_timing.csv
 卒論   第7章（停止後の冷却の持続、A と B（素材）の違い、時刻のずれへの頑健性）
-実行   .venv/bin/python analysis/code/after_spray_persistence.py
+実行   .venv/bin/python analysis/code/06_after_spray_persistence.py
 
 主な列
   frac_1min〜frac_8min : 停止の1・3・5・8分後（前後30秒）の残存率の中央値
@@ -57,7 +57,7 @@ def measure_persistence() -> None:
             window_end = after_spray_window_end(run.t_off, next_start, logger_10s.index[-1], 12, pd.Timedelta("30s"))
             observed_minutes = (window_end - run.t_off).total_seconds() / 60   # 停止後に見られた長さ [分]
             for position in range(1, 9):
-                # 噴霧前の熱流束 q0 は、prepare_features.py で求めた値（開始の3分前〜31秒前の中央値）を使う
+                # 噴霧前の熱流束 q0 は、01_prepare_features.py で求めた値（開始の3分前〜31秒前の中央値）を使う
                 feature_row = features[(features.date == date) & (features.run == run.run)
                                        & (features.pos == position)].iloc[0]
                 heat_flux_before = feature_row.q0
@@ -114,7 +114,7 @@ def measure_persistence() -> None:
 def measure_drying_0926() -> None:
     """9/26 は噴霧を止めた後の濡れ残りが乾きにくかったか（1. と同じ定義で 9/26 を足す）。
 
-    9/26 の q0 は weather_and_0926.py の 3. と同じ（開始90秒前〜10秒前の中央値）。前側だけを見る。
+    9/26 の q0 は 05_weather_and_0926.py の 3. と同じ（開始90秒前〜10秒前の中央値）。前側だけを見る。
     """
     baseline_runs = pd.read_csv(CSV_DIR / "baseline_runs.csv")
     intervals = spray_intervals_0926()
@@ -178,7 +178,7 @@ def measure_drying_0926() -> None:
 #   追加の放熱の比 = 停止後10分の超過熱量 / 噴霧中の超過熱量
 # ずらし方
 #   一律　：すべての回の開始と停止を同じだけ（−20, −10, +10, +20 秒）ずらす
-#   日ごと：日ごとに ±20秒（一様分布）。開始と停止を同じだけ（uncertainty_and_sensitivity.py の S5 と同じ）。1,000回
+#   日ごと：日ごとに ±20秒（一様分布）。開始と停止を同じだけ（09_uncertainty_and_sensitivity.py の S5 と同じ）。1,000回
 #   回ごと：回ごとに、開始と停止を別々に ±20秒（S5b と同じ、悲観的）。1,000回
 # 見る量（卒論 第7章の数値）
 #   前側の残存率の中央値（1・3・5・8分後）、後側（1・3・5分後）、追加の放熱の比の中央値、
@@ -358,5 +358,5 @@ def check_timing_robustness() -> None:
 
 if __name__ == "__main__":
     measure_persistence()
-    measure_drying_0926()        # baseline_runs.csv（weather_and_0926.py）と persistence.csv を使う
+    measure_drying_0926()        # baseline_runs.csv（05_weather_and_0926.py）と persistence.csv を使う
     check_timing_robustness()    # persistence.csv と drying_0926.csv で、ずらさない場合の一致を確かめる

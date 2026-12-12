@@ -24,23 +24,23 @@
 上から順に実行します。矢印は「この結果を、次のファイルが読む」という関係です。
 
 ```
-prepare_features ──→ features.csv（噴霧回 × 位置の特徴量。ほぼすべての解析の出発点）
+01_prepare_features ──→ features.csv（噴霧回 × 位置の特徴量。ほぼすべての解析の出発点）
    │
-   ├─→ plot_overview（探索用の図）
-   ├─→ wetbulb_heat_transfer ──→ mist_phase_points.csv・h_wet_by_pos.csv
+   ├─→ 02_plot_overview（探索用の図）
+   ├─→ 03_wetbulb_heat_transfer ──→ mist_phase_points.csv・h_wet_by_pos.csv
    │        │
-   │        └─→ device_and_sensor_checks ──→ indoor_phases.csv
+   │        └─→ 04_device_and_sensor_checks ──→ indoor_phases.csv
    │
-   ├─→ weather_and_0926 ──→ baseline_runs.csv・baseline_points.csv
+   ├─→ 05_weather_and_0926 ──→ baseline_runs.csv・baseline_points.csv
    │        │
-   │        └─→ after_spray_persistence ──→ persistence.csv・drying_by_run.csv
+   │        └─→ 06_after_spray_persistence ──→ persistence.csv・drying_by_run.csv
    │                 │
-   │                 └─→ report_figures ──→ 図A〜H・J、fig_H_runs.csv
+   │                 └─→ 07_report_figures ──→ 図A〜H・J、fig_H_runs.csv
    │                          │
-   │                          └─→ clothing_water_model（服の水の量のモデル）
+   │                          └─→ 08_clothing_water_model（服の水の量のモデル）
    │
-   ├─→ uncertainty_and_sensitivity（不確かさ・感度。上の結果をまとめて使う）
-   └─→ reanalysis（再解析。上の結果をまとめて使う）
+   ├─→ 09_uncertainty_and_sensitivity（不確かさ・感度。上の結果をまとめて使う）
+   └─→ 10_reanalysis（再解析。上の結果をまとめて使う）
 ```
 
 ## ファイルの一覧
@@ -57,19 +57,22 @@ prepare_features ──→ features.csv（噴霧回 × 位置の特徴量。ほ�
 
 ### 解析（実行する順）
 
+ファイル名の先頭の番号が実行の順です。共通の部品は、ほかのファイルから `import` して使うので番号を付けていません（Python では、数字で始まる名前は `import` できないため）。
+
+
 | ファイル | 何をするか | 主な出力（`results/`） | 卒論 |
 |---|---|---|---|
 | [`run_all.py`](code/run_all.py) | 下のファイルを正しい順にすべて実行する | — | — |
-| [`prepare_features.py`](code/prepare_features.py) | メモの噴霧時刻を熱流束の跳ねに合わせて補正し、噴霧回 × 位置ごとの特徴量を作る | `timing_check.csv`、`features.csv` | 第4・5章 |
-| [`plot_overview.py`](code/plot_overview.py) | 日ごとの全体図と、噴霧回ごとの拡大図（探索用） | `figures/overview/`、`figures/events/` | 付録A |
-| [`wetbulb_heat_transfer.py`](code/wetbulb_heat_transfer.py) | 噴霧中の熱流束を q = h(Ts − Twb) で表せるか。h を求め、気温や飽差の式と比べる。送風だけの効果、9/26 での確認 | `mist_phase_points.csv`、`h_wet_*.csv`、`wetbulb_*.csv`、`holdout_0926.csv` | 第6章 |
-| [`device_and_sensor_checks.py`](code/device_and_sensor_checks.py) | 室内の基準測定（ゼロ点）、装置の内側の熱収支モデル、熱流束センサーの感度定数と位置の対応 | `indoor_phases.csv`、`timeseries_*.csv`、`sensor_order_*.csv` | 第4・8章 |
-| [`weather_and_0926.py`](code/weather_and_0926.py) | 気象庁の風速・日射と h の関係、日射つきの式、噴霧前の熱流束を入れた式（9/26 の外れの原因） | `jma_*.csv`、`weather_h_by_run.csv`、`solar_model_*.csv`、`baseline_*.csv` | 第6章 |
-| [`after_spray_persistence.py`](code/after_spray_persistence.py) | 噴霧を止めた後の冷却の持続（残存率）、9/26 の乾き方、時刻のずれに対する頑健性 | `persistence*.csv`、`drying_*.csv`、`persistence_timing.csv` | 第7章 |
-| [`report_figures.py`](code/report_figures.py) | 報告書・卒論の図A〜H、図J | `figures/A_*.png`〜`J_*.png`、`fig_H_runs.csv` | 第4〜8章 |
-| [`clothing_water_model.py`](code/clothing_water_model.py) | 服に残った水の量を状態にもつ物理モデル。晴れの日で当てはめ、曇りの 9/26 を予測する | `water_*.csv`、`figures/I_water_model*.png` | （卒論には載せていない） |
-| [`uncertainty_and_sensitivity.py`](code/uncertainty_and_sensitivity.py) | 不確かさのモンテカルロ計算、日ごとのまとまりを考えた検定、基準区間の感度 | `mc_*.csv`、`cluster_tests.csv`、`baseline_window_sensitivity.csv`、`figures/K_uncertainty.png` | 第4章、付録 表A.3 |
-| [`reanalysis.py`](code/reanalysis.py) | 再解析：入れ子の式との比較、物理の式、マルチバース分析、瞬時の h(t) | `re_*.csv`、`figures/reanalysis/` | 付録B ほか |
+| [`01_prepare_features.py`](code/01_prepare_features.py) | メモの噴霧時刻を熱流束の跳ねに合わせて補正し、噴霧回 × 位置ごとの特徴量を作る | `timing_check.csv`、`features.csv` | 第4・5章 |
+| [`02_plot_overview.py`](code/02_plot_overview.py) | 日ごとの全体図と、噴霧回ごとの拡大図（探索用） | `figures/overview/`、`figures/events/` | 付録A |
+| [`03_wetbulb_heat_transfer.py`](code/03_wetbulb_heat_transfer.py) | 噴霧中の熱流束を q = h(Ts − Twb) で表せるか。h を求め、気温や飽差の式と比べる。送風だけの効果、9/26 での確認 | `mist_phase_points.csv`、`h_wet_*.csv`、`wetbulb_*.csv`、`holdout_0926.csv` | 第6章 |
+| [`04_device_and_sensor_checks.py`](code/04_device_and_sensor_checks.py) | 室内の基準測定（ゼロ点）、装置の内側の熱収支モデル、熱流束センサーの感度定数と位置の対応 | `indoor_phases.csv`、`timeseries_*.csv`、`sensor_order_*.csv` | 第4・8章 |
+| [`05_weather_and_0926.py`](code/05_weather_and_0926.py) | 気象庁の風速・日射と h の関係、日射つきの式、噴霧前の熱流束を入れた式（9/26 の外れの原因） | `jma_*.csv`、`weather_h_by_run.csv`、`solar_model_*.csv`、`baseline_*.csv` | 第6章 |
+| [`06_after_spray_persistence.py`](code/06_after_spray_persistence.py) | 噴霧を止めた後の冷却の持続（残存率）、9/26 の乾き方、時刻のずれに対する頑健性 | `persistence*.csv`、`drying_*.csv`、`persistence_timing.csv` | 第7章 |
+| [`07_report_figures.py`](code/07_report_figures.py) | 報告書・卒論の図A〜H、図J | `figures/A_*.png`〜`J_*.png`、`fig_H_runs.csv` | 第4〜8章 |
+| [`08_clothing_water_model.py`](code/08_clothing_water_model.py) | 服に残った水の量を状態にもつ物理モデル。晴れの日で当てはめ、曇りの 9/26 を予測する | `water_*.csv`、`figures/I_water_model*.png` | （卒論には載せていない） |
+| [`09_uncertainty_and_sensitivity.py`](code/09_uncertainty_and_sensitivity.py) | 不確かさのモンテカルロ計算、日ごとのまとまりを考えた検定、基準区間の感度 | `mc_*.csv`、`cluster_tests.csv`、`baseline_window_sensitivity.csv`、`figures/K_uncertainty.png` | 第4章、付録 表A.3 |
+| [`10_reanalysis.py`](code/10_reanalysis.py) | 再解析：入れ子の式との比較、物理の式、マルチバース分析、瞬時の h(t) | `re_*.csv`、`figures/reanalysis/` | 付録B ほか |
 
 ### 9/26 の可視化ページ（任意）
 
@@ -117,35 +120,35 @@ prepare_features ──→ features.csv（噴霧回 × 位置の特徴量。ほ�
 | 9/26 | 曇りの日。メモがないので、決めた式が当てはまるかの確認に使う | — |
 | 1日抜きの交差検証 | 1日を丸ごと抜いて残りの日で係数を決め、抜いた日を予測する。まだ見ていない日を当てる力を測る | — |
 
-## 旧ファイル（番号つき）との対応
+## 旧ファイル（整理前）との対応
 
-2026-12 に、番号つきの31本のファイルを今の形にまとめました。結果（`results/` の CSV の中身とファイル名）は変わっていません。卒論・ノート・報告書の中に出てくる旧ファイル名は、次の表で読み替えてください。
+2026-12 に、整理前の31本のファイルを今の形にまとめました。番号は振り直したので、旧ファイルと今のファイルで同じ番号でも中身は違います（例：旧 `01_overview.py` は今の `02_plot_overview.py`）。結果（`results/` の CSV の中身とファイル名）は変わっていません。卒論・ノート・報告書の中に出てくる旧ファイル名は、次の表で読み替えてください。
 
 | 旧ファイル | 今のファイル（中の関数・節） |
 |---|---|
 | `mistlib.py` | [`data_loading.py`](code/data_loading.py)（読み込み）、[`psychrometrics.py`](code/psychrometrics.py)（湿球温度など）、[`settings.py`](code/settings.py)（位置の名前など）、[`spray_runs.py`](code/spray_runs.py)（外気の温湿度計の選び方） |
 | `reanalib.py` | [`statistics_tools.py`](code/statistics_tools.py)（当てはめと検定）、[`psychrometrics.py`](code/psychrometrics.py)（厳密な湿球温度・エンタルピー） |
-| `01_overview.py`・`02_event_zoom.py` | [`plot_overview.py`](code/plot_overview.py)（1.・2.） |
-| `03_features.py`・`04_timing_check.py` | [`prepare_features.py`](code/prepare_features.py)（2.・1.） |
-| `05_indoor.py` | [`device_and_sensor_checks.py`](code/device_and_sensor_checks.py)（1. 室内の基準測定） |
-| `06_wetbulb.py` | [`wetbulb_heat_transfer.py`](code/wetbulb_heat_transfer.py)（1. 噴霧前からの増加） |
-| `07_inner_model.py` | [`device_and_sensor_checks.py`](code/device_and_sensor_checks.py)（2. 内側の熱収支モデル） |
-| `08_figures.py` | [`report_figures.py`](code/report_figures.py)（図A〜G） |
-| `09_h_wet.py` | [`wetbulb_heat_transfer.py`](code/wetbulb_heat_transfer.py)（2. 噴霧中の熱流束と h） |
-| `10_persistence.py` | [`after_spray_persistence.py`](code/after_spray_persistence.py)（1.） |
-| `11_checks.py` | [`wetbulb_heat_transfer.py`](code/wetbulb_heat_transfer.py)（3. 送風だけの区間、9/26） |
-| `12_jma.py` | [`weather_and_0926.py`](code/weather_and_0926.py)（0. 気象庁のデータの取得、`fetch` を付けて実行） |
-| `13_weather_h.py` | [`weather_and_0926.py`](code/weather_and_0926.py)（1.） |
-| `14_solar.py` | [`weather_and_0926.py`](code/weather_and_0926.py)（2.） |
-| `15_baseline_models.py` | [`weather_and_0926.py`](code/weather_and_0926.py)（3.） |
-| `16_drying_0926.py` | [`after_spray_persistence.py`](code/after_spray_persistence.py)（2.） |
-| `17_fig_0926.py` | [`report_figures.py`](code/report_figures.py)（図H） |
-| `18_water_model.py`・`19_water_eval.py` | [`clothing_water_model.py`](code/clothing_water_model.py)（`fit`・`loo` など／`evaluate`） |
-| `20_fig_0926_day.py` | [`report_figures.py`](code/report_figures.py)（図J） |
-| `21_uncertainty_mc.py` | [`uncertainty_and_sensitivity.py`](code/uncertainty_and_sensitivity.py)（1.・2.） |
-| `22_sensor_order_check.py` | [`device_and_sensor_checks.py`](code/device_and_sensor_checks.py)（3. センサーの対応） |
-| `23_persistence_timing.py` | [`after_spray_persistence.py`](code/after_spray_persistence.py)（3.） |
-| `24_re_panel.py`〜`28_re_instant_h.py` | [`reanalysis.py`](code/reanalysis.py)（1.〜5.） |
-| `29_baseline_window.py` | [`uncertainty_and_sensitivity.py`](code/uncertainty_and_sensitivity.py)（3.） |
+| `01_overview.py`・`02_event_zoom.py` | [`02_plot_overview.py`](code/02_plot_overview.py)（1.・2.） |
+| `03_features.py`・`04_timing_check.py` | [`01_prepare_features.py`](code/01_prepare_features.py)（2.・1.） |
+| `05_indoor.py` | [`04_device_and_sensor_checks.py`](code/04_device_and_sensor_checks.py)（1. 室内の基準測定） |
+| `06_wetbulb.py` | [`03_wetbulb_heat_transfer.py`](code/03_wetbulb_heat_transfer.py)（1. 噴霧前からの増加） |
+| `07_inner_model.py` | [`04_device_and_sensor_checks.py`](code/04_device_and_sensor_checks.py)（2. 内側の熱収支モデル） |
+| `08_figures.py` | [`07_report_figures.py`](code/07_report_figures.py)（図A〜G） |
+| `09_h_wet.py` | [`03_wetbulb_heat_transfer.py`](code/03_wetbulb_heat_transfer.py)（2. 噴霧中の熱流束と h） |
+| `10_persistence.py` | [`06_after_spray_persistence.py`](code/06_after_spray_persistence.py)（1.） |
+| `11_checks.py` | [`03_wetbulb_heat_transfer.py`](code/03_wetbulb_heat_transfer.py)（3. 送風だけの区間、9/26） |
+| `12_jma.py` | [`05_weather_and_0926.py`](code/05_weather_and_0926.py)（0. 気象庁のデータの取得、`fetch` を付けて実行） |
+| `13_weather_h.py` | [`05_weather_and_0926.py`](code/05_weather_and_0926.py)（1.） |
+| `14_solar.py` | [`05_weather_and_0926.py`](code/05_weather_and_0926.py)（2.） |
+| `15_baseline_models.py` | [`05_weather_and_0926.py`](code/05_weather_and_0926.py)（3.） |
+| `16_drying_0926.py` | [`06_after_spray_persistence.py`](code/06_after_spray_persistence.py)（2.） |
+| `17_fig_0926.py` | [`07_report_figures.py`](code/07_report_figures.py)（図H） |
+| `18_water_model.py`・`19_water_eval.py` | [`08_clothing_water_model.py`](code/08_clothing_water_model.py)（`fit`・`loo` など／`evaluate`） |
+| `20_fig_0926_day.py` | [`07_report_figures.py`](code/07_report_figures.py)（図J） |
+| `21_uncertainty_mc.py` | [`09_uncertainty_and_sensitivity.py`](code/09_uncertainty_and_sensitivity.py)（1.・2.） |
+| `22_sensor_order_check.py` | [`04_device_and_sensor_checks.py`](code/04_device_and_sensor_checks.py)（3. センサーの対応） |
+| `23_persistence_timing.py` | [`06_after_spray_persistence.py`](code/06_after_spray_persistence.py)（3.） |
+| `24_re_panel.py`〜`28_re_instant_h.py` | [`10_reanalysis.py`](code/10_reanalysis.py)（1.〜5.） |
+| `29_baseline_window.py` | [`09_uncertainty_and_sensitivity.py`](code/09_uncertainty_and_sensitivity.py)（3.） |
 | `viz_0926/` | [`code/viz_0926/`](code/viz_0926/) |
 | `data/events_notes.csv`（リポジトリの直下） | [`data/events_notes.csv`](data/events_notes.csv) |

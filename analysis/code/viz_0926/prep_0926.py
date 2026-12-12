@@ -10,7 +10,7 @@ JSON の中身（キーの名前は page_template.html が使うので変えな�
   align  : 噴霧開始で揃えた前側・後側の熱流束（全7日、10秒）
   ev     : 噴霧回ごとの要約（全7日、位置ごと）
   jma    : 気象庁の時別値（実験の時間帯）。風・気温・湿度は堺、日射・日照は大阪
-  h      : 位置ごとの h と、前側・後側の平均（wetbulb_heat_transfer.py の結果）
+  h      : 位置ごとの h と、前側・後側の平均（03_wetbulb_heat_transfer.py の結果）
 """
 import json
 import sys
@@ -125,7 +125,7 @@ for run_number, (start_text, stop_text) in enumerate(SPRAY_INTERVALS_0926, 1):
 
 # ---------------- 噴霧回ごとの要約（位置ごと） ----------------
 # 噴霧中（開始90秒後〜停止10秒前）と噴霧前（開始90〜10秒前）の中央値を、位置ごとに求める
-# （窓は wetbulb_heat_transfer.py の 3. の 9/26 の確認と同じ）
+# （窓は 03_wetbulb_heat_transfer.py の 3. の 9/26 の確認と同じ）
 summaries = []
 h_by_position = pd.read_csv(CSV_DIR / "h_wet_by_pos.csv").set_index("pos")
 for _, run in runs.iterrows():

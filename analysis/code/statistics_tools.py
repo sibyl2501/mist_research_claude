@@ -137,7 +137,7 @@ def wild_cluster_bootstrap_test(design, target, weights, cluster_ids, contrast, 
 # ============================================================================
 def summarize_wetbulb_fit(heat_flux, sensor_temp, air_temp, wet_bulb_temp, weights, keep,
                           position_index, day_index, is_front, days, front_positions, with_daily_values=True) -> dict:
-    """噴霧中の点から、q = h(Ts − Twb) と q = h(Ts − Ta) の当てはまりを一度に計算する（wetbulb_heat_transfer.py の
+    """噴霧中の点から、q = h(Ts − Twb) と q = h(Ts − Ta) の当てはまりを一度に計算する（03_wetbulb_heat_transfer.py の
     2. と同じ重み付きの原点を通る比例と、位置ごとの1日抜きの交差検証）。ループで当てはめ直さず、
     位置 × 日ごとの和 Σw·x·q と Σw·x² から計算するので速い。
 

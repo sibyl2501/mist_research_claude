@@ -16,7 +16,7 @@
        2. mist_phase_points.csv（噴霧中の点。ほかの多くの解析が使う）, h_wet_by_day.csv, h_wet_cv.csv, h_wet_by_pos.csv
        3. fan_only_check.csv, holdout_0926.csv
 卒論   第6章（噴霧中の熱流束と湿球温度差、9/26 での確認）
-実行   .venv/bin/python analysis/code/wetbulb_heat_transfer.py
+実行   .venv/bin/python analysis/code/03_wetbulb_heat_transfer.py
 
 記号（表の列名もこの記号のまま）
   q   熱流束 [W/m²]          Ts  センサー面の温度 [°C]    Tin 容器側の温度（GL820）[°C]

@@ -11,7 +11,7 @@
 入力   analysis/data/events_notes.csv、元データ（GL840・GL820・温湿度計）
 出力   results/csv/timing_check.csv（1. の結果）、results/csv/features.csv（2. の結果）
 卒論   第4章（ロガーの時計の照合、噴霧区間、外気計の選び方）、第5章
-実行   .venv/bin/python analysis/code/prepare_features.py
+実行   .venv/bin/python analysis/code/01_prepare_features.py
 
 features.csv の主な列（1行 = 1回の噴霧 × 1つの位置）
   date, run, pos, label        : 実験日、何回目、位置の番号（1〜8）、位置の名前（A前1 など）

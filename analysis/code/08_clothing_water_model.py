@@ -32,12 +32,12 @@
        評価　　：water_eval_cv[_sep].csv, water_eval_0926_runs[_sep].csv, water_whatif_0926[_sep].csv,
                  figures/I_water_model[_sep].png
 卒論   卒論 v.3 には載せていない（9/26 の外れを「服に残った水の可能性」とだけ書いた）。図I は成果まとめ資料（2026-12-02）で使った
-実行   .venv/bin/python analysis/code/clothing_water_model.py fit        # 晴れの6日で当てはめ（多点スタート、数分）
-       .venv/bin/python analysis/code/clothing_water_model.py loo        # 6日の1日抜き（並列。時間がかかる）
-       .venv/bin/python analysis/code/clothing_water_model.py fit_sep    # 9月の晴れの4日だけで当てはめ
-       .venv/bin/python analysis/code/clothing_water_model.py loo_sep    # 同、1日抜き
-       .venv/bin/python analysis/code/clothing_water_model.py evaluate       # 6日版の評価と図I
-       .venv/bin/python analysis/code/clothing_water_model.py evaluate sep   # 9月4日版の評価
+実行   .venv/bin/python analysis/code/08_clothing_water_model.py fit        # 晴れの6日で当てはめ（多点スタート、数分）
+       .venv/bin/python analysis/code/08_clothing_water_model.py loo        # 6日の1日抜き（並列。時間がかかる）
+       .venv/bin/python analysis/code/08_clothing_water_model.py fit_sep    # 9月の晴れの4日だけで当てはめ
+       .venv/bin/python analysis/code/08_clothing_water_model.py loo_sep    # 同、1日抜き
+       .venv/bin/python analysis/code/08_clothing_water_model.py evaluate       # 6日版の評価と図I
+       .venv/bin/python analysis/code/08_clothing_water_model.py evaluate sep   # 9月4日版の評価
 """
 from __future__ import annotations
 
@@ -361,7 +361,7 @@ def run_table(day, heat_flux, water=None):
 
 
 def persistence_at_5min(day, heat_flux):
-    """停止5分後の残存率（前側）を、実測とモデルのそれぞれで求める（after_spray_persistence.py と同じ定義。
+    """停止5分後の残存率（前側）を、実測とモデルのそれぞれで求める（06_after_spray_persistence.py と同じ定義。
     停止後5.5分まで見られない回は除く）。"""
     times = day["t"]
     starts = sorted(on for _, on, _ in day["windows"])

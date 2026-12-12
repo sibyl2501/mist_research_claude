@@ -10,7 +10,7 @@
 入力   元データ、analysis/data/events_notes.csv
 出力   results/figures/overview/<日付>.png、results/figures/events/<日付>.png
 卒論   付録A
-実行   .venv/bin/python analysis/code/plot_overview.py
+実行   .venv/bin/python analysis/code/02_plot_overview.py
 """
 from __future__ import annotations
 

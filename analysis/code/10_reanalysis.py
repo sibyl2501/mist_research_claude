@@ -18,8 +18,8 @@
        4. re_multiverse.csv, figures/reanalysis/re_multiverse.png
        5. re_instant_h_runs.csv, re_instant_h_curves.csv, re_instant_h_fit2.csv, figures/reanalysis/re_instant_h.png
 卒論   v.3 付録B（マルチバース分析）ほか
-実行   .venv/bin/python analysis/code/reanalysis.py              # 1〜5 をすべて
-       .venv/bin/python analysis/code/reanalysis.py 4 5          # 一部だけ（1 の結果が先にある必要がある）
+実行   .venv/bin/python analysis/code/10_reanalysis.py              # 1〜5 をすべて
+       .venv/bin/python analysis/code/10_reanalysis.py 4 5          # 一部だけ（1 の結果が先にある必要がある）
 
 re_panel.csv の列
   time, date, run, pos : 時刻・実験日・何回目・位置
@@ -66,8 +66,8 @@ def mist_phase_points(panel: pd.DataFrame, runs: pd.DataFrame, run_columns: list
 # 1. 土台のデータ
 # ============================================================================
 def build_panel() -> None:
-    """噴霧回ごとに「噴霧開始4分前〜停止12分後」の10秒値をまとめる（wetbulb_heat_transfer.py の 2. や
-    after_spray_persistence.py と同じ読み込みで、区間だけ広く切り出す）。
+    """噴霧回ごとに「噴霧開始4分前〜停止12分後」の10秒値をまとめる（03_wetbulb_heat_transfer.py の 2. や
+    06_after_spray_persistence.py と同じ読み込みで、区間だけ広く切り出す）。
 
     回ごとの外気の値は、比べられるように3通り持つ。
       卒論の外気計 : 日ごとに自動で選んだ1台。噴霧開始5分前〜停止の中央値（features.csv の Ta・RH）
@@ -81,7 +81,7 @@ def build_panel() -> None:
     _, plume_0926, _ = select_ambient_and_plume_sensors(DAY_0926, intervals)
     runs_0926 = []
     for run_number, (spray_on, spray_off) in enumerate(intervals, 1):
-        ambient = sensors_0926["C"][spray_on - pd.Timedelta("5min"): spray_off]   # weather_and_0926.py と同じく C を外気とする
+        ambient = sensors_0926["C"][spray_on - pd.Timedelta("5min"): spray_off]   # 05_weather_and_0926.py と同じく C を外気とする
         air_temperature, humidity = ambient.air.median(), ambient.rh.median()
         runs_0926.append(dict(date=DAY_0926, run=run_number, t_on=spray_on, t_off=spray_off, Ta=air_temperature,
                               RH=humidity, Twb=float(wet_bulb_temperature(air_temperature, humidity)), amb="C",
@@ -99,7 +99,7 @@ def build_panel() -> None:
     jma_10min = jma_10min.set_index("time")
     for source, name in [("気温 (℃)", "Ta"), ("相対湿度 (％)", "RH"), ("気圧(hPa)_現地", "P")]:
         jma_10min[name] = pd.to_numeric(jma_10min[source], errors="coerce")
-    # 日射 G・風速 V・前の噴霧からの間隔（weather_and_0926.py の 3. の結果）
+    # 日射 G・風速 V・前の噴霧からの間隔（05_weather_and_0926.py の 3. の結果）
     baseline_runs = pd.read_csv(CSV_DIR / "baseline_runs.csv").groupby(["date", "run"])[["G", "V", "gap_min"]].first()
 
     point_tables, run_rows = [], []

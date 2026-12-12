@@ -440,7 +440,7 @@ def table_other_days():
     write_table("tab3_other.md", pd.DataFrame(rows))
 
 
-# 熱流束センサーのラベルの番号（写真の順に入力した data_loading.HEAT_FLUX_SENSITIVITY と同じ並び。device_and_sensor_checks.py で確認）
+# 熱流束センサーのラベルの番号（写真の順に入力した data_loading.HEAT_FLUX_SENSITIVITY と同じ並び。04_device_and_sensor_checks.py で確認）
 SENSOR_IDS = ["6410-557", "6410-561", "6410-931", "6410-558", "5802-545", "5802-544", "5802-546", "6410-559"]
 
 

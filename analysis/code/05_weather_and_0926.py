@@ -21,8 +21,8 @@
        2. solar_model_cv.csv, solar_model_coef.csv
        3. baseline_points.csv, baseline_runs.csv（ほかの解析も使う）, baseline_model_cv.csv, baseline_model_coef.csv
 卒論   第6章（風と日射、9/26 での確認）
-実行   .venv/bin/python analysis/code/weather_and_0926.py          # 1〜3
-       .venv/bin/python analysis/code/weather_and_0926.py fetch    # 0 で気象庁のデータを取り直してから 1〜3
+実行   .venv/bin/python analysis/code/05_weather_and_0926.py          # 1〜3
+       .venv/bin/python analysis/code/05_weather_and_0926.py fetch    # 0 で気象庁のデータを取り直してから 1〜3
 """
 from __future__ import annotations
 
@@ -225,7 +225,7 @@ def compare_solar_model() -> None:
         hour_ends = pd.DatetimeIndex(times).ceil("h")
         return solar.reindex(hour_ends).values
 
-    # 晴れの日の噴霧中の点（wetbulb_heat_transfer.py が作ったもの）に、日射量 G を付ける
+    # 晴れの日の噴霧中の点（03_wetbulb_heat_transfer.py が作ったもの）に、日射量 G を付ける
     sunny = pd.read_csv(CSV_DIR / "mist_phase_points.csv", parse_dates=["time"])
     sunny["x"] = sunny.Ts - sunny.Twb
     sunny["G"] = radiation_at(sunny.time)

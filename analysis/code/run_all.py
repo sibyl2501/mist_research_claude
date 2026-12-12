@@ -1,12 +1,12 @@
 """解析をすべて、正しい順に実行する
 
-ファイル名には順番を付けていないので、実行の順はこのファイルに書いてある（STEPS の上から順）。
+解析のファイルは、名前の先頭の番号（01〜10）の順に実行する。このファイルの STEPS に、その順と、各ステップに渡す引数を書いてある。
 後のステップは、前のステップが results/csv に書き出した結果を読む。
 
 使い方（リポジトリの直下で）
   .venv/bin/python analysis/code/run_all.py                         # すべて（気象庁の取り直しと、水のモデルの1日抜きは除く）
-  .venv/bin/python analysis/code/run_all.py --from weather_and_0926 # 途中のステップから最後まで
-  .venv/bin/python analysis/code/run_all.py --only report_figures   # 1つ（または複数）のステップだけ
+  .venv/bin/python analysis/code/run_all.py --from 05_weather_and_0926 # 途中のステップから最後まで
+  .venv/bin/python analysis/code/run_all.py --only 07_report_figures   # 1つ（または複数）のステップだけ
   .venv/bin/python analysis/code/run_all.py --list                  # ステップの一覧を表示するだけ
   オプション
     --fetch-jma  気象庁のデータを取り直す（ネット接続が必要。ふだんは保存済みの results/csv/jma_*.csv を使う）
@@ -24,19 +24,19 @@ CODE_DIR = Path(__file__).resolve().parent
 
 # (ステップの名前, 実行するスクリプト, 引数, 何をするか)。上から順に実行する
 STEPS = [
-    ("prepare_features", "prepare_features.py", [], "噴霧時刻の補正と、噴霧回 × 位置の特徴量（features.csv）"),
-    ("plot_overview", "plot_overview.py", [], "日ごとの全体図と、噴霧回ごとの拡大図（探索用）"),
-    ("wetbulb_heat_transfer", "wetbulb_heat_transfer.py", [], "噴霧中の熱流束と湿球温度（h）、9/26 での確認"),
-    ("device_and_sensor_checks", "device_and_sensor_checks.py", [], "室内の基準測定、装置の熱特性、センサーの対応"),
-    ("weather_and_0926", "weather_and_0926.py", [], "風・日射と h、日射つきの式、噴霧前の値を入れた式"),
-    ("after_spray_persistence", "after_spray_persistence.py", [], "停止後の冷却の持続（残存率）と、時刻のずれへの頑健性"),
-    ("report_figures", "report_figures.py", [], "報告書・卒論の図 A〜H、J"),
-    ("clothing_water_model_fit", "clothing_water_model.py", ["fit"], "服の水の量のモデル：晴れの6日で当てはめ"),
-    ("clothing_water_model_fit_sep", "clothing_water_model.py", ["fit_sep"], "同：9月の4日だけで当てはめ"),
-    ("clothing_water_model_evaluate", "clothing_water_model.py", ["evaluate"], "同：評価と図I（6日版）"),
-    ("clothing_water_model_evaluate_sep", "clothing_water_model.py", ["evaluate", "sep"], "同：評価（9月4日版）"),
-    ("uncertainty_and_sensitivity", "uncertainty_and_sensitivity.py", [], "不確かさのモンテカルロ計算、日単位の検定、基準区間の感度"),
-    ("reanalysis", "reanalysis.py", [], "再解析（入れ子の式、物理の式、マルチバース、瞬時の h）"),
+    ("01_prepare_features", "01_prepare_features.py", [], "噴霧時刻の補正と、噴霧回 × 位置の特徴量（features.csv）"),
+    ("02_plot_overview", "02_plot_overview.py", [], "日ごとの全体図と、噴霧回ごとの拡大図（探索用）"),
+    ("03_wetbulb_heat_transfer", "03_wetbulb_heat_transfer.py", [], "噴霧中の熱流束と湿球温度（h）、9/26 での確認"),
+    ("04_device_and_sensor_checks", "04_device_and_sensor_checks.py", [], "室内の基準測定、装置の熱特性、センサーの対応"),
+    ("05_weather_and_0926", "05_weather_and_0926.py", [], "風・日射と h、日射つきの式、噴霧前の値を入れた式"),
+    ("06_after_spray_persistence", "06_after_spray_persistence.py", [], "停止後の冷却の持続（残存率）と、時刻のずれへの頑健性"),
+    ("07_report_figures", "07_report_figures.py", [], "報告書・卒論の図 A〜H、J"),
+    ("08_clothing_water_model_fit", "08_clothing_water_model.py", ["fit"], "服の水の量のモデル：晴れの6日で当てはめ"),
+    ("08_clothing_water_model_fit_sep", "08_clothing_water_model.py", ["fit_sep"], "同：9月の4日だけで当てはめ"),
+    ("08_clothing_water_model_evaluate", "08_clothing_water_model.py", ["evaluate"], "同：評価と図I（6日版）"),
+    ("08_clothing_water_model_evaluate_sep", "08_clothing_water_model.py", ["evaluate", "sep"], "同：評価（9月4日版）"),
+    ("09_uncertainty_and_sensitivity", "09_uncertainty_and_sensitivity.py", [], "不確かさのモンテカルロ計算、日単位の検定、基準区間の感度"),
+    ("10_reanalysis", "10_reanalysis.py", [], "再解析（入れ子の式、物理の式、マルチバース、瞬時の h）"),
 ]
 
 
@@ -51,12 +51,12 @@ def main() -> None:
 
     steps = list(STEPS)
     if options.fetch_jma:  # 気象のステップの前に、気象庁のデータを取り直す
-        steps = [(name, script, (["fetch"] if name == "weather_and_0926" else arguments), note)
+        steps = [(name, script, (["fetch"] if name == "05_weather_and_0926" else arguments), note)
                  for name, script, arguments, note in steps]
     if options.with_loo:   # 当てはめの後、評価の前に1日抜きを入れる
-        at = [name for name, *_ in steps].index("clothing_water_model_evaluate")
-        steps[at:at] = [("clothing_water_model_loo", "clothing_water_model.py", ["loo"], "同：6日の1日抜き"),
-                        ("clothing_water_model_loo_sep", "clothing_water_model.py", ["loo_sep"], "同：9月4日の1日抜き")]
+        at = [name for name, *_ in steps].index("08_clothing_water_model_evaluate")
+        steps[at:at] = [("08_clothing_water_model_loo", "08_clothing_water_model.py", ["loo"], "同：6日の1日抜き"),
+                        ("08_clothing_water_model_loo_sep", "08_clothing_water_model.py", ["loo_sep"], "同：9月4日の1日抜き")]
     names = [name for name, *_ in steps]
     if options.list:
         for name, script, arguments, note in steps:

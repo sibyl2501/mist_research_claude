@@ -9,12 +9,12 @@
      室内の一様な状態の電圧の比で確かめ、並びを変えたときに h がどれだけ変わるかを見る
 
 入力   元データ（GL840・GL820）、results/csv/features.csv、results/csv/mist_phase_points.csv
-       （mist_phase_points.csv は wetbulb_heat_transfer.py が作る。3. で使う）
-出力   1. indoor_phases.csv（ゼロ点と段ごとの値。clothing_water_model.py などが使う）, figures/indoor.png
+       （mist_phase_points.csv は 03_wetbulb_heat_transfer.py が作る。3. で使う）
+出力   1. indoor_phases.csv（ゼロ点と段ごとの値。08_clothing_water_model.py などが使う）, figures/indoor.png
        2. timeseries_windows.csv, timeseries_cv.csv, timeseries_coef.csv
        3. sensor_order_indoor.csv, sensor_order_check.csv, sensor_order_summary.csv
 卒論   第8章（室内の基準測定、センサーのばらつき、装置の熱特性）、第4章（センサーの対応）
-実行   .venv/bin/python analysis/code/device_and_sensor_checks.py
+実行   .venv/bin/python analysis/code/04_device_and_sensor_checks.py
 """
 from __future__ import annotations
 
@@ -220,7 +220,7 @@ def compare_inner_heat_balance_models() -> None:
 #       （545 の写真は、ラベルとテープが同じケーブルか断言できなかった）。
 #   (b) 並びを変えたときの h：熱流束は q = V/S なので、別の並びでは q に S_今 / S_新 をかけ直せばよい。
 #       室内データに合う並び（240通り）、それにテープ2本を加えた並び（12通り）、テープ3本の並び（参考、120通り）で
-#       wetbulb_heat_transfer.py の 2. と同じ解析をやり直す。
+#       03_wetbulb_heat_transfer.py の 2. と同じ解析をやり直す。
 
 # センサーのラベルの番号・感度定数・ケーブルのテープの数字（写真の順）
 SENSOR_LABELS = pd.DataFrame([
@@ -292,7 +292,7 @@ def check_sensor_order() -> None:
     print("   931 を第3組以外に置いた並びの最良の変動係数 %.3f" % best_without_931_third)
     print(ratio_table.round(3).to_string(index=False))
 
-    # ---------- (b) 並びを変えたときの h（uncertainty_and_sensitivity.py と同じ解析、乱数なし） ----------
+    # ---------- (b) 並びを変えたときの h（09_uncertainty_and_sensitivity.py と同じ解析、乱数なし） ----------
     points = pd.read_csv(CSV_DIR / "mist_phase_points.csv", parse_dates=["time"])
     points = points.sort_values(["date", "run", "pos", "time"]).reset_index(drop=True)
     days = sorted(points.date.unique())
@@ -359,4 +359,4 @@ if __name__ == "__main__":
     setup_figure_style("plain")
     analyse_indoor_measurements()
     compare_inner_heat_balance_models()
-    check_sensor_order()   # mist_phase_points.csv（wetbulb_heat_transfer.py）と indoor_phases.csv を使う
+    check_sensor_order()   # mist_phase_points.csv（03_wetbulb_heat_transfer.py）と indoor_phases.csv を使う

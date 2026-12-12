@@ -16,7 +16,7 @@
        2. cluster_tests.csv
        3. baseline_window_sensitivity.csv
 卒論   第4章（不確かさ）、付録（表 A.3）
-実行   .venv/bin/python analysis/code/uncertainty_and_sensitivity.py
+実行   .venv/bin/python analysis/code/09_uncertainty_and_sensitivity.py
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ from statistics_tools import summarize_wetbulb_fit
 #   ALL   S1〜S5 を同時に
 #   ALL+U ALL に、熱流束センサー自身の熱抵抗による過小評価（Ducharme ら 1990）を加える：
 #         測った熱流束は真の値の (1 − u) 倍、u は 0〜35% の一様分布（全センサー共通）
-# 対象：wetbulb_heat_transfer.py の 2. と同じ噴霧中の点（mist_phase_points.csv、開始2分後〜停止10秒前の10秒値）。
+# 対象：03_wetbulb_heat_transfer.py の 2. と同じ噴霧中の点（mist_phase_points.csv、開始2分後〜停止10秒前の10秒値）。
 # 時刻をずらせるよう、同じ方法で、区間の前後に20秒の余白をつけて元データから切り出し直す
 # （2026-12-03 修正：以前の S5 は、切り出し済みの点から停止側の点を落とすだけで、開始側のずれと、遅れる向きのずれを扱っていなかった）。
 SCENARIOS = {"S1": "感度定数の対応", "S2": "感度定数の校正 ±5%", "S3": "ゼロ点", "S4": "湿球温度", "S4b": "湿球温度（悲観的）",

@@ -1,7 +1,7 @@
 """報告書・卒論の図（図A〜H、図J）
 
 ほかの解析が results/csv に書き出した結果（と一部の元データ）から図を描く。
-図H だけは、図に使う数値（fig_H_runs.csv）もここで計算する。clothing_water_model.py の評価がこの CSV を使う。
+図H だけは、図に使う数値（fig_H_runs.csv）もここで計算する。08_clothing_water_model.py の評価がこの CSV を使う。
 
   図A  代表的な噴霧回（9/19 第4回）の熱流束・温度・温湿度
   図B  メモの噴霧時刻と、熱流束が跳ねた時刻のずれ
@@ -18,7 +18,7 @@
 出力   results/figures/A_example_event.png 〜 G_persistence.png、H_0926_explained.png、J_0926_day.png、
        results/csv/fig_H_runs.csv
 卒論   第4〜8章の図
-実行   .venv/bin/python analysis/code/report_figures.py
+実行   .venv/bin/python analysis/code/07_report_figures.py
 """
 from __future__ import annotations
 
@@ -159,7 +159,7 @@ def figure_e_inner_model() -> None:
     fig = plt.figure(figsize=(12, 4.6))
     grid = fig.add_gridspec(1, 2, width_ratios=[1.4, 1])
     panel = fig.add_subplot(grid[0])
-    # 9/22 を除いた日で PHYS モデル q = a + b(Tin − T) + c·v の係数を決めて予測する（device_and_sensor_checks.py と同じ式）
+    # 9/22 を除いた日で PHYS モデル q = a + b(Tin − T) + c·v の係数を決めて予測する（04_device_and_sensor_checks.py と同じ式）
     example = points[(points.date == "2025-09-22") & (points.run == 2)]
     train_all = points[(points.date != "2025-09-22")]
     # 前側の P2・P7 と、後側の P4 の3か所を描く
@@ -223,7 +223,7 @@ def figure_g_persistence() -> None:
     """図G：停止後の残存率（中央値と四分位の範囲）。8月（左）と9月（右）、容器・前後ごと。"""
     curves = pd.read_csv(CSV_DIR / "persistence_curves.csv")
     persistence = pd.read_csv(CSV_DIR / "persistence.csv")
-    # 停止直前の超過分が 20 W/m² を超える系列だけを使う（after_spray_persistence.py と同じ条件）
+    # 停止直前の超過分が 20 W/m² を超える系列だけを使う（06_after_spray_persistence.py と同じ条件）
     usable = persistence[(persistence.excess_end > 20)][["date", "run", "pos"]]
     curves = curves.merge(usable, on=["date", "run", "pos"])
     curves["tb"] = (curves.t_min * 2).round() / 2   # 停止からの時間を30秒ごとにまとめる
@@ -307,7 +307,7 @@ def figure_h_0926_explained() -> None:
     panel.set_title("(b) 日射が弱いほど、止めた後も冷却が残る\n", fontsize=10, loc="left")
     panel.legend(fontsize=8, loc="lower left", frameon=False)
 
-    # (c) 交差検証の R²（weather_and_0926.py の 3. の結果から、式 A・B・E の行）
+    # (c) 交差検証の R²（05_weather_and_0926.py の 3. の結果から、式 A・B・E の行）
     cross_validation = pd.read_csv(CSV_DIR / "baseline_model_cv.csv")
     cross_validation = cross_validation[(cross_validation.days == "7日") & cross_validation.model.isin(["A", "B", "E"])]
     labels = {"A": "卒論の式\nh(Ts−Twb)", "B": "日射つき\n− cG を追加", "E": "噴霧前の実測\n+ βq0 を追加"}
@@ -378,5 +378,5 @@ if __name__ == "__main__":
     figure_f_heat_transfer()
     figure_g_persistence()
     setup_figure_style("clean")
-    figure_h_0926_explained()   # fig_H_runs.csv も作る（clothing_water_model.py の評価が使う）
+    figure_h_0926_explained()   # fig_H_runs.csv も作る（08_clothing_water_model.py の評価が使う）
     figure_j_0926_day()
