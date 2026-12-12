@@ -1,0 +1,86 @@
+\documentclass[border=7pt,multi=tikzpicture]{standalone}
+\usepackage{luatexja-fontspec}
+\setmainjfont{Hiragino Mincho ProN}
+\setsansjfont{Hiragino Sans}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\pgfplotsset{compat=1.18,every axis/.append style={font=\small,axis lines=left,tick align=outside,grid=major,grid style={gray!15},label style={font=\small},legend style={font=\footnotesize,draw=none,fill=white},unbounded coords=jump}}
+\definecolor{navy}{RGB}{23,63,95}
+\definecolor{teal}{RGB}{0,125,128}
+\definecolor{orange}{RGB}{206,100,39}
+\definecolor{purple}{RGB}{126,83,145}
+\pgfplotsset{cycle list={{navy,thick},{navy,dashed},{teal,thick},{teal,dashed},{orange,thick},{orange,dashed},{purple,thick},{purple,dashed}}}
+\begin{document}
+
+% 1: schematic (documented layer order only; no invented dimensions)
+\begin{tikzpicture}[font=\small,box/.style={draw=navy,rounded corners=2pt,align=center,minimum height=1.1cm},>=Stealth]
+\node[box,fill=navy!7,minimum width=3.1cm] (water) {温水循環容器\\設定約37 $^\circ$C};
+\node[box,right=1.2cm of water,minimum width=2.0cm] (skin) {シリコン布};
+\node[box,right=.45cm of skin,fill=teal!10,minimum width=2.1cm] (sensor) {温度・熱流束\\測定部};
+\node[box,right=.45cm of sensor,minimum width=2.2cm] (cloth) {透明ビニール\\作業服素材};
+\draw[->,thick,navy] (water)--(skin);
+\draw[->,thick,navy] (skin)--(sensor);
+\draw[->,thick,navy] (sensor)--(cloth);
+\node[above=1.1cm of cloth,align=center] (mist) {ミストファン\\噴霧5分／10分};
+\draw[->,very thick,teal] (mist)--(cloth);
+\node[below=1.0cm of sensor,align=center] (logger) {GL840：温度8列・電圧8列\\1秒間隔};
+\draw[->] (sensor)--(logger);
+\node[below=1cm of water,align=center] {恒温水槽\\NCB-1220（既存梗概）};
+\node[below=2cm of cloth,align=center,text width=4.5cm,font=\footnotesize] {概念図。正確な層厚、接触面、\\測温接点の位置は要確認。};
+\end{tikzpicture}
+
+% 2: representative complete chronological response
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.0cm},width=14.8cm,height=5cm,xmin=795,xmax=825,xtick={795,800,805,810,815,820,825},xticklabels={13:15,13:20,13:25,13:30,13:35,13:40,13:45},legend columns=4]
+\nextgroupplot[ylabel={熱流束記録値 ($\mathrm{W/m^2}$)},ymin=0,ymax=270,legend to name=allchannels]
+\addplot[draw=none,fill=teal!8,forget plot] coordinates {(798,0)(808,0)(808,270)(798,270)}\closedcycle;
+\foreach \j in {1,...,8}{\addplot table[x=minute,y=q\j,col sep=comma]{results/figdata/day_2025-09-19.csv};\addlegendentryexpanded{P\j}}
+\draw[dashed] (axis cs:798,0)--(axis cs:798,270);
+\draw[dashed] (axis cs:808,0)--(axis cs:808,270);
+\node[anchor=north west,font=\footnotesize] at (rel axis cs:.02,.98) {噴霧 13:18--13:28};
+\nextgroupplot[ylabel={温度記録値 ($^\circ$C)},xlabel={記録時刻},ymin=29,ymax=37]
+\addplot[draw=none,fill=teal!8,forget plot] coordinates {(798,29)(808,29)(808,37)(798,37)}\closedcycle;
+\foreach \j in {1,...,8}{\addplot table[x=minute,y=T\j,col sep=comma]{results/figdata/day_2025-09-19.csv};}
+\end{groupplot}
+\node[below=1.25cm] at (group c1r2.south) {\ref{allchannels}};
+\end{tikzpicture}
+
+% 3: hysteresis and heldout contemporaneous estimation
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.5cm},width=7.1cm,height=6cm]
+\nextgroupplot[xlabel={温度低下量 $\theta$ (K)},ylabel={$\Delta q^{\prime\prime}$ ($\mathrm{W/m^2}$)},title={9/19 第4回・P1}]
+\addplot+[mark=*,mark size=.8pt] table[x=theta,y=dq,col sep=comma,restrict expr to domain={\thisrow{mist}}{1:1}]{results/figdata/trace_20250919_04_P1.csv};\addlegendentry{噴霧中}
+\addplot+[mark=triangle*,mark size=1pt,color=orange] table[x=theta,y=dq,col sep=comma,restrict expr to domain={\thisrow{mist}}{0:0}]{results/figdata/trace_20250919_04_P1.csv};\addlegendentry{停止後}
+\nextgroupplot[xlabel={噴霧開始からの時間（分）},ylabel={$\Delta q^{\prime\prime}$ ($\mathrm{W/m^2}$)},title={9/19を除いて推定した係数},legend pos=north east]
+\addplot[black,thick] table[x=minute,y=dq,col sep=comma]{results/figdata/trace_20250919_04_P1.csv};\addlegendentry{記録値}
+\addplot[orange,dashed,thick] table[x=minute,y=pred_M1,col sep=comma]{results/figdata/trace_20250919_04_P1.csv};\addlegendentry{M1}
+\addplot[teal,thick] table[x=minute,y=pred_M2,col sep=comma]{results/figdata/trace_20250919_04_P1.csv};\addlegendentry{M2}
+\end{groupplot}
+\end{tikzpicture}
+
+% 4: cross-day model performance
+\begin{tikzpicture}
+\begin{axis}[width=14cm,height=6.2cm,ybar,bar width=24pt,xlabel={モデル},ylabel={未使用日のRMSE ($\mathrm{W/m^2}$)},xmin=.4,xmax=5.6,ymin=0,ymax=70,xtick={1,2,3,4,5},xticklabels={M0,M1,M2,M3,M4},nodes near coords,every node near coord/.append style={font=\small},scaled y ticks=false]
+\addplot[fill=navy!75,draw=none] table[x=pos,y=rmse,col sep=comma]{results/figdata/cv.csv};
+\end{axis}
+\end{tikzpicture}
+
+% 5: leave-one-day-out folds
+\begin{tikzpicture}
+\begin{axis}[width=14cm,height=6.2cm,xlabel={検証対象日},ylabel={RMSE ($\mathrm{W/m^2}$)},xmin=.7,xmax=6.3,ymin=0,ymax=45,xtick={1,...,6},xticklabels={8/18,8/22,9/6,9/19,9/22,9/27},legend pos=north west]
+\addplot[orange,thick,mark=square*] table[x=pos,y=M1,col sep=comma]{results/figdata/cv_days.csv};\addlegendentry{M1}
+\addplot[teal,thick,mark=*] table[x=pos,y=M2,col sep=comma]{results/figdata/cv_days.csv};\addlegendentry{M2}
+\addplot[navy,thick,mark=triangle*] table[x=pos,y=M4,col sep=comma]{results/figdata/cv_days.csv};\addlegendentry{M4}
+\end{axis}
+\end{tikzpicture}
+
+% 6: observed versus cross-validated estimates
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=9cm,xlabel={記録された $\Delta q^{\prime\prime}$ ($\mathrm{W/m^2}$)},ylabel={未使用日へのM2推定値 ($\mathrm{W/m^2}$)},xmin=-185,xmax=290,ymin=-185,ymax=290,axis equal image]
+\addplot[only marks,mark=*,mark size=.65pt,navy,opacity=.25] table[x=dq,y=pred_M2,col sep=comma]{results/figdata/scatter.csv};
+\addplot[orange,dashed,domain=-185:290]{x};
+\node[anchor=north west,fill=white,font=\small,align=left] at (rel axis cs:.03,.97) {RMSE 25.15 $\mathrm{W/m^2}$\\$R^2=0.719$};
+\end{axis}
+\end{tikzpicture}
+\end{document}
