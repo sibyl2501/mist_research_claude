@@ -1,0 +1,2101 @@
+---
+title: "ミスト服研究の基礎ノート"
+subtitle: "わかりやすい版：何を測り、何が分かり、どこからが未確定か"
+date: 2026-12-06
+lang: ja
+format:
+  html:
+    theme: none
+    syntax-highlighting: none
+    toc: true
+    toc-title: "目次"
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+    html-math-method: mathml
+    smooth-scroll: true
+    include-in-header:
+      text: |
+        <style>
+        :root {
+          --ink: #172b36;
+          --muted: #50626b;
+          --teal: #006a60;
+          --blue: #295f8b;
+          --amber: #9a560f;
+          --line: #cddbd9;
+          --tint: #edf7f3;
+          --paper: #fdfefc;
+        }
+        body {
+          color: var(--ink);
+          background: var(--paper);
+          font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+          font-size: 16px;
+          line-height: 1.85;
+          overflow-wrap: anywhere;
+          max-width: 880px; margin: 0 auto; padding: clamp(1rem, 4vw, 2.75rem); box-sizing: content-box;
+        }
+        #TOC { margin: 0 0 2.25rem; padding: .6rem 1.05rem; border: 1px solid var(--line); border-radius: .45rem; }
+        #TOC > h2 { border: 0; font-size: 1rem; margin: .18rem 0; }
+        #TOC ul { margin-bottom: .4rem; padding-left: 1.4rem; }
+        p { margin: .75rem 0; }
+        #title-block-header { border-block-start: 5px solid var(--teal); padding-top: 1.25rem; margin-bottom: 2rem; }
+        h1.title { font-size: clamp(2rem, 4.5vw, 3.1rem); font-weight: 750; letter-spacing: .02em; margin-bottom: .3rem; }
+        .subtitle { color: var(--muted); font-size: 1.13rem; margin-top: .38rem; }
+        .date, .quarto-title-meta { color: var(--muted); font-size: .86rem; }
+        h2 { border-bottom: 1px solid var(--line); padding-bottom: .26em; margin-top: 3.25rem; font-size: 1.65rem; }
+        h3 { margin-top: 1.9rem; font-size: 1.2rem; }
+        h2, h3 { line-height: 1.5; }
+        a, #TOC .nav-link.active { color: var(--teal); }
+        .kicker { display: block; color: var(--teal); font-size: .87rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .2rem; }
+        .overview, .point, .caution, .analogy, .oral { margin: 1.3rem 0; padding: .8rem 1.1rem .75rem; border-radius: .45rem; }
+        .overview > :first-child, .point > :first-child, .caution > :first-child, .analogy > :first-child, .oral > :first-child { margin-top: 0; }
+        .overview > :last-child, .point > :last-child, .caution > :last-child, .analogy > :last-child, .oral > :last-child { margin-bottom: 0; }
+        .overview { background: var(--tint); border-left: 4px solid var(--teal); border-radius: 0 .45rem .45rem 0; }
+        .point { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--teal); }
+        .point ul { margin: .2rem 0 0; padding-left: 1.3rem; }
+        .point li { margin: .25rem 0; }
+        .caution { background: #fff7ea; border-left: 4px solid var(--amber); border-radius: 0 .45rem .45rem 0; }
+        .caution .kicker { color: var(--amber); }
+        .caution ul { padding-left: 1.3rem; }
+        .analogy { background: #f2f6fb; border-left: 4px solid var(--blue); border-radius: 0 .45rem .45rem 0; }
+        .analogy .kicker { color: var(--blue); }
+        .oral { background: #f5f8fb; border: 1px solid var(--line); margin: 1.5rem 0 1.4rem; }
+        .oral strong:first-child { color: #234f61; }
+        .source { color: var(--muted); font-size: .86rem; line-height: 1.65; }
+        .findings ol { counter-reset: f; list-style: none; padding-left: 0; }
+        .findings ol > li { counter-increment: f; position: relative; padding: .55rem .8rem .55rem 3rem; margin: .55rem 0; border: 1px solid var(--line); border-radius: .45rem; background: #fff; }
+        .findings ol > li::before { content: counter(f); position: absolute; left: .8rem; top: .62rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; font-size: .9rem; text-align: center; line-height: 1.6rem; }
+        .figure-shell { margin: 1.5rem 0; padding: .6rem .55rem .55rem; border: 1px solid var(--line); border-radius: .45rem; background: #fff; overflow-x: auto; }
+        .figure-shell svg { display: block; width: 100%; height: auto; min-width: 455px; }
+        .figure-shell figcaption { color: var(--muted); padding: .25rem .45rem .1rem; font-size: .88rem; line-height: 1.6; }
+        table { width: 100%; border-collapse: collapse; font-size: .93rem; margin-block: .65rem 1.35rem; }
+        th { background: var(--tint); text-align: left; }
+        td, th { border-bottom: 1px solid var(--line); }
+        table th, table td { padding: .55rem .62rem; vertical-align: top; }
+        math[display="block"], .math.display { overflow-x: auto; overflow-y: hidden; padding-block: .12rem; }
+        .footnotes { font-size: .88rem; color: var(--muted); }
+        ul.task-list { list-style: none; padding-left: .4rem; }
+        /* 12月6日改訂：理解を強化したい見出し */
+        h2.focus, h3.focus {
+          border-left: 5px solid var(--amber); padding-left: .6rem; background: linear-gradient(90deg, #fff4e3, rgba(255,244,227,0) 70%);
+        }
+        h2.focus::before, h3.focus::before {
+          content: "重点"; display: inline-block; vertical-align: .18em; margin-right: .55rem; padding: .05rem .48rem;
+          border-radius: .25rem; background: var(--amber); color: #fff; font-size: .62em; font-weight: 750; letter-spacing: .08em; line-height: 1.55;
+        }
+        #TOC a.toc-focus::after {
+          content: "重点"; display: inline-block; margin-left: .4rem; padding: 0 .32rem; border-radius: .2rem;
+          background: var(--amber); color: #fff; font-size: .7em; font-weight: 700; line-height: 1.5; vertical-align: .12em;
+        }
+        .badge-focus { display: inline-block; padding: 0 .38rem; border-radius: .22rem; background: var(--amber); color: #fff; font-size: .78em; font-weight: 750; line-height: 1.55; }
+        .analogy table { background: #fff; }
+        @media (max-width: 680px) { body { font-size: 15px; } h2 { font-size: 1.45rem; } table th, table td { padding: .38rem; } }
+        @page { size: A4; }
+        @media print {
+          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body { font-size: 10.5pt; line-height: 1.7; max-width: none; padding: 0; background: #fff; }
+          h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+          h1[id^="sec-"]:not(#sec-sources) { break-before: page; page-break-before: always; margin-top: 0; }
+          figure, .oral, .point, .caution, .analogy, .overview, tr, .findings ol > li { break-inside: avoid; page-break-inside: avoid; }
+          #TOC { display: block !important; font-size: 9pt; line-height: 1.5; padding: .5rem 1rem; margin-bottom: 0; }
+          #TOC ul ul { display: none; }
+          #TOC ul { margin: .2rem 0; }
+          .keep-with-next { break-inside: avoid; page-break-inside: avoid; }
+          table { break-inside: avoid; page-break-inside: avoid; }
+          thead { display: table-header-group; }
+          a { text-decoration: none; }
+        }
+        </style>
+    include-after-body:
+      text: |
+        <script>
+        // 印刷時に見出しだけがページ末に残らないよう、見出しと直後の要素をひとまとめにする
+        document.querySelectorAll('h2, h3').forEach(function (h) {
+          if (h.closest('#TOC')) return;
+          var next = h.nextElementSibling;
+          if (!next) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'keep-with-next';
+          h.parentNode.insertBefore(wrap, h);
+          var after = next.nextElementSibling;
+          wrap.appendChild(h);
+          wrap.appendChild(next);
+          // 直後が短い導入文なら、その次の要素（表や図）も一緒にする
+          if (next.tagName === 'P' && next.textContent.length < 60 && after) wrap.appendChild(after);
+        });
+        // 12月6日改訂：重点の節を目次でも示す
+        document.querySelectorAll('h2.focus[id], h3.focus[id]').forEach(function (sec) {
+          var a = document.querySelector('#TOC a[href="#' + sec.id + '"]');
+          if (a) a.classList.add('toc-focus');
+        });
+        </script>
+---
+
+::: overview
+[この資料の使い方]{.kicker}
+
+- **時間がないとき**は、第1章「1分でわかる研究」と第10章「面談の想定問答」だけ読む。
+- **基礎から理解したいとき**は、第2章の用語表を手元に置いて、第3章から順に読む。物理の基礎は第4章、統計の言葉は第9章の最初にまとめた。
+- **式の導出を確かめたいとき**は、付録へ。
+
+各章は **ポイント → 説明 → 数字 → 注意点** の順に並べました。まだ確定していないことは黄色の枠にまとめたので、本文は結論だけを追って読めます。
+:::
+
+::: point
+[この版（12月6日）で強化した所]{.kicker}
+
+「数学と物理の公式一覧」に引かれたマーカーから、つまずいている所を推測し、その説明を足しました。**見出しに [重点]{.badge-focus} が付いた節が、理解を強化してほしい所**です（目次にも付けました）。新しく入れた青い枠「直感でつかむ」は、式を離れて意味をつかむための説明です。
+
+- **計算の道具そのもの**（指数・対数の計算、微分の公式、伝導と熱抵抗、相対湿度、平均・RMSE、検定）には、ほとんどマーカーがありませんでした。
+- マーカーが集まったのは、**① 時間とともに変わる量（時定数・指数関数・微分方程式）**、**② 熱収支の「差し引き」の読み方**、**③ 表面での熱のやりとり（対流・放射）**、**④ 温度と湿り気の「両替」（エンタルピー・露点・乾湿計定数 $\gamma$、$\Delta/\gamma$）**、**⑤ 研究の式の組み立てと係数の決め方（最小二乗・$R^2$）**の5か所です。
+- 根には共通して、**「たまる量」と「流れ」を分けて、式を「釣り合い」や「次の瞬間の決め方」として読む見方**と、**単位を「〜あたり」と読み、別の量を同じ熱の単位に両替して比べる見方**の2つがあると考えました。第4章の最初に、この2つを新しく書きました。
+
+おすすめの順番：第4章「根本から」→ 第4章の重点の節 → 第6章の重点の節 → 付録A〜D。式の詳しい導出と数値例は、「式と物理の詳しい解説」の重点の節にあります。
+:::
+
+元の「基礎ノート」（2026年12月3日版）を、順番と説明を組み直して作り直した版です。この版（12月4日）は、**卒業論文（仮）v.2** に合わせて数値と言い方を直し、v.2で新しく入った内容（湿球温度が下限であることの確認、噴霧前の基準の問題、停止後の冷却と素材、装置の性質、考察）を加えました。数値の出どころは各章末に示します。日付は実験年の2025年です。
+
+::: caution
+[卒論v.2で変わったこと（この版で反映）]{.kicker}
+
+- **解析の対象が7日・33回になった。** メモのない8月1日から、5分の噴霧1回を加えた（以前は6日・32回）。そのため、ほぼすべての数値が少し変わった（例：前側の増加量の中央値 約95→約93 $\mathrm{W/m^2}$、前側の $R^2$ 0.37→0.39、時定数 65〜107→65〜110秒）。
+- **7月21日は、湿球温度の確認だけに使う。** 前側の $h$ がほかの日の約4倍で、装置の構成が違っていた可能性があるため、熱流束の解析には入れない。
+- **素材の対応が確定した。** 容器Aはポリエステル、容器Bは綿。8/18・8/22では、止めた後の冷却がポリエステルは1〜2分、綿は5分以上続いた。
+- **層の構成から透明ビニールを外した。** 熱は「温水 → 容器壁 → シリコン布 → センサー → 作業服素材 → 外気」と通る。
+- **容器Bの前後は「値が高い方が前」で決めた。** 7/21・8/1 は、Bの前後の組を入れ替えて当てている（第3章）。
+:::
+
+# 1分でわかる研究 {#sec-summary}
+
+## 何を調べたか
+
+屋外作業の暑さ対策として、作業服にミスト（細かい水滴）を吹きかける方法があります。この研究では、
+
+- ミストを当てると、**服の内側から外へ逃げる熱がどれだけ増えるか**
+- その増え方を、**「気温」と「湿球温度」のどちらでうまく説明できるか**
+
+を調べました。人の体の代わりに温水を循環させた容器を使い、作業服素材を巻いて、服の内側で熱の流れ（熱流束）と温度を1秒ごとに測りました。屋外で、ミストファンから1.5〜2.5 m の距離で5分または10分の噴霧をくり返し、7日・33回の噴霧を解析しました。
+
+::: analogy
+[なぜこの研究が大事か]{.kicker}
+
+熱中症による労働災害は増えていて、2025年6月1日に施行された改正労働安全衛生規則で、事業者は熱中症のおそれがある作業での報告体制や、身体の冷却などの手順を決めることになりました。規則で「暑熱な場所」とされるのは、暑さ指数（WBGT）28度以上または気温31度以上の場所です（8月の3日と9/6は、全ての噴霧回で気温31 ℃超）。屋外の暑さ指数は
+
+$$
+\mathrm{WBGT}=0.7\,T_w+0.2\,T_g+0.1\,T_a
+$$
+
+（$T_w$ 湿球温度、$T_g$ 黒球温度、$T_a$ 気温）で計算され、**湿球温度の重みが最も大きい**指標です。この研究は、ミストで濡れた服の冷却もまた、気温ではなく湿球温度で決まることを示そうとしています。
+:::
+
+```{=html}
+<figure class="figure-shell" id="fig-heatpath">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 330" role="img" aria-labelledby="fig-heatpath-title fig-heatpath-desc" font-family="system-ui, sans-serif">
+<title id="fig-heatpath-title">熱の通り道（断面の模式図）</title>
+<desc id="fig-heatpath-desc">温水から容器壁、シリコン布、センサー、作業服素材を通って外気へ熱が流れる。外側からファンの風とミストが当たり、服の表面で水が蒸発する。</desc>
+<defs><marker id="hp-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#006a60"/></marker><marker id="hp-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#295f8b"/></marker></defs>
+<text x="28" y="24" fill="#172b36" font-size="16" font-weight="700">熱の通り道（断面の模式図・層の厚さは誇張）</text>
+<text x="40" y="49" fill="#006a60" font-size="13" font-weight="650">熱の流れ：容器側 → 外気（この向きの熱流束 q を正とする）</text>
+<line x1="40" y1="62" x2="640" y2="62" stroke="#006a60" stroke-width="3" marker-end="url(#hp-a)"/>
+<rect x="28" y="80" width="100" height="144" fill="#f6dccb"/>
+<rect x="128" y="80" width="40" height="144" fill="#d5dcdf"/>
+<rect x="168" y="80" width="50" height="144" fill="#ebe6da"/>
+<rect x="218" y="80" width="50" height="144" fill="#cfe9e2" stroke="#006a60" stroke-width="1.6"/>
+<rect x="268" y="80" width="110" height="144" fill="#dbe7f3"/>
+<line x1="378" y1="80" x2="378" y2="224" stroke="#849698" stroke-width="1"/>
+<text x="78" y="150" text-anchor="middle" fill="#7a3f0c" font-size="15" font-weight="700">温水</text>
+<text x="78" y="170" text-anchor="middle" fill="#7a3f0c" font-size="12">（体の代わり）</text>
+<circle cx="148" cy="104" r="4.5" fill="#9a560f"/>
+<line x1="124" y1="104" x2="143" y2="104" stroke="#9a560f" stroke-width="1"/>
+<text x="121" y="108" text-anchor="end" fill="#9a560f" font-size="13" font-weight="650">T<tspan dy="3" font-size="0.74em">in</tspan><tspan dy="-3"></tspan></text>
+<text x="243" y="142" text-anchor="middle" fill="#006a60" font-size="16" font-weight="700">T<tspan dy="3" font-size="0.74em">s</tspan><tspan dy="-3"></tspan></text>
+<text x="243" y="170" text-anchor="middle" fill="#006a60" font-size="16" font-weight="700">q</text>
+<text x="572" y="100" text-anchor="middle" fill="#295f8b" font-size="13" font-weight="650">ファンの風とミスト</text>
+<line x1="650" y1="118" x2="490" y2="118" stroke="#295f8b" stroke-width="2" marker-end="url(#hp-b)"/>
+<line x1="650" y1="136" x2="490" y2="136" stroke="#295f8b" stroke-width="2" marker-end="url(#hp-b)"/>
+<line x1="650" y1="154" x2="490" y2="154" stroke="#295f8b" stroke-width="2" marker-end="url(#hp-b)"/>
+<circle cx="381" cy="110" r="3" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="381" cy="148" r="3" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="396" cy="124" r="2.5" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="402" cy="100" r="3" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="418" cy="140" r="3.5" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="432" cy="108" r="2.5" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="446" cy="130" r="3" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="412" cy="160" r="2.5" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="462" cy="116" r="2.5" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="470" cy="150" r="3" fill="#295f8b" fill-opacity=".75"/>
+<circle cx="452" cy="94" r="2" fill="#295f8b" fill-opacity=".75"/>
+<path d="M390,214 q5,-6 0,-12 q-5,-6 0,-12 q5,-6 0,-12" fill="none" stroke="#50626b" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M404,214 q5,-6 0,-12 q-5,-6 0,-12 q5,-6 0,-12" fill="none" stroke="#50626b" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M418,214 q5,-6 0,-12 q-5,-6 0,-12 q5,-6 0,-12" fill="none" stroke="#50626b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="430" y="219" fill="#50626b" font-size="13">蒸発で熱を奪う</text>
+<text x="660" y="182" text-anchor="end" fill="#172b36" font-size="13">外気：気温 T<tspan dy="3" font-size="0.74em">a</tspan><tspan dy="-3">・湿度 φ</tspan></text>
+<text x="660" y="201" text-anchor="end" fill="#172b36" font-size="13">→ 湿球温度 T<tspan dy="3" font-size="0.74em">wb</tspan><tspan dy="-3"> を計算</tspan></text>
+<line x1="148" y1="224" x2="148" y2="239" stroke="#849698" stroke-width="1"/>
+<text x="148" y="252" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">容器壁</text>
+<line x1="193" y1="224" x2="193" y2="259" stroke="#849698" stroke-width="1"/>
+<text x="193" y="272" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">シリコン布</text>
+<line x1="243" y1="224" x2="243" y2="239" stroke="#849698" stroke-width="1"/>
+<text x="243" y="252" text-anchor="middle" fill="#006a60" font-size="13" font-weight="700">センサー</text>
+<line x1="323" y1="224" x2="323" y2="259" stroke="#849698" stroke-width="1"/>
+<text x="323" y="272" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">作業服素材</text>
+<text x="520" y="252" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">外気</text>
+<text x="28" y="300" fill="#50626b" font-size="12">記録　T<tspan dy="3" font-size="0.74em">s</tspan><tspan dy="-3"></tspan>・q：GL840（1秒ごと）　T<tspan dy="3" font-size="0.74em">in</tspan><tspan dy="-3"></tspan>：GL820（1秒ごと）　T<tspan dy="3" font-size="0.74em">a</tspan><tspan dy="-3">・φ：温湿度計（原則10秒ごと）</tspan></text>
+<text x="28" y="318" fill="#50626b" font-size="12">ミストが服に付き、その水が蒸発するときに熱を奪う。その分、容器側から外へ出る熱流束 q が増える。</text>
+</svg>
+<figcaption>図1　装置の断面の模式図。センサーは服の内側にあり、センサー面温度 T<sub>s</sub> と、その面を通る熱流束 q を測る。外気の温湿度からは湿球温度を計算する。各層の厚さはいずれも数 mm 程度（実際の厚さと材質は要確認）。</figcaption>
+</figure>
+```
+
+## 分かったこと
+
+::: findings
+1. **ミストを当てた直後に、熱の逃げ方が大きく増える。** ファンに向いた前側では、噴霧中の熱流束が噴霧前より中央値で約 $93\,\mathrm{W/m^2}$ 増え、後側（約 $20\,\mathrm{W/m^2}$）の約5倍でした。33回すべてで前側の方が大きく、前後の決め方に左右されない容器Aだけで比べても約4.7倍・33回すべてで同じ向きでした。
+2. **ミストで冷えるのは、外気の湿球温度まで。** ミストを浴びた空気は、気温が6 K以上下がっても外気と同じ湿球温度を保ち（差は平均 +0.3 K）、十分に濡れた熱電対は湿球温度付近まで下がりました。
+3. **噴霧中の熱流束は、気温より湿球温度を使う式の方がよく当てはまる。** $q=h(T_s-T_{wb})$ と表すと、前側で $h\approx13\,\mathrm{W/(m^2\,K)}$。湿球温度が約16〜27 ℃と違う7日間で、日ごとの $h$ は10.8〜13.6に収まりました。服の内側が気温より冷たい場面（前側132系列中41系列）でも、熱は外へ流れていました。ただし差の大きさは式の形で変わるので、「湿球温度で決まる」とまでは言えません。
+4. **止めた後も、追加の放熱はすぐには終わらない。** 停止後10分間の追加放熱量は、噴霧中の追加放熱量のおよそ半分（中央値0.52）。8/18・8/22では、ポリエステル（容器A）の冷却は1〜2分で終わり、綿（容器B）は5分以上続きました。
+5. **曇りの9月26日は式から外れた。** 1回目の噴霧は日射を加えた式とよく合い、2回目以降は噴霧前の熱流束が回を追って上がって外れました。卒論v.2では、乾ききらなかった水が噴霧のたびに積み上がったためと推定しています。
+6. **測った値には装置の性質が混ざっていて、それを分けられた。** 容器側の熱抵抗（約0.02〜0.05 $\mathrm{m^2\,K/W}$）と熱容量（時定数65〜110秒）を求め、初期の経験式はミストではなく装置の性質を表していたことが分かりました。
+:::
+
+::: caution
+[まだ確定していないこと]{.kicker}
+
+- **容器Bの前後の根拠。** 卒論v.2は「値が高い方が前」という実験時の記憶にもとづいてP7・P8を前としています。配線の記録はなく、7/21・8/1 は前後の組を入れ替えて当てています。結論は容器Aだけでも同じ向きです（第3章）。
+- **素材の違いは8回分だけ。** 差が見えたのは8/18・8/22の8回だけで、容器AとBはファンに対する位置も違います。
+- **7月21日と9月26日の実験条件。** どちらもメモがなく、噴霧時刻は熱流束の形から検出しました。9月26日の服の含水量は測っていないので、「水の積み上がり」は推定です。
+:::
+
+# まず押さえる言葉と記号 {#sec-terms}
+
+この研究の説明は、次の言葉でほぼ組み立てられます。途中で分からなくなったら、この表に戻ってください。
+
+## 測る量
+
+| 言葉・記号 | ひとことで | この研究では |
+|---------------|---------------------------|---------------------------|
+| 熱流束 $q$ | $1\,\mathrm{m^2}$ の面を1秒間に通る熱の量。単位は $\mathrm{W/m^2}$ | 容器側から外へ向かう向きを正とする。センサーの電圧から換算する |
+| センサー面温度 $T_s$ | 熱流束センサーがある面の温度 | 服のいちばん外側の温度ではない |
+| 容器側の温度 $T_{in}$ | 容器側に付けた熱電対の温度 | 循環している温水そのものの温度とは別 |
+| 気温 $T_a$ | 空気の温度（乾球温度） | 外気の温湿度計で測る |
+| 相対湿度 $\varphi$ | 空気中の水蒸気が、その気温で含める最大量の何割か | 式では0〜1で使う（％を100で割る） |
+| 湿球温度 $T_{wb}$ | 濡れた面が、風に当たって蒸発で冷えたときに落ち着く温度の目安 | 気温と湿度から計算する（Stullの近似式） |
+
+## 装置と位置の呼び方
+
+| 言葉 | 意味 |
+|---------------|-----------------------------------------------------|
+| 前側・後側 | 前側はファンに向いた面、後側はその反対の面。前側の方が風とミストをよく受ける |
+| 容器A・B | 左右に並べた2つの容器。**Aにはポリエステル、Bには綿**を付けた |
+| P1〜P8 | 8か所のセンサー位置。容器AはP1・P2が前、P3・P4が後。容器BはP7・P8が前、P5・P6が後（決め方は第3章） |
+| 解析の7日 | 式を作り、評価するのに使った7日（8/01、8/18、8/22、9/06、9/19、9/22、9/27）。噴霧は計33回（8/01は1回だけ）。v.2より前は8/01を除いた「主要6日・32回」 |
+| 検証日 | 式づくりに使わず、式を試すのに使った9月26日（曇り、メモなし） |
+| 外気計・ミスト内の計 | 外気の代表とした温湿度計と、ミストを浴びていた温湿度計。日ごとに選んだ（第3章） |
+
+## 解析で出てくる量
+
+| 言葉・記号 | ひとことで | この研究では |
+|---------------|---------------------------|---------------------------|
+| 噴霧前の基準 $q_0$ | 噴霧を始める直前の熱流束 | 「増えた量」はここからの差で測る |
+| 増加量 $\Delta q$ | 噴霧中の熱流束 − 噴霧前の基準 | 第5章の例では約 $110\,\mathrm{W/m^2}$ |
+| 比例係数 $h$ | 温度差 $1\,\mathrm K$ あたり、何 $\mathrm{W/m^2}$ の熱が出るか | 素材・風・濡れ方などをまとめた「見かけの熱の逃げやすさ」 |
+| 温度の低下 $\theta$ | 噴霧前のセンサー面温度 − 噴霧終了前60秒の温度 | 前側の中央値2.21 K、後側0.64 K |
+| 残存率 $r(t)$ | 止めて $t$ 分後の超過分 ÷ 停止直前の超過分 | 1なら噴霧中と同じ、0なら噴霧前に戻った（第8章） |
+| 追加放熱量 $E$ | 噴霧前を超えた分を時間で足し合わせた量 | 噴霧中を $E_{mist}$、停止後10分を $E_{post}$ と書く（$\mathrm{kJ/m^2}$） |
+| 交差検証 | 式を作るのに使っていないデータで、式を試すこと | 1日分を丸ごと外して試す「1日抜き」 |
+| 決定係数 $R^2$ | 予測の当たり具合 | 1なら完全。0なら平均値を答えるのと同じ。負なら平均値より悪い |
+| RMSE | 予測のずれの典型的な大きさ | 単位は $\mathrm{W/m^2}$ |
+| モンテカルロ計算 | 誤差をランダムに加えて、何度も計算し直す方法 | 5,000回 |
+
+::: analogy
+[単位の感覚]{.kicker}
+
+人が椅子に座って安静にしているときの発熱は、体の表面 $1\,\mathrm{m^2}$ あたり約 $58\,\mathrm W$（1 met）です。今回のセンサーは服の一部分だけを測っているので直接は比べられませんが、$\mathrm{W/m^2}$ という単位の大きさをつかむ目安になります。
+:::
+
+## 物理の量（第4章で使う）
+
+| 言葉・記号 | ひとことで | この研究では |
+|---------------|---------------------------|---------------------------|
+| 熱抵抗 $R$ | 同じ温度差のとき、熱がどれだけ通りにくいか。単位は $\mathrm{m^2\,K/W}$ | 電気抵抗にあたり、直列なら足し算できる。容器側は約0.02〜0.05 |
+| 熱伝達率 $h_c$ | 表面から空気へ、熱がどれだけ移りやすいか。単位は $\mathrm{W/(m^2\,K)}$ | 風が強いほど大きい。熱抵抗にすると $1/h_c$ |
+| 熱容量 $C$ | $1\,\mathrm{m^2}$ あたり、温度を $1\,\mathrm K$ 変えるのに必要な熱 | 装置では約1,900〜4,500 $\mathrm{J/(m^2\,K)}$ |
+| 時定数 $\tau$ | 温度が、変化の約63％まで進む時間 | 装置では65〜110秒 |
+| 蒸発潜熱 $L$ | 水 $1\,\mathrm{kg}$ を蒸発させるのに必要な熱 | 約 $2.45\times10^6\,\mathrm{J/kg}$ |
+| $\Delta/\gamma$ | 濡れた面で、蒸発の経路が対流の経路の何倍の熱を運ぶか | 実験日で1.7〜3.2 |
+| エンタルピー | 空気がもつ顕熱と潜熱（水蒸気の形の熱）の合計 | ミストが蒸発しても、ほとんど変わらない（第4章） |
+
+# 装置と測定 {#sec-measure}
+
+::: point
+[この章のポイント]{.kicker}
+
+- 温水の容器を体の代わりにして、服の内側で熱流束と温度を1秒ごとに測った。
+- 熱流束センサーは電圧を出すので、センサーごとの感度で割って $\mathrm{W/m^2}$ に直す。
+- 解析の前に、ロガーの時計を合わせ、外気の代表にする温湿度計を日ごとに選んだ。どちらも結果を大きく左右する。
+- 「どのセンサーが前側か」で結論の数字が大きく変わる。容器Aは確定。容器Bは「値が高い方が前」で決めたので、容器Aだけの数字を併せて示す。
+:::
+
+## 装置のしくみ
+
+温水を循環させた容器を、体の代わりの熱源にしました。容器はプラスチック製の直方体（縦約15 cm・横20 cm・高さ20 cm）で、低温恒温水槽（NCB-1220）で37 ℃近傍に温めた水を循環させました。熱は図1のように **温水 → 容器壁 → シリコン布 → センサー → 作業服素材 → 外気** の順に通ります。この層の構成は、皮膚（センサー面）の上に服を1枚着た状態にあたります。容器側の温度は、実験中ほぼ35〜36 ℃に保たれていました。
+
+容器は左右に2つ（A・B）あり、**Aにはポリエステル、Bには綿**を付けました。それぞれファンに向いた前側と、反対の後側に、センサーを2か所ずつ付けました（図2）。ミストファン（CLJ-300、ミストと送風の一体型）は容器の前、高さ約1.5 mに置き、容器の正面に向けて噴霧しました。噴霧量・粒の大きさ・風量の記録は残っていません。
+
+```{=html}
+<figure class="figure-shell" id="fig-layout">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 305" role="img" aria-labelledby="fig-layout-title fig-layout-desc" font-family="system-ui, sans-serif">
+<title id="fig-layout-title">センサーの配置（上から見た模式図）</title>
+<desc id="fig-layout-desc">ファンの前に容器A（ポリエステル）とB（綿）が並ぶ。容器AはP1・P2が前、P3・P4が後。容器Bは「値が高い方が前」の決め方でP7・P8が前、P5・P6が後。旧凡例では逆。</desc>
+<defs><marker id="ly-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#295f8b"/></marker></defs>
+<text x="28" y="24" fill="#172b36" font-size="16" font-weight="700">センサーの配置（上から見た模式図）</text>
+<rect x="305" y="38" width="80" height="22" rx="4" fill="#e9eef0" stroke="#849698"/>
+<text x="345" y="54" text-anchor="middle" fill="#172b36" font-size="13">ファン</text>
+<line x1="200" y1="66" x2="200" y2="104" stroke="#295f8b" stroke-width="2" marker-end="url(#ly-b)"/>
+<line x1="345" y1="66" x2="345" y2="104" stroke="#295f8b" stroke-width="2" marker-end="url(#ly-b)"/>
+<line x1="490" y1="66" x2="490" y2="104" stroke="#295f8b" stroke-width="2" marker-end="url(#ly-b)"/>
+<text x="354" y="90" fill="#295f8b" font-size="12">風・ミスト</text>
+<rect x="110" y="112" width="180" height="110" rx="3" fill="#f6efe6" stroke="#849698"/>
+<text x="200" y="170" text-anchor="middle" fill="#172b36" font-size="15" font-weight="700">容器A</text>
+<text x="200" y="192" text-anchor="middle" fill="#50626b" font-size="12">ポリエステル</text>
+<rect x="400" y="112" width="180" height="110" rx="3" fill="#f6efe6" stroke="#849698"/>
+<text x="490" y="170" text-anchor="middle" fill="#172b36" font-size="15" font-weight="700">容器B</text>
+<text x="490" y="192" text-anchor="middle" fill="#50626b" font-size="12">綿</text>
+<text x="490" y="210" text-anchor="middle" fill="#9a560f" font-size="12" font-weight="650">前後は応答の大きさで決定</text>
+<circle cx="160" cy="112" r="8" stroke="#fff" stroke-width="1.2" fill="#006a60"/>
+<text x="160" y="100" text-anchor="middle" fill="#006a60" font-size="13" font-weight="700">P1</text>
+<circle cx="240" cy="112" r="8" stroke="#fff" stroke-width="1.2" fill="#006a60"/>
+<text x="240" y="100" text-anchor="middle" fill="#006a60" font-size="13" font-weight="700">P2</text>
+<circle cx="160" cy="222" r="8" stroke="#fff" stroke-width="1.2" fill="#9aa7ab"/>
+<text x="160" y="246" text-anchor="middle" fill="#50626b" font-size="13" font-weight="700">P3</text>
+<circle cx="240" cy="222" r="8" stroke="#fff" stroke-width="1.2" fill="#9aa7ab"/>
+<text x="240" y="246" text-anchor="middle" fill="#50626b" font-size="13" font-weight="700">P4</text>
+<circle cx="450" cy="112" r="8" stroke="#9a560f" stroke-width="2.2" stroke-dasharray="3 2" fill="#006a60"/>
+<text x="450" y="100" text-anchor="middle" fill="#006a60" font-size="13" font-weight="700">P7</text>
+<circle cx="530" cy="112" r="8" stroke="#9a560f" stroke-width="2.2" stroke-dasharray="3 2" fill="#006a60"/>
+<text x="530" y="100" text-anchor="middle" fill="#006a60" font-size="13" font-weight="700">P8</text>
+<circle cx="450" cy="222" r="8" stroke="#9a560f" stroke-width="2.2" stroke-dasharray="3 2" fill="#9aa7ab"/>
+<text x="450" y="246" text-anchor="middle" fill="#50626b" font-size="13" font-weight="700">P5</text>
+<circle cx="530" cy="222" r="8" stroke="#9a560f" stroke-width="2.2" stroke-dasharray="3 2" fill="#9aa7ab"/>
+<text x="530" y="246" text-anchor="middle" fill="#50626b" font-size="13" font-weight="700">P6</text>
+<text x="100" y="117" text-anchor="end" fill="#006a60" font-size="12" font-weight="650">前（ファン側）</text>
+<text x="100" y="227" text-anchor="end" fill="#50626b" font-size="12" font-weight="650">後（反対側）</text>
+<circle cx="36" cy="270" r="6" fill="#006a60"/><text x="48" y="275" fill="#50626b" font-size="12">前側（卒論v.2の分類）</text>
+<circle cx="210" cy="270" r="6" fill="#9aa7ab"/><text x="222" y="275" fill="#50626b" font-size="12">後側</text>
+<circle cx="282" cy="270" r="6" fill="#fff" stroke="#9a560f" stroke-width="2.2" stroke-dasharray="3 2"/><text x="294" y="275" fill="#50626b" font-size="12">配線の記録がなく、応答の大きさで決めた位置</text>
+<text x="28" y="295" fill="#9a560f" font-size="12">容器Bは、旧凡例では P5・P6 が前（v.2の分類と逆）。7/21・8/1 は組を入れ替えて当てた。</text>
+</svg>
+<figcaption>図2　センサーの配置。前側はファンに向いた面。容器Bの前後は、配線の記録がないため「値が高い方が前」で決めた（本章の最後の節）。A・Bの左右の並びと各位置の左右は模式的。</figcaption>
+</figure>
+```
+
+## 何を何で測ったか
+
+| 測定器 | 測るもの | 解析での使い方 |
+|------------------------|------------------------|------------------------|
+| GL840（1秒ごと） | 8か所のセンサー面温度と、熱流束センサー（M55A）の電圧 | センサー面温度 $T_s$ と熱流束 $q$ |
+| GL820（1秒ごと） | 熱電対（T型）の温度10点。CH1〜8は容器側、CH9・CH10は外気温 | 容器側の温度 $T_{in}$。CH9はミストで濡れると湿球温度計として働いた（第4章） |
+| 温湿度計 C・T2・T7・M（10秒ごと） | 気温 $T_a$ と相対湿度 $\varphi$。1日に3台程度 | 外気計の値から湿球温度 $T_{wb}$ などを計算する |
+| 気象庁（大阪） | 観測所の日射量・風速など（10分値・1時間値） | 実験日の参考の気象。数 km 離れていて、服やファンのすぐそばの値ではない |
+
+熱流束は「面積あたり」の量です。面全体で一様なら、面積 $A$ を毎秒通る熱は $\dot Q=qA$、ある時間に通った熱量はそれを時間で足し合わせた $Q=\int\dot Q\,dt$ です。ただし、今回のセンサーは一部分（局所）を測っています。容器全体や人の体全体の値に直すには、面積や場所ごとのばらつきの情報が必要です。
+
+## 電圧を熱流束に直す
+
+熱流束センサーは、熱が通ると小さな電圧を出します。「$1\,\mathrm{W/m^2}$ あたり何 $\mathrm{mV}$ 出るか」という**感度** $S_j$（$j$ は位置の番号）で割れば、熱流束になります。
+
+$$
+q_j=\frac{V_j-V_{0,j}}{S_j}
+$$
+
+$V_{0,j}$ は、熱が流れていなくても出てしまう電圧（**ゼロ点**）です。現行の一次処理ではゼロ点を引かずに $q_{j,\mathrm{raw}}=V_j/S_j$ で計算し、室内データから求めたゼロ点は不確かさの解析で扱いました。
+
+- **噴霧前との差**（増加量など）を見るときは、ゼロ点は引き算で打ち消し合うので影響しません。
+- **熱流束そのものの大きさ**を比べるときは、ゼロ点のずれが残ります。
+
+単位は、電圧が $\mathrm{mV}$、感度が $\mathrm{mV/(W/m^2)}$、熱流束が $\mathrm{W/m^2}$ です。計算の実例は第5章にあります。
+
+**感度の値と並びの確認。** 感度には、センサーのラベルに書かれた8個の値を、2025年に撮った写真の順に入力したものを使っています。値はラベルと一致しますが、写真の順がロガーの並び（P1〜P8）と同じかは、記録からは分かりません。そこで、室内で8か所にほぼ同じ熱流束が流れた状態のデータで確かめました。同じ熱流束が流れていれば、出力電圧は感度に比例するはずです。
+
+| 位置 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
+|--------------------|---:|---:|---:|---:|---:|---:|---:|---:|
+| 使ったセンサー（番号の下3桁） | 557 | 561 | 931 | 558 | 545 | 544 | 546 | 559 |
+| 室内での出力電圧の比 | 0.95 | 0.99 | 1.11 | 0.96 | 0.95 | 1.04 | 1.06 | 0.95 |
+| 感度の比 | 0.96 | 0.97 | 1.12 | 0.97 | 0.95 | 1.05 | 1.03 | 0.96 |
+
+比は、8か所の平均で割った値です（卒論v.2 表4.5）。2行目と3行目はよく合い、感度が飛び抜けて大きいセンサー（931）を付けたP3で、出力電圧も最大でした。8個の感度のあらゆる並び（20,160通り）と比べても、今の並び（変動係数3.0％）よりそろう並びは0.18％しかなく、それらはすべて931をP3に置く並びでした。残りの5個は感度が1.5％しか違わないのでデータでは並びを決められませんが、データと合う240通りのどれで解析しても、前側の $h$ は12.84〜12.98で変化は1％未満です。感度定数の並びによる不確かさは、ほぼなくなったと言えます。
+
+**センサー間のばらつきとゼロ点。** 室内で8か所にほぼ同じ熱流束が流れた状態では、8か所の値は85〜94 $\mathrm{W/m^2}$ で、平均からのずれは約±5％でした。装置全体がほぼ室温で熱がほとんど流れていないはずのときにも、−2.0〜−11.1 $\mathrm{W/m^2}$ が出ました。これがゼロ点のずれの目安で、噴霧中の前側の熱流束（100〜200 $\mathrm{W/m^2}$）に比べると小さい値です。
+
+## ロガーの時計を合わせる
+
+噴霧の開始・停止は実験メモの時刻で分かりますが、ロガーの時計がずれていると、「噴霧前の基準」に噴霧中のデータが混ざってしまいます。そこで、ミストが当たった瞬間に熱流束が跳ね上がる時刻と、メモの時刻を照らし合わせました。
+
+| 見つかったずれ | 内容と判断 |
+|----------------------|--------------------------------------------|
+| GL840の日付が8日進んでいた | 8/22以降の5日。GL820と時・分・秒は1秒以内で一致し、日付だけがずれていたので、日付から8日を引いた |
+| 8/18はロガーの時計が約100秒遅れていた | 熱流束の跳ねがメモより約100秒早かった。別の時計を持つ温湿度計T2はメモの約18秒後に反応したので、メモが正しく、GL840・GL820の方が遅れていたと判断した |
+| ほかの日は十数秒の遅れ | 9/6以降は23回中20回で、跳ねがメモより11〜20秒遅れた。ミストがファンから容器に届くまでの時間と考えられる |
+
+補正は、日ごとに「開始と停止のずれ」をすべて合わせた**中央値**を使いました（+12.5〜+16秒、8/18は −100.5秒）。応答の弱い回では跳ねの検出が外れる（例：8/18第4回はP1しか反応しなかった）ので、1回ごとに直すより外れに強いからです。メモのない8/1は、跳ねから求めた時刻をそのまま使いました。補正しないと、8/18は基準の区間に噴霧中のデータが入って、応答がほぼ0に見えてしまいます。
+
+## 外気の代表にする温湿度計を選ぶ
+
+温湿度計の置き場所は日によって違い、どの日も1台はミストを浴びていました。ミストを浴びた温湿度計は、気温が下がり湿度が上がるので、そのまま外気の値に使うと外気の条件を誤ります。そこで日ごとに次の手順で選びました。
+
+1. 各温湿度計について、噴霧区間の前後2分を含む区間での相対湿度の変化幅（最大−最小）を求める。
+2. その日の全噴霧回での変化幅の中央値を、その温湿度計の点数とする。
+3. 点数が最も小さい1台を**外気計**、最も大きく15％を超える1台を**ミスト内の計**とする。
+
+| 日 | 8/01 | 8/18 | 8/22 | 9/06 | 9/19 | 9/22 | 9/27 |
+|-------------|---:|---:|---:|---:|---:|---:|---:|
+| 外気計 | C | C | T2 | C | T2 | C | T2 |
+| ミスト内の計 | なし | T2 | C | T7 | C | M | C |
+
+8/1は温湿度計がCの1台だけで、噴霧中も湿度がほとんど変わらなかったので、Cを外気計にしました。各回の外気の値は、外気計の「噴霧開始5分前〜噴霧終了」の中央値です。外気計から求めた湿球温度は、気象庁（大阪）の気温・湿度から求めた値より平均0.46 K低い程度（標準偏差0.75 K、33回）で、おおむね一致しました。湿球温度の不確かさは約1 Kと見積もっています。
+
+## どの日のデータを使ったか
+
+| 日 | 区分 | 使い方 |
+|----------|----------------|--------------------------------------------|
+| 8/18、8/22、9/06、9/19、9/22、9/27 | 屋外・メモあり | 主解析（32回）。8/18第5回と8/22第1回は、メモの時刻があいまいなので除いた |
+| 8/01 | 屋外・メモなし | 熱流束の跳ねから検出した5分の噴霧1回（14:15〜14:20）を主解析に加えた。記録開始時にすでに噴霧中だった区間（基準がとれない）と、20分以上続いた連続噴霧（途中で当たり方が変わった）は使わない |
+| 7/21 | 屋外・メモなし | 5分の噴霧2回を検出したが、前側の $h$ が41〜60とほかの日（10.8〜13.6）の約4倍だった。装置の構成が違っていた可能性があるので、熱流束の解析には入れず、装置によらない「ミスト内の空気と濡れた熱電対」の確認（第4章）だけに使った |
+| 9/26 | 屋外・メモなし | 噴霧6区間を検出。式を試す**検証日**（第7章） |
+| 10/24、10/28 | 室内・ミストなし | 装置の性質を求める基準測定（第4章） |
+
+解析の7日の外気は、気温28.4〜34.9 ℃、相対湿度23〜56％、湿球温度15.8〜27.2 ℃でした。8月の3日は湿球温度が約26〜27 ℃と最も高く、9/22は相対湿度23〜25％と最も乾いていて湿球温度は約16 ℃でした。**7日間で湿球温度が10 K以上違った**ことが、湿球温度の式を試すうえでの強みです。一方、8月の3日は9月より風も日射も強かったので、日ごとの違いを湿球温度だけのせいにはできません。噴霧は5分（20回）または10分（13回）で、止めてから次を始めるまでは中央値15分（8〜57分）でした。服が乾いたかは、熱流束と温度が噴霧前の水準に戻ったことで判断したので、完全に乾いていたとは限りません。
+
+## 「どれが前側か」で数字が変わる
+
+容器Aは、P1・P2が前側です。容器Bは記録が2つあり、食い違っています。
+
+- **旧凡例**：P5・P6（第5・6組）が前
+- **卒論v.2の分類**：P7・P8（第7・8組）が前（実験時の「値が高い方が前（ファン側）」という記憶にもとづく）
+
+ここに落とし穴があります。**「熱流束が大きい方を前」と決めてから「前側の方が熱流束が大きい」と言うと、前提と結論が同じ観測から出てくる**（循環論法）ので、それだけでは根拠になりません。実際、容器Bの決め方を変えると数字が大きく変わります（7日・33回で計算し直した値）。
+
+| 前後の決め方 | 噴霧中の増加の前後比 | 前側の比例係数 $h$ |
+|----------------------|---:|---:|
+| 卒論v.2の分類（A・Bとも使う） | 4.65倍 | $12.93\,\mathrm{W/(m^2\,K)}$ |
+| 容器Bだけ旧凡例に戻す | 1.30倍 | $6.66\,\mathrm{W/(m^2\,K)}$ |
+| 容器Aだけを使う | 4.67倍 | $10.84\,\mathrm{W/(m^2\,K)}$ |
+
+前後比は、前側・後側それぞれの増加量の中央値をとり、その比をとった値です。旧凡例の行では、8/1 は卒論v.2と同じ組を前にしています（理由は下の「7/21・8/1 の入れ替え」）。
+
+**読み方：** 容器Bの前後を入れ替えるだけで、前後比は4.7倍から1.3倍に変わります。前後差を主張するときは、分類の影響を受けない**容器Aだけの「約4.7倍」**を必ず添えるのが安全です。
+
+容器Aだけで比べると、前側（P1・P2）の増加量の中央値は $85.8\,\mathrm{W/m^2}$、後側（P3・P4）は $18.4\,\mathrm{W/m^2}$ で、**33回の噴霧すべてで前側の方が大きく**なりました。一方、容器Bを旧凡例に戻すと、容器Bだけが容器Aと逆に、後側の増加（中央値約113）が前側（約29）の約4倍になります。2つの容器で同じ向きになるv.2の分類の方が筋は通ります。湿球温度の式が気温の式より良いという判断も、容器Aだけで計算して同じでした（前側の1日抜き $R^2$：湿球温度0.28、気温−4.44）。
+
+**7/21・8/1 の入れ替え。** この2日は、容器Bでは第5・6組の方が大きく応答しました（ほかの日は第7・8組）。卒論v.2は「値が高い方が前」に合わせ、この2日だけ第5・6組をP7・P8（前）に当てています（容器側の温度GL820も同じく入れ替え）。見方を変えると、**7/21・8/1 の応答は旧凡例と合い、8/18以降の応答はv.2の分類と合う**ということです。旧凡例が7月〜8月初めの配線を書いたもので、8/1と8/18の間に配線をつなぎ直した、という説明が成り立つかもしれません（推測）。旧凡例がいつ書かれたかが分かれば、循環論法に頼らずに前後を決められる可能性があります。
+
+::: oral
+**30秒で答える｜温度と熱流束を両方測ったのはなぜ？**
+
+温度は「センサー面がいま何度か」、熱流束は「その面をいま熱がどれだけの速さで通っているか」です。ミストを当てると、熱流束はすぐに増え、温度は遅れて下がります。両方を測ることで、外へ逃げる熱が増えたことと、装置が冷えていく過程を分けて追えます。
+:::
+
+[根拠：卒論v.2 第3章（表3.1〜3.4）・第4章（4-2〜4-4節、表4.1・4.5）・第8章（8-2節）、`mistlib.py`（7/21・8/1 の入れ替え）、`04_timing_check.py`、`22_sensor_order_check.py`、`out/timing_check.csv`、`out/features.csv`、`out/mist_phase_points.csv`、`out/sensor_order_summary.csv`。容器Bの分類を変えた比較と容器Aだけの値は、このノートのために `out/` の7日・33回のデータで計算し直した。]{.source}
+
+# 熱の基礎と、湿球温度で考える理由 {#sec-physics}
+
+::: point
+[この章のポイント]{.kicker}
+
+- 熱の伝わり方には、伝導・対流・放射・蒸発（潜熱）がある。ミストで大きく効くのは蒸発。
+- 濡れた面が蒸発で冷えて落ち着く温度の目安が**湿球温度**。濡れた面から逃げる熱は、気温との差ではなく**湿球温度との差**にほぼ比例する。
+- ミストが蒸発して空気が冷えても、空気の**湿球温度はほとんど変わらない**（エンタルピーが保たれるため）。実測でも、ミストを浴びた空気の湿球温度は外気と平均0.3 Kしか違わず、濡れた熱電対は湿球温度付近まで下がった。
+- 熱の通り道は電気回路と同じように考えられ、熱抵抗は直列なら足し算できる。研究の式 $q=h(T_s-T_{wb})$ はここから出てくる。
+- 装置には熱が蓄えられるので、熱流束はすぐに変わり、温度は遅れて変わる。
+:::
+
+## 根本から：「たまる量」と「流れ」、単位の読み方 {.focus}
+
+この章の式の多くは、**たまる量**と、**それを増やしたり減らしたりする流れ**の関係です。貯金の残高（たまる量）と、収入・支出（流れ）の関係と同じです。
+
+| | たまる量 | 流れ |
+|------------|------------------------|------------------------|
+| お金 | 残高［円］ | 収入・支出［円/月］ |
+| 熱 | たまっている熱［$\mathrm{J/m^2}$］ | 熱流束 $q$［$\mathrm{W/m^2}=\mathrm{J/(m^2\,s)}$］ |
+| 服の水 | 水の量 $m$［$\mathrm{kg/m^2}$］ | 付く速さ・蒸発の速さ［$\mathrm{kg/(m^2\,s)}$］ |
+
+- **たまる量の増える速さ ＝ 入る流れ − 出る流れ。** 熱なら $C\,dT_s/dt=q_{in}-q$。微分 $d/dt$ は「たまる量の増える速さ」で、流れの差し引きの**結果**です。
+- **流れを時間で足し合わせると、たまる量の変化になる。** それが積分です。
+- **入る ＝ 出る なら、たまる量は変わらない（釣り合い）。** 第4章の式の多くは、この「釣り合い」の式です。
+- **温度は「熱の量」ではなく「熱の濃さ」。** 同じ熱を入れても、器（熱容量 $C$）が大きいと温度はあまり変わりません（$\Delta T=$ 入った熱 ÷ $C$）。
+
+::: analogy
+[直感でつかむ：単位の「/」を「あたり」と読む]{.kicker}
+
+| 記号 | 単位 | 「〜あたり」で読むと |
+|--------|------------|------------------------------|
+| $h$ | $\mathrm{W/(m^2\,K)}$ | 温度差 1 K あたり、1 m² から毎秒何 J 流れるか（**通しやすさ**） |
+| $R$ | $\mathrm{m^2\,K/W}$ | 1 W 流すのに何 K の差が要るか（**通しにくさ**。$1/h$） |
+| $C$ | $\mathrm{J/(m^2\,K)}$ | 1 K 変えるのに何 J 要るか（**器の大きさ**） |
+| $\Delta$ | $\mathrm{kPa/K}$ | 1 K 上がると、飽和水蒸気圧が何 kPa 増えるか |
+| $\gamma$ | $\mathrm{kPa/K}$ | 蒸発で空気が 1 K 冷えると、水蒸気圧が何 kPa 上がるか（**両替レート**） |
+
+J は熱の**量**、W ＝ J/s は熱の**流れの速さ**です（電気の kWh と W の関係と同じ）。$\Delta/\gamma$ のように同じ単位どうしで割ると単位が消え、「何倍か」を表します。
+:::
+
+## 熱の伝わり方の4つの経路 {.focus}
+
+熱流束 $q$ は、どの経路でも「温度の差（または湿り気の差）× 伝わりやすさ」の形で書けます。
+
+| 経路 | しくみ | 式の形 | この研究では |
+|----------|----------------------|----------------------|----------------------|
+| 伝導 | 物の中を、温度の高い方から低い方へ熱が伝わる | $q=(T_1-T_2)/R$ | 容器壁・シリコン布・作業服素材の中 |
+| 対流 | 表面に触れた空気が熱を運び去る | $q=h_c(T_{surf}-T_a)$ | 服の外面から外気へ。風が強いほど $h_c$ が大きい |
+| 放射 | 表面と周りの物が、赤外線で熱をやりとりする | $q\approx h_r(T_{surf}-T_r)$ | $h_r\approx4\varepsilon\sigma T^3\approx6\,\mathrm{W/(m^2\,K)}$。屋外では日射も加わる |
+| 蒸発（潜熱） | 水が水蒸気になるときに、まわりから熱を奪う | $q=L\times$（蒸発の速さ） | ミストで濡れた服の外面。この研究の主役 |
+
+$R$ は熱抵抗（層の厚さ ÷ 熱伝導率）、$h_c$ は対流熱伝達率、$T_r$ は周りの物の温度、$\varepsilon$ は放射率、$\sigma$ はステファン・ボルツマン定数、$T$ は絶対温度、$L$ は水の蒸発潜熱です。
+
+::: analogy
+[直感でつかむ：対流と放射]{.kicker}
+
+- **$h_c=10\,\mathrm{W/(m^2\,K)}$ は「表面が空気より1 K温かいと、1 m² から毎秒10 J出ていく」。** 差が3 Kなら30 W/m²。熱いコーヒーが、部屋との温度差に比例して冷めるのと同じ形です（ニュートンの冷却の法則）。
+- **表面には、ほとんど動かない空気の薄い毛布（境界層）が張りついています。** 熱はこの毛布を伝導で横切ります。風は毛布を薄くするので $h_c$ が大きくなります。ただし風速を2倍にしても毛布は約0.66倍にしかならず、$h_c$ は約1.5倍（$2^{0.6}$）です。$h_c$ は布の性質ではなく、**その場の風や形で決まる値**です。
+- **すべての物は赤外線でいつも光っています。** 30 ℃の布は1 m² あたり毎秒約430 J出し、25 ℃の周りから約400 J受け取ります。**正味は差し引きの約28 W/m²** だけなので、温度差に比例する形（$h_r\approx5.5$）に直せます。赤外線では布・皮膚・水の放射率は色によらず0.9前後です。
+:::
+
+::: analogy
+[蒸発で運べる熱の大きさ]{.kicker}
+
+水 $1\,\mathrm{kg}$ を蒸発させるには、約 $2.45\times10^6\,\mathrm J$ の熱が要ります。$100\,\mathrm{W/m^2}$ の熱を蒸発だけで運ぶとすると、$1\,\mathrm{m^2}$ あたり1時間に必要な蒸発量は、
+
+$$
+\frac{100\,\mathrm{W/m^2}\times3600\,\mathrm s}{2.45\times10^6\,\mathrm{J/kg}}\approx0.15\,\mathrm{kg/m^2}=150\,\mathrm{g/m^2}
+$$
+
+です。水は蒸発するときに多くの熱を運ぶので、少ない水でも大きな冷却になります。
+:::
+
+## 蒸発すると熱が奪われる
+
+::: analogy
+[身近な例]{.kicker}
+
+汗をかいた肌に風が当たると涼しく感じるのは、汗が蒸発するときに肌から熱を奪うからです。湿度が高い日は汗が蒸発しにくく、同じ気温でも涼しくなりにくくなります。ミストで濡れた服でも、同じことが起きます。
+:::
+
+## 湿度と湿球温度 {.focus}
+
+空気中の水蒸気の量は、水蒸気圧 $p_v$ で表します。相対湿度 $\varphi$ は、その気温で含める最大の水蒸気圧（飽和水蒸気圧 $p_{sat}(T_a)$）に対する割合です。
+
+$$
+p_v=\varphi\,p_{sat}(T_a),
+\qquad
+\mathrm{VPD}=p_{sat}(T_a)-p_v.
+$$
+
+**飽差** $\mathrm{VPD}$ は「空気があとどれだけ水蒸気を受け入れられるか」で、気温を基準にした値です。濡れた面からの蒸発を直接考えるときは、服の外面の温度 $T_f$ での飽和水蒸気量と、まわりの空気の水蒸気量の差を使います（付録B）。
+
+**飽和水蒸気圧は、1 K上がるごとに約6％ずつ増えます**（複利の利息と同じで、10 Kで約1.8倍）。その「1 Kあたりの増え幅」が $\Delta$ で、24 ℃では約0.18 kPa/K です。**露点**は、水蒸気の量を変えずに空気を冷やしたとき、ちょうど飽和する温度です。32 ℃・40％の空気（水蒸気圧1.90 kPa）なら16.7 ℃です。
+
+::: analogy
+[直感でつかむ：露点は「横」、飽差は「縦」]{.kicker}
+
+横軸に温度、縦軸に水蒸気圧をとり、飽和水蒸気圧の曲線を描いたとします。32 ℃・40％の空気は、曲線より下の点（32 ℃、1.90 kPa）です。
+
+- **露点**：その点から**左へ**（水蒸気の量はそのまま、温度だけ下げる）進んで、曲線にぶつかる温度。→ 16.7 ℃
+- **飽差**：その点から**上へ**（温度はそのまま）測った、曲線までの高さ。→ $4.75-1.90=2.85$ kPa
+- **湿球温度**：水を蒸発させながら冷やしていくと、水蒸気が増えるので**左上へ斜めに**進み、曲線にぶつかる所。→ 約22 ℃（露点より高く、気温より低い）
+:::
+
+
+**湿球温度**は、温度計の球部を濡れたガーゼで包んで風を当てたときに、下げ止まる温度です。空気から入ってくる熱と、蒸発で出ていく熱が釣り合った温度で、空気が乾いているほど低くなります。外から熱が来なければ、濡れた面は湿球温度まで冷えます。つまり湿球温度は、**濡れた面が蒸発で冷えうる下限**の目安です（式は付録D）。
+
+| 気温 32 ℃ のとき | 湿度40％ | 50％ | 60％ | 70％ | 80％ |
+|-----------------------|---:|---:|---:|---:|---:|
+| 湿球温度 | 22.1 ℃ | 24.0 ℃ | 25.8 ℃ | 27.5 ℃ | 29.0 ℃ |
+| 気温との差 | 9.9 K | 8.0 K | 6.2 K | 4.5 K | 3.0 K |
+
+この表はStullの近似式で計算した説明用の値で、実験日の値ではありません。同じ32 ℃でも、乾いた空気ほど湿球温度が低く、蒸発で冷えやすいことが分かります。研究では、外気の温湿度の実測値をStullの近似式に入れて湿球温度を計算しました。実験日の湿球温度は、約16 ℃（9月22日）から約27 ℃（8月）まで、10 K以上違いました。[Stull (2011)](https://doi.org/10.1175/JAMC-D-11-0143.1)
+
+::: caution
+[注意]{.kicker}
+
+温湿度計は、置き場所によってはミストを浴びます。そのため、外気の値には日ごとに「湿度がいちばん動かなかった1台」を使いました（第3章）。たとえばT2は、8/22・9/19・9/27では外気計でしたが、8/18にはミストを浴びていて、9/26にはミストの水が直接かかって湿度100％のままになりました。濡れた温湿度計の読みは水滴の温度などの影響を受けるので、外気の値には使いません。
+:::
+
+## ミストで空気が冷えても、湿球温度は変わらない {.focus}
+
+ミストが空気中で蒸発すると、気温は下がり、相対湿度は上がります。それでも**湿球温度はほとんど変わりません**。これは、この研究の土台になる性質です。
+
+**理由1：エネルギーが保存される。** 外との熱のやりとりなしに水が蒸発すると、空気が失う顕熱と、水蒸気として増える潜熱が等しくなります。乾いた空気 $1\,\mathrm{kg}$ あたりで書くと、
+
+$$
+c_p\,\Delta T_a+L\,\Delta x=0
+$$
+
+です（$\Delta x$ は絶対湿度の増加）。顕熱と潜熱の合計（エンタルピー）は変わりません。
+
+::: analogy
+[直感でつかむ：2つの財布の間の「両替」]{.kicker}
+
+空気の熱を、**温度の財布**（顕熱 $c_pT_a$、温度計に見える）と**湿気の財布**（潜熱 $Lx_a$、水蒸気の中に隠れている）に分けます。ミストが蒸発すると、温度の財布から湿気の財布へ熱が移るだけなので、**合計（エンタルピー）は変わりません**。
+
+両替レートは $L/c_p\approx2{,}435$ K、つまり**湿度比1 g/kg ＝ 気温約2.4 K**です。32 ℃・40％の空気の合計は $32.2+29.1=61.3$ kJ/kg、式から求めた湿球温度21.6 ℃で飽和した空気も $21.7+39.6=61.3$ kJ/kg で同じです（前の表のStullの近似式では22.1 ℃。0.5 Kの差は近似式の誤差の範囲です）。湿球温度は「温度の財布を湿気の財布へ移しきった行き止まり」なので、合計だけで決まり、ミストでは変わりません。
+:::
+
+**理由2：湿球温度の定義。** 湿球温度は「この空気に水を蒸発させて飽和させたら行き着く温度」です。ミストで途中まで蒸発した空気は、その道筋の途中にいるだけなので、さらに飽和まで蒸発させても同じ終点に行き着きます。だから途中の状態の湿球温度は、元の空気の湿球温度と同じです。厳密には、蒸発する水が持ち込む熱の分だけずれますが、水の温度が10 K違っても蒸発潜熱の2％に満たない（$4.19\times10/2450\approx0.017$）ので、ほぼ無視できます。
+
+::: analogy
+[計算してみる]{.kicker}
+
+空気を5 K冷やすのに要る水は、乾いた空気 $1\,\mathrm{kg}$ あたり
+$$
+\Delta x=\frac{c_p\,\Delta T}{L}=\frac{1.006\times5}{2450}\approx0.002\,\mathrm{kg}=2\,\mathrm g
+$$
+です。わずかな水で空気は大きく冷えますが、どれだけ水を足しても**湿球温度より下には冷やせません**。ミストファンは、空気を「湿球温度に向かって」冷やす装置です。
+:::
+
+**データで確かめた（卒論5-4節）。**
+
+| 確かめたこと | 結果 |
+|----------------------|--------------------------------------------|
+| ミストを浴びた温湿度計の変化 | 噴霧中に気温が外気より中央値6.5 K下がり、相対湿度の最大は中央値86％ |
+| その湿球温度と外気の湿球温度の差 | 平均 +0.29 K（標準偏差0.54 K、最大1.52 K、32回）。気温が6 K以上下がっても、湿球温度はほぼ同じ |
+| 7/21（熱流束の解析には使わない日）でも | 1回目の噴霧で、ミスト内のCが26.6 ℃、外気のT7が26.3 ℃で、差は0.3 K |
+| 濡れた熱電対（GL820 CH9）の最低値 | 9/19・9/22・9/27の19回では、外気の湿球温度より中央値1.68 K高いだけ（19回中16回で3 K未満）。ミストを浴びた空気の気温よりさらに低い |
+| 十分に濡れなかった日 | 8/1・8/18・8/22・9/06は中央値4.40 K高い。CH9がミストから離れていたと考えられる（要確認）。7/21の2回は0.6〜0.8 K |
+
+32回なのは、8/1にミスト内の温湿度計がなかったからです。この結果のおかげで、ミストの外に置いた外気計から求めた湿球温度を、服のすぐ近くの空気の湿球温度として使えます（第4章の式の仮定5）。
+
+::: point
+[湿球温度で考える根拠は3方向から（卒論9-1節）]{.kicker}
+
+- **空気の側**：ミストを浴びた空気は、気温が下がっても外気と同じ湿球温度を保った。
+- **濡れた面の側**：十分に濡れた熱電対は、まわりの空気の気温よりさらに低い、湿球温度付近まで下がった。
+- **熱流束の側**：服の内側が気温より冷たいのに熱は外へ流れ続け、熱流束は気温との差より湿球温度との差でよく表せた（第6章）。
+:::
+
+## 気温より冷たいのに、熱が外へ出る
+
+```{=html}
+<figure class="figure-shell" id="fig-numline">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 222" role="img" aria-labelledby="fig-numline-title fig-numline-desc" font-family="system-ui, sans-serif">
+<title id="fig-numline-title">温度の大小関係の例</title>
+<desc id="fig-numline-desc">湿球温度24度、センサー面30度、気温32度。湿球温度との差はプラス6K、気温との差はマイナス2K。</desc>
+<defs><marker id="nl-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#006a60"/></marker><marker id="nl-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a560f"/></marker></defs>
+<text x="28" y="24" fill="#172b36" font-size="16" font-weight="700">同じ温度でも、何と比べるかで向きが逆になる（説明用の値）</text>
+<line x1="60" y1="110" x2="640" y2="110" stroke="#849698" stroke-width="1.2"/>
+<line x1="80" y1="105" x2="80" y2="115" stroke="#849698"/>
+<text x="80" y="130" text-anchor="middle" fill="#50626b" font-size="11">22</text>
+<line x1="170" y1="105" x2="170" y2="115" stroke="#849698"/>
+<text x="170" y="130" text-anchor="middle" fill="#50626b" font-size="11">24</text>
+<line x1="260" y1="105" x2="260" y2="115" stroke="#849698"/>
+<text x="260" y="130" text-anchor="middle" fill="#50626b" font-size="11">26</text>
+<line x1="350" y1="105" x2="350" y2="115" stroke="#849698"/>
+<text x="350" y="130" text-anchor="middle" fill="#50626b" font-size="11">28</text>
+<line x1="440" y1="105" x2="440" y2="115" stroke="#849698"/>
+<text x="440" y="130" text-anchor="middle" fill="#50626b" font-size="11">30</text>
+<line x1="530" y1="105" x2="530" y2="115" stroke="#849698"/>
+<text x="530" y="130" text-anchor="middle" fill="#50626b" font-size="11">32</text>
+<line x1="620" y1="105" x2="620" y2="115" stroke="#849698"/>
+<text x="620" y="130" text-anchor="middle" fill="#50626b" font-size="11">34 ℃</text>
+<line x1="170" y1="92" x2="170" y2="103" stroke="#295f8b" stroke-width="1"/>
+<circle cx="170" cy="110" r="7" fill="#295f8b" stroke="#fff" stroke-width="1.2"/>
+<text x="170" y="84" text-anchor="middle" fill="#295f8b" font-size="13" font-weight="650">湿球温度 T<tspan dy="3" font-size="0.74em">wb</tspan><tspan dy="-3"> 24 ℃</tspan></text>
+<line x1="440" y1="92" x2="440" y2="103" stroke="#006a60" stroke-width="1"/>
+<circle cx="440" cy="110" r="7" fill="#006a60" stroke="#fff" stroke-width="1.2"/>
+<text x="452" y="84" text-anchor="end" fill="#006a60" font-size="13" font-weight="650">センサー面 T<tspan dy="3" font-size="0.74em">s</tspan><tspan dy="-3"> 30 ℃</tspan></text>
+<line x1="530" y1="92" x2="530" y2="103" stroke="#9a560f" stroke-width="1"/>
+<circle cx="530" cy="110" r="7" fill="#9a560f" stroke="#fff" stroke-width="1.2"/>
+<text x="518" y="84" text-anchor="start" fill="#9a560f" font-size="13" font-weight="650">気温 T<tspan dy="3" font-size="0.74em">a</tspan><tspan dy="-3"> 32 ℃</tspan></text>
+<line x1="170" y1="118" x2="170" y2="150" stroke="#849698" stroke-dasharray="3 3"/>
+<line x1="440" y1="118" x2="440" y2="190" stroke="#849698" stroke-dasharray="3 3"/>
+<line x1="530" y1="118" x2="530" y2="190" stroke="#849698" stroke-dasharray="3 3"/>
+<line x1="170" y1="150" x2="438" y2="150" stroke="#006a60" stroke-width="2.2" marker-end="url(#nl-t)"/>
+<text x="305.0" y="170" text-anchor="middle" fill="#006a60" font-size="13" font-weight="650">T<tspan dy="3" font-size="0.74em">s</tspan><tspan dy="-3"> − </tspan>T<tspan dy="3" font-size="0.74em">wb</tspan><tspan dy="-3"> = +6 K → 湿球温度で見ると「熱が出る」</tspan></text>
+<line x1="530" y1="190" x2="442" y2="190" stroke="#9a560f" stroke-width="2.2" marker-end="url(#nl-a)"/>
+<text x="485.0" y="210" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="650">T<tspan dy="3" font-size="0.74em">s</tspan><tspan dy="-3"> − </tspan>T<tspan dy="3" font-size="0.74em">a</tspan><tspan dy="-3"> = −2 K → 気温で見ると「熱が入る」</tspan></text>
+</svg>
+<figcaption>図3　説明用の値。服が濡れていると、センサー面が気温より冷たくても熱は外へ出る。その向きと合うのは湿球温度との差。</figcaption>
+</figure>
+```
+
+説明用に $T_a=32$ ℃、$T_s=30$ ℃、$T_{wb}=24$ ℃ とします（図3）。
+
+- **気温だけで考えると**、センサー面（30 ℃）は空気（32 ℃）より冷たいので、熱は空気から入ってくるはずです（$T_s-T_a=-2\,\mathrm K$）。
+- **服が濡れていれば**、蒸発による放熱が大きく、容器側から見て熱は外向きに流れます。湿球温度との差（$T_s-T_{wb}=+6\,\mathrm K$）で考えると、この向きと合います。
+
+空気から濡れ面に熱が入る状況でも、蒸発で出ていく熱の方が大きければ、全体として熱は外へ出ていきます。
+
+**実際のデータでも起きていた。** 噴霧中の前側の132系列（4位置×33回）のうち41系列で、センサー面温度が外気の気温より低くなっていました。それでもこの41系列の熱流束は平均 $125.4\,\mathrm{W/m^2}$ で、外向きでした。乾いた服の式 $q=h_d(T_s-T_a)$ なら熱は外から入ってくる（$q<0$）はずなので、気温との差では**熱流束の向きすら説明できない**ことになります。これは湿球温度の式を支える直接の証拠です（卒論6-3節）。
+
+## なぜ「湿球温度との差」に比例するのか {.focus}
+
+濡れた面（温度 $T_w$）から空気へは、対流（顕熱）と蒸発（潜熱）の2つの経路で熱が出ます。空気の中では熱と水蒸気がほぼ同じように運ばれる（ルイス数がほぼ1）ので、蒸発の速さも対流と同じ係数 $h_c$ を使って書けます。
+
+$$
+q=h_c(T_w-T_a)+\frac{h_cL}{c_p}\bigl[x_s(T_w)-x_a\bigr]
+$$
+
+右辺の第1項が対流、第2項が蒸発です。$x_s(T_w)$ は面の温度での飽和湿度比、$x_a$ は空気の湿度比（どちらも乾いた空気 $1\,\mathrm{kg}$ あたりの水蒸気の質量）、$c_p$ は空気の比熱です。この式を湿球温度を基準に整理すると（付録D）、次の形になります。
+
+$$
+q\approx h_{wet}\,(T_w-T_{wb}),
+\qquad
+h_{wet}=h_c\left(1+\frac{\Delta}{\gamma}\right)
+$$
+
+ここから2つのことが分かります。
+
+1. **熱を押し出す温度差は、気温との差ではなく、湿球温度との差。** 面の温度が気温より低くても、湿球温度より高ければ、熱は外へ出ます。
+2. **蒸発があると、熱の逃げやすさが $(1+\Delta/\gamma)$ 倍になる。** $\Delta$ は飽和水蒸気圧の曲線の傾き、$\gamma\approx0.067\,\mathrm{kPa/K}$ は乾湿計定数です。実験日の湿球温度では $\Delta/\gamma$ は1.7〜3.2（9/22で1.7、8/1で3.2）で、蒸発の経路が対流の経路の約2〜3倍の熱を運びます。暖かいほど飽和曲線が急になるので、$\Delta/\gamma$ は大きくなります。
+
+この形が成り立つのは、面全体が濡れていて水が足りていること、放射と日射が小さいこと、$T_w-T_{wb}$ が小さく飽和曲線を直線とみなせることが条件です。
+
+::: analogy
+[直感でつかむ：湿球温度は濡れた面の「0点」、$\Delta/\gamma$ は両替の倍率]{.kicker}
+
+- **0点。** 山の高さを海面から測るように、濡れた面の温度は湿球温度から測ると考えやすくなります。濡れた面がちょうど湿球温度なら、出ていく熱は0です。それより1 K高ければ少し、2 K高ければもっと出ていきます。だから熱流束は「湿球温度からの高さ」$T_w-T_{wb}$ に比例します。
+- **$\gamma$ は「気温1 K ＝ 水蒸気圧0.067 kPa」の両替レート。** 空気が蒸発で1 K冷えると、水蒸気圧が0.067 kPa上がります。
+- **$\Delta/\gamma$ は、蒸発の出口が対流の出口の何倍開くか。** 濡れた面が1 K温かくなると、対流では $h_c\times1$ の熱が出ます。蒸発では、面のそばの水蒸気圧が $\Delta$ だけ上がり、これを $\gamma$ で温度に両替すると $\Delta/\gamma$ K分、つまり $h_c\times\Delta/\gamma$ の熱が出ます。合わせて $h_c(1+\Delta/\gamma)$。24 ℃では $\Delta/\gamma\approx2.7$ なので、**濡れていると乾いているときの約3.7倍**熱が逃げます。
+:::
+
+
+**一部しか濡れていない面**では、濡れた面積の割合を $w$ として、
+
+$$
+q=h_c\left(1+w\frac{\Delta}{\gamma}\right)(T_w-T_{wb})-h_c(1-w)(T_a-T_{wb})
+$$
+
+となります。第2項は、乾いた部分が気温の側へ引っぱる効果で、回帰式に入れた**切片（定数項）**のように働きます。ミストがあまり当たらない後側で、切片を入れたときだけ湿球温度の式がよく当てはまったこと（第6章）は、この考え方と合います。
+
+## 熱抵抗の足し算：電気回路と同じ考え方 {.focus}
+
+熱の流れは、電気の流れと同じ形の式で書けます。
+
+| 電気 | 熱 |
+|----------------------|----------------------|
+| 電圧の差 $V$ | 温度の差 $\Delta T$ |
+| 電流 $I$ | 熱流束 $q$ |
+| 電気抵抗 | 熱抵抗 $R$（面積あたり。単位は $\mathrm{m^2\,K/W}$） |
+| オームの法則 $V=IR$ | $\Delta T=qR$ |
+| コンデンサー（電気をためる） | 熱容量 $C$（熱をためる） |
+
+熱がいくつかの層を順に通るとき（直列）、温度が落ち着いていれば、どの層にも同じ $q$ が流れます。各層の温度差は $qR_i$ なので、全体の熱抵抗は**足し算**になります。また、対流や蒸発の伝わりやすさ $h$ は、熱抵抗 $1/h$ として回路に入れられます。
+
+```{=html}
+<figure class="figure-shell" id="fig-circuit">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 280" role="img" aria-labelledby="fig-circuit-title fig-circuit-desc" font-family="system-ui, sans-serif">
+<title id="fig-circuit-title">熱の通り道の電気回路</title>
+<desc id="fig-circuit-desc">容器側の温度からセンサー面、服の外面、湿球温度までを、3つの熱抵抗の直列としてつないだ図。センサー面には熱容量がつながる。</desc>
+<defs><marker id="cc-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#006a60"/></marker></defs>
+<text x="28" y="22" fill="#172b36" font-size="16" font-weight="700">熱の通り道を電気回路で表す（模式図）</text>
+<text x="90" y="44" fill="#006a60" font-size="13" font-weight="650">熱流束 q（容器側 → 外気）</text>
+<line x1="90" y1="54" x2="610" y2="54" stroke="#006a60" stroke-width="2.5" marker-end="url(#cc-a)"/>
+<line x1="70" y1="112" x2="630" y2="112" stroke="#172b36" stroke-width="1.6"/>
+<rect x="146" y="102" width="68" height="20" rx="2" fill="#fff" stroke="#172b36" stroke-width="1.6"/>
+<text x="180" y="96" text-anchor="middle" fill="#172b36" font-size="13" font-weight="700">R<tspan dy="3" font-size="0.74em">in</tspan><tspan dy="-3"></tspan></text>
+<text x="180" y="140" text-anchor="middle" fill="#50626b" font-size="12">容器壁・シリコン布</text>
+<rect x="346" y="102" width="68" height="20" rx="2" fill="#fff" stroke="#172b36" stroke-width="1.6"/>
+<text x="380" y="96" text-anchor="middle" fill="#172b36" font-size="13" font-weight="700">R<tspan dy="3" font-size="0.74em">cl</tspan><tspan dy="-3"></tspan></text>
+<text x="380" y="140" text-anchor="middle" fill="#50626b" font-size="12">作業服素材</text>
+<rect x="516" y="102" width="68" height="20" rx="2" fill="#fff" stroke="#172b36" stroke-width="1.6"/>
+<text x="550" y="96" text-anchor="middle" fill="#172b36" font-size="13" font-weight="700">1/h<tspan dy="3" font-size="0.74em">wet</tspan><tspan dy="-3"></tspan></text>
+<text x="550" y="140" text-anchor="middle" fill="#50626b" font-size="12">濡れた面 → 空気</text>
+<text x="550" y="156" text-anchor="middle" fill="#50626b" font-size="12">（対流＋蒸発）</text>
+<circle cx="70" cy="112" r="6" fill="#9a560f" stroke="#fff" stroke-width="1.2"/>
+<text x="70" y="80" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="650">容器側 T<tspan dy="3" font-size="0.74em">in</tspan><tspan dy="-3"></tspan></text>
+<circle cx="290" cy="112" r="6" fill="#006a60" stroke="#fff" stroke-width="1.2"/>
+<text x="290" y="80" text-anchor="middle" fill="#006a60" font-size="13" font-weight="650">センサー面 T<tspan dy="3" font-size="0.74em">s</tspan><tspan dy="-3"></tspan></text>
+<circle cx="470" cy="112" r="6" fill="#295f8b" stroke="#fff" stroke-width="1.2"/>
+<text x="470" y="80" text-anchor="middle" fill="#295f8b" font-size="13" font-weight="650">服の外面 T<tspan dy="3" font-size="0.74em">w</tspan><tspan dy="-3"></tspan></text>
+<circle cx="630" cy="112" r="6" fill="#295f8b" stroke="#fff" stroke-width="1.2"/>
+<text x="630" y="80" text-anchor="middle" fill="#295f8b" font-size="13" font-weight="650">湿球温度 T<tspan dy="3" font-size="0.74em">wb</tspan><tspan dy="-3"></tspan></text>
+<line x1="290" y1="118" x2="290" y2="146" stroke="#172b36" stroke-width="1.6"/>
+<line x1="276" y1="146" x2="304" y2="146" stroke="#172b36" stroke-width="2.4"/>
+<line x1="276" y1="153" x2="304" y2="153" stroke="#172b36" stroke-width="2.4"/>
+<line x1="290" y1="153" x2="290" y2="166" stroke="#172b36" stroke-width="1.6"/>
+<line x1="278" y1="166" x2="302" y2="166" stroke="#172b36" stroke-width="1.4"/>
+<line x1="282" y1="170" x2="298" y2="170" stroke="#172b36" stroke-width="1.4"/>
+<line x1="286" y1="174" x2="294" y2="174" stroke="#172b36" stroke-width="1.4"/>
+<text x="290" y="192" text-anchor="middle" fill="#50626b" font-size="12">熱容量 C（蓄熱）</text>
+<line x1="290" y1="208" x2="630" y2="208" stroke="#849698" stroke-width="1.2"/>
+<line x1="290" y1="202" x2="290" y2="214" stroke="#849698" stroke-width="1.2"/>
+<line x1="630" y1="202" x2="630" y2="214" stroke="#849698" stroke-width="1.2"/>
+<line x1="70" y1="246" x2="630" y2="246" stroke="#849698" stroke-width="1.2"/>
+<line x1="70" y1="240" x2="70" y2="252" stroke="#849698" stroke-width="1.2"/>
+<line x1="630" y1="240" x2="630" y2="252" stroke="#849698" stroke-width="1.2"/>
+<text x="460" y="228" text-anchor="middle" fill="#006a60" font-size="13" font-weight="650">q = h (T<tspan dy="3" font-size="0.74em">s</tspan><tspan dy="-3"> − </tspan>T<tspan dy="3" font-size="0.74em">wb</tspan><tspan dy="-3">)、　h = 1 / (</tspan>R<tspan dy="3" font-size="0.74em">cl</tspan><tspan dy="-3"> + 1/</tspan>h<tspan dy="3" font-size="0.74em">wet</tspan><tspan dy="-3">)</tspan></text>
+<text x="350" y="266" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="650">q = (T<tspan dy="3" font-size="0.74em">in</tspan><tspan dy="-3"> − </tspan>T<tspan dy="3" font-size="0.74em">wb</tspan><tspan dy="-3">) / (</tspan>R<tspan dy="3" font-size="0.74em">in</tspan><tspan dy="-3"> + 1/h)　（温度が落ち着いたとき）</tspan></text>
+</svg>
+<figcaption>図4　熱の通り道を電気回路にたとえた模式図。温度の差が電圧、熱流束が電流、熱抵抗が電気抵抗、熱容量がコンデンサーにあたる。直列の熱抵抗は足し算できる。</figcaption>
+</figure>
+```
+
+センサー面から服の濡れた外面まで（作業服素材とその内側の空気層、熱抵抗 $R_{cl}$）と、濡れた外面から空気まで（$1/h_{wet}$）をつなぐと、
+
+$$
+q=\frac{T_s-T_w}{R_{cl}}=h_{wet}(T_w-T_{wb})
+\quad\Longrightarrow\quad
+q=\frac{T_s-T_{wb}}{R_{cl}+1/h_{wet}}=h\,(T_s-T_{wb})
+$$
+
+となります。これが研究の式 $q=h(T_s-T_{wb})$ の出どころで、$h=1/(R_{cl}+1/h_{wet})$ です。$h$ が、素材の熱抵抗と、風や濡れ方で決まる $h_{wet}$ の両方を含む「見かけの係数」になるのは、このためです。さらに容器側の $R_{in}$ もつなぐと、$q=(T_{in}-T_{wb})/(R_{in}+1/h)$ になります（第6章で検証）。
+
+::: analogy
+[直感でつかむ：足し算できるのは「通しにくさ」]{.kicker}
+
+- **直列で足し算できるのは $R$（通しにくさ）の方です。** 道が2本続けば、かかる時間が足し算になるのと同じです。説明用の値で、$R_{cl}=0.050$（通しやすさ20）と $1/h_{wet}=0.028$（通しやすさ36）を足すと0.078、その逆数が $h\approx12.9$。通しやすさの20と36を足して56にするのは**間違い**です（それは並列の計算）。
+- **いちばん通しにくい所が全体を決めます。** $h_{wet}$ が2倍になっても $h$ は12.9 → 15.7 ですが、$R_{cl}$ が半分になると19.0 になります。
+- **日射は外面に差し込まれる熱です。** 外面から「空気へ（通しやすさ36）」と「服を通って内側へ（通しやすさ20）」に、通しやすさの割合で分かれます（電気の分流）。内側へ回る約36％（$20/56$）が、測っている熱流束を減らします。
+:::
+
+
+## 装置の「蓄熱」と温度の遅れ {.focus}
+
+::: analogy
+[身近な例]{.kicker}
+
+熱いお湯の入った鍋を冷たい水に浸けても、鍋の温度はすぐには下がりません。鍋に蓄えられた熱を少しずつ失いながら、だんだん下がります。この装置も同じで、外へ逃げる熱が急に増えると、まず装置にたまっていた熱が使われ、センサー面温度は遅れて下がります。
+:::
+
+図4の回路のコンデンサーにあたるのが**熱容量** $C$ で、$1\,\mathrm{m^2}$ あたり、温度を $1\,\mathrm K$ 変えるのに必要な熱を表します。
+
+$$
+q_{in}=\frac{T_{in}-T_s}{R_{in}},
+\qquad
+C\frac{dT_s}{dt}=q_{in}-q.
+$$
+
+左の式は「容器側からセンサー面へ入ってくる熱」、右の式は「入ってくる熱と出ていく熱の差の分だけ、センサー面の温度が変わる」という意味です。外向きの $q$ が急に増えると右辺が負になり、$T_s$ が下がります。
+
+**時定数** $\tau=R_{in}C$ は、温度がどれくらいの速さで落ち着くかの目安です。時間 $\tau$ で変化の約63％、$3\tau$ で約95％まで進みます（付録A）。この装置では $\tau$ が65〜110秒なので、温度がほぼ落ち着くまで3〜5分ほどかかります。噴霧中は外側の熱抵抗 $R_{out}$ も効き、時定数は $R_{in}$ と $R_{out}$ を並列にした抵抗と $C$ の積 $C\,R_{in}R_{out}/(R_{in}+R_{out})$ になるので、少し短くなります。これは**装置の反応の速さ**で、服が乾く時間とは別のものです。噴霧時間を5分から10分にしても熱流束の増加はほぼ同じ（前側の中央値91.4と95.9 $\mathrm{W/m^2}$）なのに、温度の低下は10分の方が大きい（1.66 Kと2.51 K）のはこのためで、**冷却の強さを表すには、温度の低下より熱流束の方が向いています**。
+
+::: analogy
+[直感でつかむ：時定数と「差し引き」]{.kicker}
+
+- **差し引きが温度の変わり方を決める。** $C=3{,}000\,\mathrm{J/(m^2\,K)}$ で、入る熱100 W/m²、出る熱160 W/m² なら、$dT_s/dt=-60/3000=-0.02$ K/s（1分で1.2 K下がる）。$dT_s/dt$ は原因ではなく、差し引きの**結果**です。
+- **「同じ割合で縮む」のが指数関数。** 落ち着く先との差は、差が大きいほど速く縮みます。$\tau=90$ 秒なら、10秒ごとに差がほぼ0.89倍（$1-10/90$）になります。3 Kの差は、10秒後2.67 K、30秒後2.11 K、60秒後1.48 K、120秒後0.73 K と縮みます。毎回「そのときの差の一定割合」が減るので、曲線は指数関数 $e^{-t/\tau}$ になります。
+- **$\tau=RC$ は「器の大きさ ÷ 流れ込む速さ」。** 温度を $\Delta T$ 変えるのに要る熱 $C\Delta T$ を、最初の流れる速さ $\Delta T/R$ で割ると $RC$。$\Delta T$ が消えるので、差の大きさによらず同じ時間の尺度になります。大きな湯船（$C$）に細い蛇口（大きい $R$）で湯をためると時間がかかるのと同じです。
+- **目安の時間。**
+
+| 時定数 $\tau$ | 半分まで（$0.69\tau$） | 63％まで（$\tau$） | 95％まで（$3\tau$） |
+|---:|---:|---:|---:|
+| 65秒 | 45秒 | 65秒 | 約3分 |
+| 90秒 | 62秒 | 90秒 | 4.5分 |
+| 110秒 | 76秒 | 110秒 | 5.5分 |
+
+噴霧開始2分後からのデータを使うのは、$\tau=90$ 秒なら2分で変化の約74％（$1-e^{-120/90}$）まで進んでいるからです。
+:::
+
+
+### 装置の性質をどう測ったか（卒論第8章） {.focus}
+
+**① 室内で、外乱の段差を使う。** 10/24・10/28に、ミストも送風も使わずに装置を温めて測りました。途中で人が部屋に出入りしたとき、熱流束が段差状に変わりました。容器側の温度 $T_{in}$ が一定で、外側の条件だけが変わったのなら、$q=(T_{in}-T_s)/R_{in}$ から、
+
+$$
+R_{in}=-\frac{\Delta T_s}{\Delta q}
+$$
+
+で容器側の熱抵抗が求まります（外側の熱が逃げやすくなると $q$ が増えて $T_s$ が下がるので、比は負になり、マイナスを付けて正にする）。外乱の原因が何であっても、外側だけが変わったのなら使える方法です。結果は8位置で $0.024$〜$0.048\,\mathrm{m^2\,K/W}$ でした。
+
+::: analogy
+[直感でつかむ：2つの「落ち着いた状態」を比べる]{.kicker}
+
+段差の前も後も温度が落ち着いている（入る熱 ＝ 出る熱）ので、どちらでも $q=(T_{in}-T_s)/R_{in}$ が成り立ちます。外側が冷えやすくなって出ていく熱が10 W/m² 増えたとすると、容器側から10 W/m² 多く引き出すには、温度差を「$10\times R_{in}$」だけ広げる必要があります。$R_{in}=0.03$ なら0.3 K。つまりセンサー面温度が0.3 K下がり、$R_{in}=-(-0.3)/10=0.03$ と元の値が戻ります。マイナスは「熱流束が増えると温度が下がる」向きを表しているだけです。
+:::
+
+
+**② 屋外のデータに熱収支の式を当てはめる。** 7日分の時系列（噴霧開始〜停止後10分、25,592点）に
+
+$$
+q=a+\frac{T_{in}-T_s}{R_{in}}-C\frac{dT_s}{dt}
+$$
+
+を位置ごとに当てはめると、$R_{in}$ は $0.019$〜$0.037\,\mathrm{m^2\,K/W}$、熱容量 $C$ は $1{,}900$〜$4{,}500\,\mathrm{J/(m^2\,K)}$、時定数は65〜110秒でした。室内と屋外という全く違う条件で、**重なる範囲の熱抵抗**が求まりました。$C$ は厚さ0.5〜1 mmの水の層に当たる大きさで、容器壁・シリコン布・センサーの熱容量として不自然ではありません。容器側の温度を一定とみなして逆算した水側の温度は35.96〜36.48 ℃で、設定（37 ℃近傍）より少し低いのは、循環の途中で冷えるためと考えられます。
+
+| 時系列モデル（1日抜き） | 噴霧前の基準 $q_0$ | RMSE（位置別） |
+|----------------------------|:---:|---:|
+| 経験式（温度の下がり幅 $\theta$ だけ） | 必要 | 28.7 |
+| 経験式（$\theta$ と冷える速さ $v$） | 必要 | 20.9 |
+| 熱収支（$T_{in}$ を一定とみなす） | 不要 | 20.7 |
+| 熱収支（$T_{in}$ の実測を使う） | 不要 | **18.7** |
+
+熱収支の式は、噴霧前の基準を使わないのに、経験式より小さい誤差で熱流束の時間変化を再現しました（単位は $\mathrm{W/m^2}$）。
+
+**③ 経験式の係数は、装置の性質だった。** 研究の初期に作った経験式 $\Delta q=b_0+b_T\theta+b_v v$ の係数は、全データで $b_T=34.8\,\mathrm{W/(m^2\,K)}$、$b_v=60.5\,\mathrm{W/m^2/(K/min)}$ でした。$b_T$ は $1/R_{in}$（27〜52）と同じ大きさ、$b_v$ を秒に直す（×60）と約 $3{,}630\,\mathrm{J/(m^2\,K)}$ で熱容量 $C$ と同じ大きさ、$b_v/b_T$ の時間の尺度（約100秒）は時定数に当たります（付録A）。つまり経験式は「センサーが冷えると温水から流れ込む熱が増え、蓄えた熱も出てくる」という**装置の内側の性質**を測っていて、ミストや服の性質は表していませんでした。ミストの効果は、外側の式の $h$ に現れます。
+
+::: caution
+[模擬装置を使う研究への教訓（卒論9-6節）]{.kicker}
+
+温度と熱流束の関係をそのまま回帰するだけでは、測定装置の性質を測ることになりかねません。この研究では、内側の式（$q=(T_{in}-T_s)/R_{in}-C\,dT_s/dt$）と外側の式（$q=h(T_s-T_{wb})$）を分けて考え、内側は室内と屋外の両方から、外側は湿球温度を基準に求めました。この分け方で、ミストの効果を装置の性質から切り離せました。
+:::
+
+::: oral
+**30秒で答える｜センサー面が気温より低いのに、なぜ熱が外に出る？**
+
+濡れた服から水が蒸発するには潜熱が必要で、その一部が容器側から供給されます。だから、センサー面が気温より冷たくても、外向きの熱流束が生じます。濡れた面から逃げる熱は湿球温度との差にほぼ比例するので、外気の湿球温度を基準に使いました。
+:::
+
+[根拠：卒論v.2 第2章（理論、表2.1）・第5章（5-3・5-4節）・第6章（6-3節(2)）・第8章・第9章（9-1・9-6節）、`06_wetbulb.py`、`07_inner_model.py`、`out/features.csv`、`out/timeseries_cv.csv`。]{.source}
+
+# 1回分のデータを読む（9月22日の例） {#sec-example}
+
+::: point
+[この章のポイント]{.kicker}
+
+- グラフは「① 開始直後に熱流束が跳ね上がる → ② 温度は遅れて下がる → ③ 止めてもすぐには戻らない」の順に読む。
+- 「増加量」「停止5分後の残存率」「停止後の追加放熱の比」は、それぞれ別の量。混同しない。
+:::
+
+例として、**2025年9月22日・第2回・P1（容器A前側）**を使います。噴霧は、補正後のGL840の時刻で13:41:13.5〜13:51:13.5の10分間です。
+
+```{=html}
+<figure class="figure-shell" id="fig-gl840-example">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 407" role="img" aria-labelledby="fig-gl840-example-title fig-gl840-example-desc" font-family="system-ui, sans-serif">
+<title id="fig-gl840-example-title">噴霧前・中・後の熱流束とセンサー面温度</title>
+<desc id="fig-gl840-example-desc">9月22日第2回のP1。噴霧開始後に熱流束が増え、温度はその後に低下する。停止後にも基準を上回る時間がある。</desc>
+<text x="28" y="23" text-anchor="start" fill="#172b36" font-size="16" font-weight="700">9月22日・第2回・P1（容器A前側）</text>
+<rect x="301.00" y="34.00" width="11.00" height="11.00" fill="#f8eee0"/>
+<text x="317" y="44" text-anchor="start" fill="#50626b" font-size="13" font-weight="400">噴霧前の基準</text>
+<rect x="427.00" y="34.00" width="11.00" height="11.00" fill="#e4f3ed"/>
+<text x="443" y="44" text-anchor="start" fill="#50626b" font-size="13" font-weight="400">噴霧中</text>
+<rect x="527.00" y="34.00" width="11.00" height="11.00" fill="#e9f1fb"/>
+<text x="543" y="44" text-anchor="start" fill="#50626b" font-size="13" font-weight="400">停止5分後の評価窓</text>
+<text x="60" y="71" text-anchor="start" fill="#006a60" font-size="13" font-weight="650">熱流束（W/m²）</text>
+<rect x="72.62" y="80.00" width="62.70" height="127.00" fill="#f8eee0"/>
+<rect x="148.38" y="80.00" width="252.50" height="127.00" fill="#e4f3ed"/>
+<rect x="514.50" y="80.00" width="25.25" height="127.00" fill="#e9f1fb"/>
+<line x1="60.00" y1="207.00" x2="666.00" y2="207.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="211.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">0</text>
+<line x1="60.00" y1="175.25" x2="666.00" y2="175.25" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="179.25" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">50</text>
+<line x1="60.00" y1="143.50" x2="666.00" y2="143.50" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="147.5" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">100</text>
+<line x1="60.00" y1="111.75" x2="666.00" y2="111.75" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="115.75" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">150</text>
+<line x1="60.00" y1="80.00" x2="666.00" y2="80.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="84.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">200</text>
+<line x1="148.38" y1="80.00" x2="148.38" y2="207.00" stroke="#849698" stroke-width="1.0" stroke-dasharray="3 4"/>
+<line x1="400.88" y1="80.00" x2="400.88" y2="207.00" stroke="#849698" stroke-width="1.0" stroke-dasharray="3 4"/>
+<line x1="60.00" y1="80.00" x2="60.00" y2="207.00" stroke="#849698" stroke-width="1.0"/>
+<line x1="60.00" y1="207.00" x2="666.00" y2="207.00" stroke="#849698" stroke-width="1.0"/>
+<polyline points="64.63,148.79 68.84,148.50 73.05,153.82 77.25,158.95 81.46,162.10 85.67,166.84 89.88,171.35 94.09,174.83 98.30,177.23 102.50,179.21 106.71,180.25 110.92,180.57 115.13,181.74 119.34,182.07 123.55,183.04 127.75,182.85 131.96,182.98 136.17,182.98 140.38,183.82 144.59,183.53 148.80,140.71 153.00,122.69 157.21,115.39 161.42,105.74 165.63,110.32 169.84,116.65 174.05,112.11 178.25,100.58 182.46,97.79 186.67,99.67 190.88,104.58 195.09,107.24 199.30,105.48 203.50,102.95 207.71,100.94 211.92,98.24 216.13,99.84 220.34,106.00 224.55,115.06 228.75,120.84 232.96,109.15 237.17,104.90 241.38,107.50 245.59,112.11 249.80,115.71 254.00,106.10 258.21,119.02 262.42,117.27 266.63,104.61 270.84,96.72 275.05,111.88 279.25,110.19 283.46,108.96 287.67,103.41 291.88,122.72 296.09,129.90 300.30,130.87 304.50,133.24 308.71,132.82 312.92,117.79 317.13,98.50 321.34,95.23 325.55,101.20 329.75,108.15 333.96,107.08 338.17,101.95 342.38,101.04 346.59,108.21 350.80,111.13 355.00,107.11 359.21,106.95 363.42,116.33 367.63,111.23 371.84,105.26 376.05,107.63 380.25,108.54 384.46,107.56 388.67,110.97 392.88,108.02 397.09,102.56 401.30,120.26 405.50,129.70 409.71,135.29 413.92,138.21 418.13,139.28 422.34,139.67 426.55,142.30 430.75,144.77 434.96,147.62 439.17,149.47 443.38,150.19 447.59,150.80 451.80,151.29 456.00,152.65 460.21,150.12 464.42,146.16 468.63,145.38 472.84,140.25 477.05,137.56 481.25,136.33 485.46,138.57 489.67,141.45 493.88,142.88 498.09,145.61 502.30,145.06 506.50,145.09 510.71,144.12 514.92,145.74 519.13,146.06 523.34,146.65 527.55,142.49 531.75,139.93 535.96,141.94 540.17,142.85 544.38,141.13 548.59,139.44 552.80,135.45 557.00,135.51 561.21,134.86 565.42,132.85 569.63,131.81 573.84,131.62 578.05,131.52 582.25,132.11 586.46,132.46 590.67,132.33 594.88,133.70 599.09,134.25 603.30,135.71 607.50,138.34 611.71,137.17 615.92,136.16 620.13,140.12 624.34,139.83 628.55,140.35 632.75,144.08 636.96,148.11 641.17,149.99 645.38,147.69 649.59,145.71 653.80,146.68 658.00,144.67 662.21,139.90 666.42,137.82" fill="none" stroke="#006a60" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="60.00" y1="179.86" x2="666.00" y2="179.86" stroke="#9a560f" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="60" y="238" text-anchor="start" fill="#295f8b" font-size="13" font-weight="650">センサー面温度（℃）</text>
+<rect x="72.62" y="247.00" width="62.70" height="101.00" fill="#f8eee0"/>
+<rect x="148.38" y="247.00" width="252.50" height="101.00" fill="#e4f3ed"/>
+<rect x="514.50" y="247.00" width="25.25" height="101.00" fill="#e9f1fb"/>
+<line x1="60.00" y1="348.00" x2="666.00" y2="348.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="352.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">30</text>
+<line x1="60.00" y1="322.75" x2="666.00" y2="322.75" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="326.75" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">31</text>
+<line x1="60.00" y1="297.50" x2="666.00" y2="297.50" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="301.5" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">32</text>
+<line x1="60.00" y1="272.25" x2="666.00" y2="272.25" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="276.25" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">33</text>
+<line x1="60.00" y1="247.00" x2="666.00" y2="247.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="51" y="251.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">34</text>
+<line x1="148.38" y1="247.00" x2="148.38" y2="348.00" stroke="#849698" stroke-width="1.0" stroke-dasharray="3 4"/>
+<line x1="400.88" y1="247.00" x2="400.88" y2="348.00" stroke="#849698" stroke-width="1.0" stroke-dasharray="3 4"/>
+<line x1="60.00" y1="247.00" x2="60.00" y2="348.00" stroke="#849698" stroke-width="1.0"/>
+<line x1="60.00" y1="348.00" x2="666.00" y2="348.00" stroke="#849698" stroke-width="1.0"/>
+<polyline points="64.63,290.56 68.84,290.68 73.05,290.56 77.25,289.67 81.46,288.66 85.67,287.40 89.88,286.52 94.09,284.12 98.30,283.23 102.50,281.72 106.71,280.33 110.92,279.07 115.13,278.44 119.34,277.05 123.55,275.53 127.75,274.52 131.96,274.14 136.17,272.76 140.38,272.25 144.59,271.11 148.80,272.50 153.00,278.31 157.21,284.12 161.42,288.79 165.63,293.21 169.84,294.72 174.05,296.49 178.25,298.64 182.46,301.41 186.67,304.57 190.88,305.83 195.09,307.22 199.30,308.86 203.50,309.87 207.71,311.26 211.92,314.17 216.13,317.32 220.34,318.96 224.55,319.47 228.75,318.71 232.96,319.47 237.17,320.48 241.38,321.74 245.59,323.25 249.80,324.01 254.00,324.26 258.21,324.77 262.42,324.77 266.63,324.77 270.84,325.02 275.05,327.04 279.25,327.30 283.46,328.05 287.67,329.06 291.88,329.06 296.09,328.05 300.30,325.78 304.50,324.90 308.71,323.89 312.92,324.01 317.13,325.40 321.34,328.30 325.55,329.82 329.75,330.33 333.96,330.33 338.17,331.08 342.38,331.84 346.59,332.09 350.80,331.84 355.00,332.85 359.21,333.10 363.42,333.36 367.63,332.60 371.84,333.48 376.05,334.37 380.25,333.61 384.46,333.48 388.67,334.87 392.88,336.13 397.09,336.51 401.30,336.89 405.50,336.01 409.71,333.86 413.92,332.60 418.13,330.83 422.34,329.57 426.55,327.93 430.75,326.66 434.96,325.40 439.17,324.01 443.38,323.13 447.59,321.74 451.80,319.47 456.00,318.84 460.21,317.57 464.42,316.44 468.63,315.81 472.84,315.43 477.05,315.17 481.25,315.17 485.46,315.17 489.67,315.30 493.88,314.17 498.09,313.91 502.30,312.65 506.50,311.89 510.71,311.13 514.92,310.38 519.13,309.87 523.34,308.99 527.55,308.61 531.75,308.61 535.96,308.61 540.17,307.85 544.38,307.60 548.59,308.61 552.80,308.23 557.00,308.11 561.21,308.61 565.42,308.86 569.63,309.37 573.84,309.12 578.05,308.86 582.25,308.86 586.46,309.12 590.67,308.86 594.88,308.99 599.09,308.11 603.30,308.61 607.50,307.85 611.71,307.35 615.92,307.35 620.13,307.09 624.34,305.83 628.55,305.96 632.75,305.08 636.96,304.32 641.17,303.43 645.38,302.42 649.59,301.29 653.80,301.04 658.00,300.28 662.21,300.28 666.42,301.04" fill="none" stroke="#295f8b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="72.62" y1="348.00" x2="72.62" y2="354.00" stroke="#849698" stroke-width="1.0"/>
+<text x="72.625" y="371" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">−3</text>
+<line x1="148.38" y1="348.00" x2="148.38" y2="354.00" stroke="#849698" stroke-width="1.0"/>
+<text x="148.375" y="371" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">0</text>
+<line x1="274.62" y1="348.00" x2="274.62" y2="354.00" stroke="#849698" stroke-width="1.0"/>
+<text x="274.625" y="371" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">5</text>
+<line x1="400.88" y1="348.00" x2="400.88" y2="354.00" stroke="#849698" stroke-width="1.0"/>
+<text x="400.875" y="371" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">10</text>
+<line x1="527.12" y1="348.00" x2="527.12" y2="354.00" stroke="#849698" stroke-width="1.0"/>
+<text x="527.125" y="371" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">15</text>
+<line x1="653.38" y1="348.00" x2="653.38" y2="354.00" stroke="#849698" stroke-width="1.0"/>
+<text x="653.375" y="371" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">20</text>
+<text x="363.0" y="394" text-anchor="middle" fill="#50626b" font-size="13" font-weight="600">噴霧開始からの時間（分）</text>
+<circle cx="126" cy="120" r="10" fill="#172b36"/><text x="126" y="124.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text>
+<circle cx="222" cy="292" r="10" fill="#172b36"/><text x="222" y="296.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">2</text>
+<circle cx="470" cy="112" r="10" fill="#172b36"/><text x="470" y="116.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">3</text>
+</svg>
+<figcaption>図5　元の1秒値を10秒中央値に換算して表示。黒丸の数字は本文の1〜3に対応。10秒区間の中心時刻を横軸に置いた。上段の破線は噴霧前の基準値。</figcaption>
+</figure>
+```
+
+1. **熱流束が跳ね上がる。** 噴霧前の約 $43\,\mathrm{W/m^2}$ から、噴霧中は平均 $153\,\mathrm{W/m^2}$ になります。
+2. **温度は遅れて下がる。** センサー面温度は熱流束に遅れて、10分間で約2.5 ℃下がります（図からの読み取り）。第4章の「蓄熱」の効果です。
+3. **止めてもすぐには戻らない。** 停止後も、熱流束はしばらく基準（破線）より高いままです。
+
+図は見やすさのために10秒ごとの中央値で描いています。下の計算は、元の1秒値を使っています。
+
+## ステップ1：電圧を熱流束に直す
+
+13:43:43の記録では、電圧が $1.673\,\mathrm{mV}$、センサー面温度が $31.36$ ℃ でした。P1の現行の感度で割ると、次のようになります。
+
+$$
+q(\mathrm{13{:}43{:}43})
+=\frac{1.673\,\mathrm{mV}}{0.00978\,\mathrm{mV/(W/m^2)}}
+\approx171.06\,\mathrm{W/m^2}.
+$$
+
+これは1秒分の値です。噴霧の効果を評価するときは、決めた時間の範囲（窓）で値をまとめます。
+
+## ステップ2〜4：時間の窓を決めてまとめる
+
+| | 求める量 | 使う時間と計算 | この回のP1 |
+|---|----------------------|----------------------|---------------------------:|
+| 2 | 噴霧前の基準 $q_0$ | 開始180〜31秒前の1秒値の中央値 | $42.74\,\mathrm{W/m^2}$ |
+| 3 | 噴霧中の平均 $\overline q_{\mathrm{mist}}$ | 開始から停止直前までの1秒値の平均 | $153.00\,\mathrm{W/m^2}$ |
+| 3 | 噴霧中の増加量 $\Delta q$ | 噴霧中の平均 − 基準 | $110.26\,\mathrm{W/m^2}$ |
+| 4 | 停止直前の超過分 | 停止90〜10秒前の10秒値の中央値 − 基準 | $113.45\,\mathrm{W/m^2}$ |
+| 4 | 停止5分後の残存率 $r(5)$ | 停止4.5〜5.5分の中央値 − 基準 を、停止直前の超過分で割る | $0.516$（約52％） |
+
+$$
+\Delta q=153.00-42.74=110.26\,\mathrm{W/m^2},
+\qquad
+r(5)\approx\frac{101.30-42.74}{113.45}=0.516.
+$$
+
+基準に中央値を使うのは、一瞬の揺れに引っぱられにくいからです。開始直前の30秒を外すのは、開始時刻のわずかなずれで噴霧中の値が基準に混ざるのを避けるためです。
+
+## 「止めた後」を表す2つの量
+
+「止めた後もどれだけ続くか」には、性質の違う2つの量があります。
+
+| | 停止5分後の残存率 | 停止後の追加放熱の比 |
+|-------------|------------------------------|------------------------------|
+| 比べるもの | **ある瞬間**の超過分どうし（停止5分後 ÷ 停止直前） | **時間で足し合わせた量**どうし（停止後10分 ÷ 噴霧中） |
+| グラフでいうと | ある時点での、破線からの高さ | 線と破線にはさまれた部分の面積 |
+| この回のP1 | 0.516 | $36.65\div66.29\approx0.553$ |
+| 解析の7日のまとめ（前側） | 中央値 **0.25**（9月26日は0.52で最大、第8章） | 100系列の中央値 **0.52**（＝「約半分」） |
+
+追加放熱量は、10秒値を使って $E\approx\sum_i(q_i-q_0)\Delta t$ で計算します。この回は、噴霧中が $66.29\,\mathrm{kJ/m^2}$、停止後10分が $36.65\,\mathrm{kJ/m^2}$ でした。7日の「約半分」は、前側で、停止直前の超過分が $20\,\mathrm{W/m^2}$ を超え、次の噴霧までに停止後10分を観測できた100系列の中央値です（四分位範囲0.27〜0.79）。
+
+::: analogy
+[単位で検算する]{.kicker}
+
+$\mathrm W=\mathrm{J/s}$ なので、$\mathrm{W/m^2}$ に秒を掛けると $\mathrm{J/m^2}$ になります。噴霧中の平均の増加 $110.26\,\mathrm{W/m^2}$ に噴霧時間600秒を掛けると $66{,}156\,\mathrm{J/m^2}\approx66.2\,\mathrm{kJ/m^2}$ で、10秒値を足し合わせた $66.29\,\mathrm{kJ/m^2}$ とほぼ一致します。グラフの「面積」と「平均の高さ × 幅」が同じになる、ということです。
+:::
+
+::: oral
+**30秒で答える｜「停止後も約半分」は何の半分？**
+
+噴霧前の値を基準にして、噴霧中と停止後10分の「追加で逃げた熱の量」をそれぞれ足し合わせ、その比をとったものです。条件を満たした前側の100系列の中央値が0.52でした。停止5分後の残存率は、その時点の熱流束の超過分を停止直前の超過分で割った、別の量です。
+:::
+
+[根拠：9月22日の元GL840ファイル（ロガー内部日付の名前では `250930-125649.CSV`）、卒論v.2 第4章（4-3・4-5節）・第7章、`03_features.py`、`10_persistence.py`、`out/features.csv`、`out/persistence.csv`。]{.source}
+
+# 式で説明し、別の日で確かめる {#sec-regression}
+
+::: point
+[この章のポイント]{.kicker}
+
+- 最初は「噴霧前からの増加量 $\Delta q$」で整理したが、同じ日の中で関係が崩れた。前の回の濡れで**噴霧前の基準そのものが動く**ためで、以後は基準を引かない噴霧中の熱流束を使った。
+- 噴霧中の熱流束を、$\hat q=h(T_s-T_{wb})$ という1本の比例式で表した（第4章で導いた形）。
+- 式の良し悪しは、**式づくりに使っていない日**をどれだけ当てられるかで判定した（1日抜き交差検証）。
+- 前側では、湿球温度の式が気温の式より良かった。ただし差の大きさは式の形（切片の有無）で変わるので、「この実験条件では、湿球温度を使う式の方がよく当てはまった」と言うのが正確。
+- $h$ は、湿球温度や熱流束が日によって大きく違っても、10.8〜13.6 $\mathrm{W/(m^2\,K)}$ の狭い範囲に収まり、その大きさは物理的にもありうる範囲だった。
+:::
+
+## 最初の整理：噴霧前からの増加量 $\Delta q$
+
+最初に、噴霧1回ごとの増加量 $\Delta q$（噴霧中の平均 − 噴霧前の値）を、噴霧前の条件で説明しようとしました。濡れた服の表面が湿球温度へ引き下げられるなら、増え方は「噴霧前のセンサー面温度が湿球温度からどれだけ離れているか」で決まるはずです。
+
+$$
+\Delta q\approx k\,(T_{s0}-T_{wb})
+$$
+
+| 説明に使った量（1日抜き） | 全位置 RMSE | 全位置 $R^2$ |
+|----------------------------|-------:|-------:|
+| なし（位置ごとの平均値） | 34.9 | 0.54 |
+| 気温 | 30.4 | 0.65 |
+| 飽差 | 37.7 | 0.47 |
+| 100 − 相対湿度 | 27.0 | 0.73 |
+| 気温 − 湿球温度 | 28.5 | 0.70 |
+| $T_{s0}-T_{wb}$（原点を通る比例） | 26.6 | 0.74 |
+| $T_{s0}-T_{wb}$（切片あり） | **25.0** | **0.77** |
+
+$T_{s0}-T_{wb}$ を使う式が最もよく、比例係数 $k$ は前側で5.8〜9.9、後側で1.4〜2.0 $\mathrm{W/(m^2\,K)}$ でした。外れた回（8/18第4回はP1しか反応しなかった、8/22第6回は距離1.5 m、9/22第6回はCH9が濡れなかった）は、どれもミストがうまく当たらなかった回と考えられます。
+
+### 同じ日の中では、関係が崩れた
+
+ところが、この並びの大部分は**日と日の違い**（乾いた日か湿った日か）でできていました。湿球温度は1日の中ではあまり変わらないからです。そこで、各日の平均を引いてから、同じ日の中だけで傾きを求めました。
+
+| 傾き［$\mathrm{W/(m^2\,K)}$］（前側4位置の平均） | 日と日の間 | 同じ日の中 |
+|----------------------------|---:|---:|
+| 噴霧前からの増加 $\Delta q$ | 約6.8 | **約29** |
+| 噴霧終了直前の熱流束（基準を引かない） | — | **約14** |
+
+$\Delta q$ では、日内の傾きが日間の4倍以上で、1つの係数では表せません。しかも日内の傾き（約29）は、装置の容器側の熱の通りやすさ $1/R_{in}$（約30、第4章）とほぼ同じでした。
+
+```{=html}
+<figure class="figure-shell" id="fig-dq">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 270" role="img" aria-labelledby="fig-dq-title fig-dq-desc" font-family="system-ui, sans-serif">
+<title id="fig-dq-title">噴霧前の基準がずれると、増加量が小さく見える</title>
+<desc id="fig-dq-desc">左は乾いた状態から始めた回で、噴霧前40、噴霧中150、増加110。右は前の回の濡れが残った回で、噴霧前90、噴霧中150、増加60。</desc>
+<defs><marker id="dq-a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a560f"/></marker></defs>
+<text x="28" y="24" fill="#172b36" font-size="16" font-weight="700">噴霧前の基準が高いと、同じ噴霧でも Δq は小さく見える（説明用の値）</text>
+<text x="70" y="52" fill="#172b36" font-size="13" font-weight="650">乾いた状態から始めた回</text>
+<rect x="165" y="62.0" width="140" height="160.0" fill="#e4f3ed"/>
+<text x="235" y="76.0" text-anchor="middle" fill="#006a60" font-size="12">噴霧中</text>
+<line x1="70" y1="222.0" x2="320" y2="222.0" stroke="#849698"/>
+<line x1="70" y1="222.0" x2="70" y2="62.0" stroke="#849698"/>
+<line x1="70" y1="190.0" x2="320" y2="190.0" stroke="#9a560f" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="75,190.0 165,190.0 170,102.0 305,102.0" fill="none" stroke="#006a60" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="78" y="183.0" fill="#9a560f" font-size="12" font-weight="650">噴霧前 q₀ = 40</text>
+<text x="178" y="94.0" fill="#006a60" font-size="12" font-weight="650">噴霧中 q = 150</text>
+<line x1="275" y1="187.0" x2="275" y2="105.0" stroke="#9a560f" stroke-width="2" marker-start="url(#dq-a)" marker-end="url(#dq-a)"/>
+<text x="283" y="151" fill="#9a560f" font-size="13" font-weight="700">Δq = 110</text>
+<text x="195" y="240.0" text-anchor="middle" fill="#50626b" font-size="12">時間 →</text>
+<text x="390" y="52" fill="#172b36" font-size="13" font-weight="650">前の回の濡れが残った回</text>
+<rect x="485" y="62.0" width="140" height="160.0" fill="#e4f3ed"/>
+<text x="555" y="76.0" text-anchor="middle" fill="#006a60" font-size="12">噴霧中</text>
+<line x1="390" y1="222.0" x2="640" y2="222.0" stroke="#849698"/>
+<line x1="390" y1="222.0" x2="390" y2="62.0" stroke="#849698"/>
+<line x1="390" y1="150.0" x2="640" y2="150.0" stroke="#9a560f" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="395,150.0 485,150.0 490,102.0 625,102.0" fill="none" stroke="#006a60" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="398" y="143.0" fill="#9a560f" font-size="12" font-weight="650">噴霧前 q₀ = 90</text>
+<text x="498" y="94.0" fill="#006a60" font-size="12" font-weight="650">噴霧中 q = 150</text>
+<line x1="595" y1="147.0" x2="595" y2="105.0" stroke="#9a560f" stroke-width="2" marker-start="url(#dq-a)" marker-end="url(#dq-a)"/>
+<text x="603" y="131" fill="#9a560f" font-size="13" font-weight="700">Δq = 60</text>
+<text x="515" y="240.0" text-anchor="middle" fill="#50626b" font-size="12">時間 →</text>
+<text x="28" y="262" fill="#50626b" font-size="12">縦軸は熱流束（W/m²）。噴霧中の値は同じでも、右の回は噴霧前がすでに高いので、差（Δq）は約半分に見える。</text>
+</svg>
+<figcaption>図6　説明用の値。噴霧中の値（外側の条件で決まる）が同じでも、前の回の濡れで噴霧前の基準 q<sub>0</sub> が上がっていると、Δq = q − q<sub>0</sub> は小さく見える。</figcaption>
+</figure>
+```
+
+**なぜそうなるか。** 同じ日の中で $T_{s0}$ が低い回は、前の回の濡れが残っていてセンサーが冷えている回です。そのとき容器側から流れ込む熱 $(T_{in}-T_s)/R_{in}$ はすでに大きく、噴霧前の熱流束 $q_0$ が高くなっています。噴霧中の熱流束が外側の条件で決まるなら、$q_0$ が高い分だけ $\Delta q=q-q_0$ は小さく見えます（図6）。だから日内の傾きが装置の $1/R_{in}$ に引っぱられたのです。基準を引かない噴霧終了直前の熱流束で見ると、日内の傾きは約14で日間の関係となめらかにつながり、次に求める $h$ とほぼ同じになりました。
+
+::: analogy
+[たとえ]{.kicker}
+
+体重計のゼロ点が毎回ずれていたら、「何 kg 増えたか」は比べられません。$\Delta q$ は「噴霧前」をゼロ点にした量なので、前の回の濡れでゼロ点が動くと、増え方の比較が狂います。くり返し噴霧する実験では、**基準を引かない値で整理するか、完全に乾いた基準状態を別に測る**必要があります（卒論9-6節）。
+:::
+
+## 使った式 {.focus}
+
+$$
+\hat q=h(T_s-T_{wb}),
+\qquad
+[h]=\mathrm{W/(m^2\,K)}.
+$$
+
+比べる相手は、湿球温度の代わりに気温を使った $\hat q=h(T_s-T_a)$ です。
+
+- 「センサー面温度と湿球温度の差が大きいほど、熱がたくさん出る」という式です。$h$ はその比例係数です。
+- 第4章で見たとおり $h=1/(R_{cl}+1/h_{wet})$ なので、$h$ には、素材の熱の通しやすさと、外側の風・濡れ方がまとめて入ります。**装置の条件込みの「見かけの係数」**で、素材の性質（材料定数）として扱うには別の検証が要ります。
+- 例：前側をまとめて当てはめた $h=12.93\,\mathrm{W/(m^2\,K)}$ に、説明用の温度差 $6\,\mathrm K$ を掛けると、$\hat q\approx78\,\mathrm{W/m^2}$ です。交差検証では、位置ごとに係数を決めました。
+- 使うのは噴霧開始2分後〜停止10秒前のデータです。開始直後は、第4章で見た装置の蓄熱の影響が大きいからです。
+- $T_s$ は、濡れた服の外面ではなく、センサー面で測った温度です。
+
+::: analogy
+[直感でつかむ：$h$ の決め方は「谷の底を探す」]{.kicker}
+
+$h$ をいろいろ変えて、予測と実測のずれの二乗を合計すると、$h$ が小さすぎても大きすぎても合計は大きくなり、ちょうどよい所で一番小さくなります（谷の形）。谷の底では傾きが0なので、「合計を $h$ で微分して0」とおくと答えが出ます。結果は $\hat h=\sum uq/\sum u^2$（$u=T_s-T_{wb}$）です。説明用の3点 $(u,q)=(2,30),(4,50),(6,80)$ なら、$\hat h=(60+200+480)/(4+16+36)=740/56\approx13.2$。係数が複数ある式（第4章の $R_{in}$ と $C$ の当てはめ）でも、同じ「谷の底」を行列の式でまとめて探します（付録C）。
+:::
+
+## 「1日抜き」で確かめる
+
+式を作ったデータで当たり具合を測ると、甘い評価になります。テストの問題を前もって見てから解くのと同じです。そこで、**式づくりに使っていない日**で試しました。
+
+```{=html}
+<figure class="figure-shell" id="fig-cv">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 304" role="img" aria-labelledby="fig-cv-title fig-cv-desc" font-family="system-ui, sans-serif">
+<title id="fig-cv-title">1日抜き交差検証のしくみ</title>
+<desc id="fig-cv-desc">7日のうち1日をテストに、残り6日を学習に使う組み合わせを7通りくり返す。</desc>
+<text x="28" y="24" fill="#172b36" font-size="16" font-weight="700">1日抜き交差検証（解析の7日 → 7通りの組み合わせ）</text>
+<text x="174" y="56" text-anchor="middle" fill="#172b36" font-size="13" font-weight="650">8/01</text>
+<text x="249" y="56" text-anchor="middle" fill="#172b36" font-size="13" font-weight="650">8/18</text>
+<text x="324" y="56" text-anchor="middle" fill="#172b36" font-size="13" font-weight="650">8/22</text>
+<text x="399" y="56" text-anchor="middle" fill="#172b36" font-size="13" font-weight="650">9/06</text>
+<text x="474" y="56" text-anchor="middle" fill="#172b36" font-size="13" font-weight="650">9/19</text>
+<text x="549" y="56" text-anchor="middle" fill="#172b36" font-size="13" font-weight="650">9/22</text>
+<text x="624" y="56" text-anchor="middle" fill="#172b36" font-size="13" font-weight="650">9/27</text>
+<text x="128" y="83" text-anchor="end" fill="#50626b" font-size="13">1巡目</text>
+<rect x="140" y="66" width="68" height="24" rx="3" fill="#f3d9b5" stroke="#9a560f" stroke-width="1.2"/>
+<text x="174" y="83" text-anchor="middle" fill="#7a3f0c" font-size="12" font-weight="700">テスト</text>
+<rect x="215" y="66" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="249" y="83" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="290" y="66" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="324" y="83" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="365" y="66" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="399" y="83" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="440" y="66" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="474" y="83" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="515" y="66" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="549" y="83" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="590" y="66" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="624" y="83" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<text x="128" y="111" text-anchor="end" fill="#50626b" font-size="13">2巡目</text>
+<rect x="140" y="94" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="174" y="111" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="215" y="94" width="68" height="24" rx="3" fill="#f3d9b5" stroke="#9a560f" stroke-width="1.2"/>
+<text x="249" y="111" text-anchor="middle" fill="#7a3f0c" font-size="12" font-weight="700">テスト</text>
+<rect x="290" y="94" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="324" y="111" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="365" y="94" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="399" y="111" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="440" y="94" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="474" y="111" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="515" y="94" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="549" y="111" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="590" y="94" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="624" y="111" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<text x="128" y="139" text-anchor="end" fill="#50626b" font-size="13">3巡目</text>
+<rect x="140" y="122" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="174" y="139" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="215" y="122" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="249" y="139" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="290" y="122" width="68" height="24" rx="3" fill="#f3d9b5" stroke="#9a560f" stroke-width="1.2"/>
+<text x="324" y="139" text-anchor="middle" fill="#7a3f0c" font-size="12" font-weight="700">テスト</text>
+<rect x="365" y="122" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="399" y="139" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="440" y="122" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="474" y="139" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="515" y="122" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="549" y="139" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="590" y="122" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="624" y="139" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<text x="128" y="167" text-anchor="end" fill="#50626b" font-size="13">4巡目</text>
+<rect x="140" y="150" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="174" y="167" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="215" y="150" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="249" y="167" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="290" y="150" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="324" y="167" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="365" y="150" width="68" height="24" rx="3" fill="#f3d9b5" stroke="#9a560f" stroke-width="1.2"/>
+<text x="399" y="167" text-anchor="middle" fill="#7a3f0c" font-size="12" font-weight="700">テスト</text>
+<rect x="440" y="150" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="474" y="167" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="515" y="150" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="549" y="167" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="590" y="150" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="624" y="167" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<text x="128" y="195" text-anchor="end" fill="#50626b" font-size="13">5巡目</text>
+<rect x="140" y="178" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="174" y="195" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="215" y="178" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="249" y="195" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="290" y="178" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="324" y="195" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="365" y="178" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="399" y="195" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="440" y="178" width="68" height="24" rx="3" fill="#f3d9b5" stroke="#9a560f" stroke-width="1.2"/>
+<text x="474" y="195" text-anchor="middle" fill="#7a3f0c" font-size="12" font-weight="700">テスト</text>
+<rect x="515" y="178" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="549" y="195" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="590" y="178" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="624" y="195" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<text x="128" y="223" text-anchor="end" fill="#50626b" font-size="13">6巡目</text>
+<rect x="140" y="206" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="174" y="223" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="215" y="206" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="249" y="223" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="290" y="206" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="324" y="223" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="365" y="206" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="399" y="223" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="440" y="206" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="474" y="223" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="515" y="206" width="68" height="24" rx="3" fill="#f3d9b5" stroke="#9a560f" stroke-width="1.2"/>
+<text x="549" y="223" text-anchor="middle" fill="#7a3f0c" font-size="12" font-weight="700">テスト</text>
+<rect x="590" y="206" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="624" y="223" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<text x="128" y="251" text-anchor="end" fill="#50626b" font-size="13">7巡目</text>
+<rect x="140" y="234" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="174" y="251" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="215" y="234" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="249" y="251" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="290" y="234" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="324" y="251" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="365" y="234" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="399" y="251" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="440" y="234" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="474" y="251" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="515" y="234" width="68" height="24" rx="3" fill="#d9eee8"/>
+<text x="549" y="251" text-anchor="middle" fill="#006a60" font-size="12">学習</text>
+<rect x="590" y="234" width="68" height="24" rx="3" fill="#f3d9b5" stroke="#9a560f" stroke-width="1.2"/>
+<text x="624" y="251" text-anchor="middle" fill="#7a3f0c" font-size="12" font-weight="700">テスト</text>
+<rect x="60" y="270" width="14" height="14" rx="2" fill="#d9eee8"/><text x="80" y="282" fill="#50626b" font-size="12">学習：残り6日で、位置ごとに h を決める</text>
+<rect x="360" y="270" width="14" height="14" rx="2" fill="#f3d9b5" stroke="#9a560f"/><text x="380" y="282" fill="#50626b" font-size="12">テスト：外した1日を予測し、実測と比べる</text>
+</svg>
+<figcaption>図7　どの日も一度だけテストに回る。7回分の予測をつなげて、R² や RMSE を計算する。</figcaption>
+</figure>
+```
+
+1. 解析の7日（33回・8位置）から、噴霧開始2分後〜停止10秒前を10秒中央値で取り出します（7,616点）。
+2. 1日を丸ごと外し、残りの6日で、位置ごとに $h$ を決めます。1回・1位置の点が $n$ 個なら、各点の重みを $1/n$ にして、噴霧時間が長い回ばかりが効かないようにします。
+3. 外した日を予測します。これを7日分くり返し、全部つなげて評価します。
+
+**なぜ「点」ではなく「日」で分けるのか。** 同じ日の近い時刻の点は、とてもよく似ています。点をランダムに分けると、ほとんど同じ点で答え合わせをすることになり、当たり具合を甘く見積もってしまいます。
+
+## 当たり具合の読み方 {.focus}
+
+- **RMSE**：予測のずれの典型的な大きさです。熱流束と同じ $\mathrm{W/m^2}$ で表します。小さいほど良い。
+- **決定係数 $R^2$**：「評価データの（重み付き）平均値を、毎回そのまま答える」という最も単純な予測と比べて、二乗誤差をどれだけ減らせたかを表します。**1なら完全、0なら平均値と同じ、負なら平均値を答えるより悪い**という意味です。
+
+::: analogy
+[直感でつかむ：$R^2$ は「ばらつきのうち、式で説明できた割合」]{.kicker}
+
+データのばらつき（平均からのずれの二乗の合計）のうち、式で説明できずに残った割合を1から引いたものが $R^2$ です。説明用の3点に切片ありの直線を当てると、もとのばらつき1,266.7のうち16.7が残るので、$R^2=1-16.7/1266.7=0.987$（98.7％を説明）。$R^2$ が負なのは、「平均値を答えるより、ずれを増やしてしまった」ということです。
+:::
+
+
+$R^2$ の基準は、評価するデータ自身の平均です。ほかの日の平均値を答える予測は、これより悪くなることがあります。そこで下の表には、**温度を使わず「ほかの6日の、その位置の平均値」を答える予測**も参考に載せました。温度を使う式がこれより悪ければ、温度の情報が予測の役に立っていないことになります。
+
+## 結果
+
+| 噴霧中の式 | 前側 RMSE | 前側 $R^2$ | 後側 RMSE | 後側 $R^2$ |
+|----------------------------|-------:|-------:|-------:|-------:|
+| 参考：位置ごとの平均値 | 65.9 | −0.221 | 29.6 | −0.407 |
+| 湿球温度差 $h(T_s-T_{wb})$ | 46.5 | **0.391** | 20.3 | 0.336 |
+| 気温差 $h(T_s-T_a)$ | 130.1 | −3.765 | 19.4 | 0.396 |
+| 湿球温度差＋切片 | 49.8 | **0.303** | 12.3 | 0.758 |
+| 気温差＋切片 | 66.8 | −0.254 | 20.3 | 0.339 |
+
+RMSEの単位は $\mathrm{W/m^2}$ です（卒論v.2 表6.3。後側の $R^2$ は `out/h_wet_cv.csv` から）。
+
+**前側の読み方：** 湿球温度の式（RMSE 46.5、$R^2$ 0.391）は、位置ごとの平均値（65.9、−0.221）より良い一方、気温の式（130.1、−3.765）は平均値を答えるよりずっと悪い結果でした。切片（定数項）を足すと、気温の式は66.8・−0.254まで良くなり、湿球温度の式（49.8・0.303）との差は縮みます。湿球温度の式が上なのは変わりませんが、差の大きさは式の形の仮定で変わります。そのため「湿球温度で決まる」とまでは言えず、**「この実験条件では、湿球温度を使う式の方がよく当てはまった」**と言うのが正確です。容器Bを使わず容器Aだけで計算しても、湿球温度0.28、気温−4.44で、順位は同じです。
+
+**後側の読み方：** 切片なしでは気温の式（0.396）がわずかに良く、モンテカルロ計算でも決着しません（第9章）。切片を入れると、湿球温度の式が大きく良くなります（0.758と0.339）。後側は一部しか濡れないので、乾いた部分の効果が切片のように働くと考えると（第4章）、この結果と合います。ただし、前側ほどはっきりした結論ではありません。
+
+気温の式が前側で大きく外れやすいのは、式の形のためです。$T_s$ が気温に近づくと予測は0に、気温を下回ると負（熱が入ってくる）になります。濡れた面では実際には熱が出続けるので、予測が実測から大きく離れます。
+
+::: caution
+[注意]{.kicker}
+
+- この式は、同じ時刻に実測した $T_s$ を入力しています。つまり「起きたことを説明する式」です。噴霧で大きく動く $T_s$ を使わない式は、この章の後半で試します。
+- 前側の数字は、容器Bの卒論v.2の分類を含みます（容器Aだけでも順位は同じ）。
+- 湿球温度を使った式でも、前側の $R^2$ は0.39〜0.56 にとどまり、当てはまりは粗いままです。回ごとのミストの当たり方や、実験地点の風を測っていないことが一因です。
+- 条件の違う日（第7章の9月26日）では、誤差が大きくなります。
+:::
+
+## 位置ごとの h
+
+| 位置 | P1 A前1 | P2 A前2 | P3 A後1 | P4 A後2 | P5 B後1 | P6 B後2 | P7 B前1 | P8 B前2 |
+|------|---:|---:|---:|---:|---:|---:|---:|---:|
+| $h$［$\mathrm{W/(m^2\,K)}$］ | 9.7 | 12.1 | 2.8 | 2.7 | 3.5 | 3.4 | 16.4 | 14.3 |
+| 日単位ブートストラップの95％範囲 | 8.1–11.1 | 11.0–12.9 | 1.5–3.3 | 1.4–3.3 | 2.1–4.0 | 2.0–4.0 | 12.1–18.3 | 11.3–17.0 |
+
+前側は9.7〜16.4、後側は2.7〜3.5で、**前側と後側で約4倍**違います。後側の $h$ が小さいのは、服が一部しか濡れていない（第4章の濡れ面積の割合 $w$ が小さい）ためと考えられます。前側どうしでは、B前（P7・P8）がA前（P1・P2）より大きく応答しました。ファンに対する容器の位置の違いか、素材（Aはポリエステル、Bは綿）の違いによる可能性があります。
+
+## 日ごとの h は狭い範囲に収まった
+
+前側4位置をまとめて、日ごとに $h$ を求めました。
+
+| 日 | 8/01 | 8/18 | 8/22 | 9/06 | 9/19 | 9/22 | 9/27 |
+|------------|---:|---:|---:|---:|---:|---:|---:|
+| 外気の湿球温度［℃］ | 27.2 | 26.5 | 26.7 | 22.7 | 21.9 | 16.0 | 19.3 |
+| 前側の $h$［$\mathrm{W/(m^2\,K)}$］ | 12.6 | 10.9 | 10.8 | 13.1 | 13.4 | 13.6 | 12.1 |
+
+湿球温度は日ごとの中央値（卒論v.2 表2.1）。この7日間で、外気の湿球温度は約16 ℃から約27 ℃まで、噴霧中の前側の熱流束の日平均は $78$ から $202\,\mathrm{W/m^2}$ まで、2倍以上変わりました。それでも $h$ は10.8〜13.6の狭い範囲に収まりました。**熱流束の日ごとの大きな違いは、主に湿球温度の違いで説明できる**、ということです。これは、湿球温度の式を支えるもう一つの根拠になります。
+
+8/18・8/22は $h$ が小さめでした（8月の平均11.3、9月13.2）。回ごとの $h$ は、風や日射が強いほどわずかに小さい傾向がありましたが（順位相関は風速で−0.37、日射で−0.36）、これは主に8月と9月の違いで、同じ日の中ではほとんど関係がありません。日を単位に選び直すと、風速との相関の95％範囲は0を含み、日射との相関はわずかに0を含みませんでした（第9章）。風・日射・素材のどれが原因かは区別できません。なお、風が強いと $h$ が小さいという向きは「風が強いほど熱が逃げやすい」という予想と逆で、屋外の風がミストを横に流し、容器に届くミストが減った可能性があります。日射は服の表面を温めて、外へ流れる熱を減らす向きに働きます。
+
+## h の大きさは物理的にありうるか
+
+第4章の回路では、$1/h=R_{cl}+1/h_{wet}$、$h_{wet}=h_c(1+\Delta/\gamma)$ でした。よく当たる位置の $h\approx13$ を、この式で分解してみます（卒論9-3節）。
+
+1. 全体の熱抵抗は $1/h\approx1/12.9\approx0.077\,\mathrm{m^2\,K/W}$。
+2. ファンの風が当たる面の対流熱伝達率を $h_c=10$〜$25\,\mathrm{W/(m^2\,K)}$ と仮定し（文献値は要確認）、実験日の $\Delta/\gamma=1.7$〜$3.2$ を使うと、$h_{wet}=27$〜$105$、$1/h_{wet}=0.01$〜$0.04\,\mathrm{m^2\,K/W}$。
+3. 残りの $0.04$〜$0.07\,\mathrm{m^2\,K/W}$ が、作業服素材とその内側の空気層の熱抵抗 $R_{cl}$。衣服の熱抵抗の単位（$1\,\mathrm{clo}=0.155\,\mathrm{m^2\,K/W}$）で約0.25〜0.45 clo。
+
+薄い作業服1枚と空気層として考えられない値ではないので、$h\approx13$ は物理的にありうる範囲です。この分解から、濡れた服の冷却を強めるには **(1) 風を強めて $h_c$ を大きくする、(2) 服の熱抵抗 $R_{cl}$ を小さくする（薄い服、肌に近い層を濡らす）** の2つの方向があることも分かります。ただし、肌に近い層で蒸発させるほど効率は上がる一方、服の内側が濡れることになります。
+
+## 噴霧中のセンサー面温度を使わない式
+
+第4章の回路で、センサー面温度が落ち着いていれば、容器側からセンサー面までの $R_{in}$ と、センサー面から外気までの $1/h$ を直列につないで、
+
+$$
+\hat q=\frac{T_{in}-T_{wb}}{R},
+\qquad
+R=R_{in}+\frac{1}{h}
+$$
+
+と書けます。噴霧で大きく動くセンサー面温度 $T_s$ を使わず、容器側の温度 $T_{in}$ と外気だけで熱流束を表す式です。同じ1日抜きで試しました。
+
+| 式 | 前側 RMSE | 前側 $R^2$ | 後側 RMSE | 後側 $R^2$ |
+|----------------------------|-------:|-------:|-------:|-------:|
+| $(T_{in}-T_{wb})/R$（湿球温度） | **39.7** | **0.557** | 18.9 | 0.428 |
+| $(T_{in}-T_a)/R$（気温） | 59.5 | 0.004 | 14.9 | 0.642 |
+
+- **前側では、比べた式の中で最もよい成績**でした（$R^2$ 0.56）。気温を使った形は、平均値を答えるのと同じくらいでした。
+- 当てはめた $R$ から $1/h$ を引くと、容器側の熱抵抗が逆算できます。前側では $0.016$〜$0.018\,\mathrm{m^2\,K/W}$ で、装置の熱収支から求めた前側の値（$0.019$〜$0.024\,\mathrm{m^2\,K/W}$、第4章）に近くなりました。**別々の方法で同じくらいの値が出た**ことは、外側の式と容器側の式を組み合わせる考え方が妥当であることを示しています。
+- 後側では、気温を使った形の方が良い結果でした。一部しか濡れない後側では、湿球温度だけでは表しにくいためと考えられます。
+
+$T_{in}$ も実測値なので、これだけで「運転前の予測」ができるわけではありません。温水の温度などから $T_{in}$ を見積もる手順が、別に必要です。
+
+## 後側に日射を加えた式
+
+$$
+\hat q=h(T_s-T_{wb})-cG
+$$
+
+$G$ は日射量、$c$ はその係数です。日射で服の外側が温まると、容器側から出ていく熱が減る、という考え方の式です。
+
+後側では、切片なしの式で $R^2$ が0.336から0.794に上がりました。$c$ は0.043〜0.050で、日射量の約5％の分だけ熱流束が減っていたことになります。後側はミストがあまり当たらず服の表面が濡れにくいので、日射の加熱が表れやすいと考えられます。一方、前側では日射を加えても良くなりませんでした（$R^2$ 0.391→0.354）。前側では、ミストの当たり方の違いの方が日射より大きく効いていると考えられます。
+
+ただし、後側は切片を入れただけの湿球温度の式でも $R^2$ 0.758なので、日射の式（0.794）の上乗せは小さめです。$c$ はこのデータに当てはめた係数なので、「日射が原因で熱流束が減った」と言うには、日射以外の条件をそろえた比較が必要です。また、気象庁の日射は大阪の観測所の値で、実験地点の値ではありません。
+
+## 結果を「気温と湿度の早見表」に直す
+
+$q=h(T_s-T_{wb})$ を使うと、外気の気温と湿度から、よく当たる位置の噴霧中の熱流束を見積もれます（卒論9-1節の図9.1の考え方）。服の内側を34 ℃、$h=12.9$ として、湿球温度はStullの近似式で計算しました。
+
+| 気温＼相対湿度 | 30％ | 40％ | 50％ | 60％ | 70％ |
+|------------|---:|---:|---:|---:|---:|
+| 30 ℃ | 202（18.4） | 175（20.4） | 151（22.3） | 129（24.0） | 108（25.6） |
+| 33 ℃ | 172（20.6） | 143（22.9） | 118（24.9） | 94（26.7） | *72（28.4）* |
+| 35 ℃ | 153（22.1） | 122（24.5） | 96（26.6） | *71（28.5）* | *48（30.3）* |
+
+単位は $\mathrm{W/m^2}$、かっこ内は湿球温度［℃］。例：$33$ ℃・40％なら $12.9\times(34-22.9)\approx143$。
+
+**読み方：** 同じ33 ℃でも、湿度40％なら約140、70％なら約70 $\mathrm{W/m^2}$ と半分になります。**蒸し暑い日ほどミストの効果は小さい**ということで、等しい熱流束の線は湿球温度が一定の線に沿います。ただし、確かめた湿球温度は16〜27 ℃の範囲なので、斜体の欄（湿球温度28 ℃以上）は外挿です。また「よく当たる位置」の値で、服全体の平均ではありません。
+
+::: oral
+**30秒で答える｜湿球温度の式の方が良いと、どう確かめた？**
+
+位置ごとに6日分のデータで係数を決め、残した1日に当てる、ということを7日分くり返しました。前側では湿球温度を使った方が誤差が小さく、切片を許しても同じでした。ただし差の大きさは式の形で変わるので、「この実験条件ではよく当てはまった」という言い方にしています。また、湿球温度や熱流束が日によって大きく違っても、$h$ は狭い範囲に収まりました。
+:::
+
+::: oral
+**30秒で答える｜なぜ「噴霧前からの増加」ではなく、噴霧中の値そのものを使った？**
+
+くり返し噴霧すると、前の回の濡れが残って噴霧前の熱流束が高くなります。増加量はその基準から測るので、基準が動くと小さく見えます。実際、同じ日の中で見ると増加量の傾きは約29で、装置の容器側の熱の通りやすさ（約30）と同じになり、ミストではなく装置の性質を拾っていました。基準を引かない噴霧中の値なら、日内の傾きは約14で、日と日の関係ともなめらかにつながりました。
+:::
+
+[根拠：卒論v.2 第6章（6-1〜6-3節、表6.1〜6.4）・第9章（9-1〜9-3節、図9.1）、`09_h_wet.py`、`13_weather_h.py`、`14_solar.py`、`out/wetbulb_cv.csv`、`out/h_wet_cv.csv`（切片つきの2式と、$T_{in}$ を使う式を含む）、`out/h_wet_by_pos.csv`、`out/h_wet_by_day.csv`、`out/solar_model_cv.csv`。早見表はこのノートでStullの式から計算した。]{.source}
+
+# 9月26日：式が外れた日 {#sec-sept26}
+
+::: point
+[この章のポイント]{.kicker}
+
+- 9月26日は、式の予測が実測よりかなり小さかった（前側で実測156に対し予測95 $\mathrm{W/m^2}$、後側86に対し27）。
+- 噴霧による「増え方」はほかの日と同じくらい。違ったのは、**噴霧の前から熱流束が高く、回を追うごとに上がった**こと。
+- 回ごとに見ると、**1回目は日射を加えた式とよく合い、2回目以降が外れた**。卒論v.2は、乾ききらなかった水が噴霧のたびに積み上がったためと推定している。
+- ただし、9月26日は日射が最も弱く、空気も最も湿っていた日なので、乾きにくさの主な原因がどちらかは分けられない。含水量も測っていないので、説明は推定にとどまる。
+:::
+
+## 何が起きていたか
+
+9月26日は、元の実験メモが見つかっていません。噴霧の時刻は、熱流束の立ち上がり・立ち下がりから推定した6区間です。外気は気温28.4〜29.1 ℃、相対湿度67〜71％、湿球温度24.3〜24.6 ℃でした。ほかの日との違いを並べます。
+
+| 項目 | 9月26日 | 解析の7日 |
+|----------------------|----------------|----------------|
+| 天気・日射（気象庁 大阪） | 日照なし（曇り）、0.5〜0.8 $\mathrm{MJ/(m^2\,h)}$ | 0.9〜3.3（平均2.5） |
+| 風速（同） | 1.6 m/s（8日で最も弱い） | 日平均2.0〜4.2 m/s |
+| 気温 − 湿球温度（空気の乾き具合） | 4.3 K（8日で最も湿っている） | 7.2〜12.8 K |
+| 噴霧前の熱流束（前側／後側） | 87／68 $\mathrm{W/m^2}$ | 7〜64／−9〜32 |
+| 噴霧による増加（前側／後側） | 68／19 $\mathrm{W/m^2}$ | 日平均で66〜137／12〜37 |
+| 噴霧の間隔 | 2回目は1回目の終了約2分後に開始 | 止めてから中央値15分 |
+
+噴霧前と噴霧中の値は、開始90〜10秒前と、開始2分後〜停止10秒前の中央値の平均です。つまり、9月26日で式より大きく出たのは、**噴霧中の増え方ではなく、噴霧前から熱流束が大きかった**ことによります。
+
+```{=html}
+<figure class="figure-shell" id="fig-sept26-base">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 280" role="img" aria-labelledby="fig-sept26-base-title fig-sept26-base-desc" font-family="system-ui, sans-serif">
+<title id="fig-sept26-base-title">噴霧前から熱流束が高まった9月26日</title>
+<desc id="fig-sept26-base-desc">6回の噴霧。初回から最終回にかけて、噴霧前の熱流束が約48から123 W/m²になった。</desc>
+<text x="28" y="24" text-anchor="start" fill="#172b36" font-size="16" font-weight="700">9月26日の回ごとの熱流束（前側4位置）</text>
+<text x="54" y="54" text-anchor="start" fill="#50626b" font-size="13" font-weight="650">熱流束（W/m²）</text>
+<line x1="320.00" y1="50.00" x2="342.00" y2="50.00" stroke="#006a60" stroke-width="2.7"/>
+<text x="351" y="54" text-anchor="start" fill="#50626b" font-size="13" font-weight="400">噴霧中</text>
+<line x1="455.00" y1="50.00" x2="477.00" y2="50.00" stroke="#9a560f" stroke-width="2.7" stroke-dasharray="5 4"/>
+<text x="486" y="54" text-anchor="start" fill="#50626b" font-size="13" font-weight="400">噴霧前</text>
+<line x1="55.00" y1="247.00" x2="666.00" y2="247.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="45" y="251.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">0</text>
+<line x1="55.00" y1="203.00" x2="666.00" y2="203.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="45" y="207.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">50</text>
+<line x1="55.00" y1="159.00" x2="666.00" y2="159.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="45" y="163.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">100</text>
+<line x1="55.00" y1="115.00" x2="666.00" y2="115.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="45" y="119.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">150</text>
+<line x1="55.00" y1="71.00" x2="666.00" y2="71.00" stroke="#dce6e4" stroke-width="1.0"/>
+<text x="45" y="75.0" text-anchor="end" fill="#50626b" font-size="13" font-weight="400">200</text>
+<line x1="55.00" y1="71.00" x2="55.00" y2="247.00" stroke="#849698" stroke-width="1.0"/>
+<line x1="55.00" y1="247.00" x2="666.00" y2="247.00" stroke="#849698" stroke-width="1.0"/>
+<polyline points="77.00,156.43 189.00,135.32 301.00,92.00 413.00,104.47 525.00,91.48 637.00,80.18" fill="none" stroke="#006a60" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="77.00" cy="156.43" r="4.1" fill="#006a60" stroke="#fff" stroke-width="1.1"/>
+<text x="77" y="146.4294275615673" text-anchor="middle" fill="#006a60" font-size="13" font-weight="600">103</text>
+<circle cx="189.00" cy="135.32" r="4.1" fill="#006a60" stroke="#fff" stroke-width="1.1"/>
+<text x="189" y="125.31626970628326" text-anchor="middle" fill="#006a60" font-size="13" font-weight="600">127</text>
+<circle cx="301.00" cy="92.00" r="4.1" fill="#006a60" stroke="#fff" stroke-width="1.1"/>
+<text x="301" y="81.99954831507935" text-anchor="middle" fill="#006a60" font-size="13" font-weight="600">176</text>
+<circle cx="413.00" cy="104.47" r="4.1" fill="#006a60" stroke="#fff" stroke-width="1.1"/>
+<text x="413" y="94.46694871615207" text-anchor="middle" fill="#006a60" font-size="13" font-weight="600">162</text>
+<circle cx="525.00" cy="91.48" r="4.1" fill="#006a60" stroke="#fff" stroke-width="1.1"/>
+<text x="525" y="81.4828538167686" text-anchor="middle" fill="#006a60" font-size="13" font-weight="600">177</text>
+<circle cx="637.00" cy="80.18" r="4.1" fill="#006a60" stroke="#fff" stroke-width="1.1"/>
+<text x="637" y="70.17768739983663" text-anchor="middle" fill="#006a60" font-size="13" font-weight="600">190</text>
+<polyline points="77.00,204.37 189.00,203.79 301.00,152.70 413.00,164.90 525.00,155.92 637.00,139.02" fill="none" stroke="#9a560f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<circle cx="77.00" cy="204.37" r="4.1" fill="#9a560f" stroke="#fff" stroke-width="1.1"/>
+<text x="77" y="194.37477382940105" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="600">48</text>
+<circle cx="189.00" cy="203.79" r="4.1" fill="#9a560f" stroke="#fff" stroke-width="1.1"/>
+<text x="189" y="193.78901931920444" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="600">49</text>
+<circle cx="301.00" cy="152.70" r="4.1" fill="#9a560f" stroke="#fff" stroke-width="1.1"/>
+<text x="301" y="142.70474994390452" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="600">107</text>
+<circle cx="413.00" cy="164.90" r="4.1" fill="#9a560f" stroke="#fff" stroke-width="1.1"/>
+<text x="413" y="154.90110225427983" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="600">93</text>
+<circle cx="525.00" cy="155.92" r="4.1" fill="#9a560f" stroke="#fff" stroke-width="1.1"/>
+<text x="525" y="145.92279546948126" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="600">103</text>
+<circle cx="637.00" cy="139.02" r="4.1" fill="#9a560f" stroke="#fff" stroke-width="1.1"/>
+<text x="637" y="129.02110543036216" text-anchor="middle" fill="#9a560f" font-size="13" font-weight="600">123</text>
+<text x="77" y="270" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">第1回</text>
+<text x="189" y="270" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">第2回</text>
+<text x="301" y="270" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">第3回</text>
+<text x="413" y="270" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">第4回</text>
+<text x="525" y="270" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">第5回</text>
+<text x="637" y="270" text-anchor="middle" fill="#50626b" font-size="13" font-weight="400">第6回</text>
+</svg>
+<figcaption>図8　位置別の中央値を4位置で平均。噴霧前は開始90〜10秒前、噴霧中は開始2分後〜停止10秒前。</figcaption>
+</figure>
+```
+
+**読み方：** 実線（噴霧中）と破線（噴霧前）の**間隔**が、噴霧による増加分です。図の値で見ると、第1回から順に55、78、69、69、74、67 $\mathrm{W/m^2}$ ほどで、あまり変わりません。変わったのは**2本の線がそろって上がっていった**ことで、噴霧前の値は第1回の48から第6回の123 $\mathrm{W/m^2}$ まで上がりました。
+
+## 式で予測すると
+
+解析の7日で決めた式を、そのまま9月26日に当てはめました。下の表は、9月26日を含む8日で1日抜きの交差検証をしたときの、9月26日の予測です（9月26日を除いた7日で係数を決める）。
+
+| 比べたもの | どんな式か | 前側 | 後側 |
+|-----------------|---------------------------|---------:|---------:|
+| **実測** | — | **156** | **86** |
+| 湿球温度差の比例式 | 第6章の基本の式 | 94 | 27 |
+| ＋日射 | $h(T_s-T_{wb})-cG$ | 98 | 37 |
+| 気温差と乾き具合を分ける | $a(T_s-T_a)+b(T_a-T_{wb})$ | 73 | 44 |
+| ＋前の噴霧の量 | $h(T_s-T_{wb})(1+\gamma W)$。$W$ はその回までの噴霧時間を時定数20分で減らしながら足したもの | 93 | 29 |
+| ＋噴霧前の実測 $q_0$ | $h(T_s-T_{wb})+\beta q_0$ | 131 | 81 |
+| 水分を状態に持つモデル | 服に残る水の量を計算しながら進める（次の節） | 113 | 52 |
+
+単位は $\mathrm{W/m^2}$。噴霧開始2分後〜停止10秒前の値を、回・位置が均等になるよう集計しました。図8は回ごとの位置別中央値の平均なので、集計の方法が表と違います。
+
+**読み方：** 外の条件だけを使う式（上の4つ）は、どれも9月26日を予測できませんでした。前の噴霧の量 $W$ を入れても良くならないのは、量が同じでも乾きやすさが日によって違い、時定数を一定にした $W$ では濡れ残りを表せないためと考えられます。噴霧前の実測値 $q_0$ を足すと、特に後側で実測（86）に近い81になります。後側の係数は $\beta\approx0.95$〜$1.01$、$h\approx1.7$〜$2.3$ で、後側の噴霧中の値は、ほぼ「噴霧前の値＋少しの増加」でした。
+
+### 回ごとに見ると、1回目は合っていた
+
+日射を加えた式を、7日で決めた係数のまま9月26日の回ごとに当てはめると（卒論v.2 図6.6）、
+
+- **1回目**（その日最初の噴霧で、服はまだ乾いていた）：前側は実測110に対し予測112、後側は実測49に対し予測43で、**式とよく合った**。日射がない分だけ乾いた状態の熱流束が大きかったことは、日射を加えた式で説明できる。
+- **2回目以降**：実測が予測を上回り、その差は前側で16〜99、後側で46〜92 $\mathrm{W/m^2}$ に広がった。
+
+1回目が合っていることは、「$q=h(T_s-T_{wb})$ の考え方そのものが成り立たなかった」のではなく、**式に入っていない効果が回を追って重なった**ことを示唆します。卒論v.2は、その効果を (1) 日射がないために乾いた状態の熱流束が大きかったこと、(2) 乾ききらなかった水が噴霧のたびに積み上がったこと、の2つとしています。9月26日は、止めた後の冷却が8日の中で最も長く残った日でもありました（第8章）。
+
+::: caution
+[この結果の位置づけ]{.kicker}
+
+- $q_0$ には、濡れ残り・日射・風・装置の温まり方など、いろいろな効果が混ざりえます。どれが効いたのかは、この式だけでは区別できません。
+- $q_0$ を足した式は、9月26日で外れたのを見てから加えた式です。そのため「独立した検証で当たった」ではなく、**「外れた理由を探る診断」**と位置づけます。基本の式を9月26日で試す検証は、候補の式を加える前から決めていたものです。
+- 曇りの日は9月26日の1日だけで、ファンの向きや距離などの記録もないので、「水の積み上がり」は**推定**です。式を決めた7日はすべて日射のある日だったので、乾き方の効果は式に入っていません。
+:::
+
+## 水分を状態に持つモデル
+
+::: analogy
+[考え方]{.kicker}
+
+服を「水をためるバケツ」と考えます。噴霧中は水が入り（付着）、蒸発で出ていきます。いまの水の量を次の時刻に引き継いで計算するので、「前の回の水が残ったまま、次の噴霧が始まる」という状況を再現できます。
+:::
+
+位置ごとに、時刻 $t$ に服に残っている水の質量（面積あたり）を $m(t)$ とします。
+
+$$
+\frac{dm}{dt}=D\,s(t)-E(t),
+\qquad
+m_{k+1}=\operatorname{clip}\bigl(m_k+\Delta t[D\,s_k-E_k],\,0,\,m_{\max}\bigr).
+$$
+
+$s(t)$ は噴霧中だけ1になるスイッチ、$D$ は水が付く速さ、$E$ は蒸発で減る速さで、単位はどちらも $\mathrm{kg/(m^2\,s)}$ です。$\Delta t=10\,\mathrm s$ ごとに、次の3つをくり返します。
+
+1. いまの水の量から、濡れている面積の割合を決める。
+2. 熱の釣り合いから、服の外面温度と蒸発量を計算する。
+3. 付着と蒸発から、次の時刻の水の量を更新する。
+
+**入力**は、実測の $T_s$、外気の温湿度、気象庁の日射・風、噴霧時刻です。**推定するもの**は、服の外面温度、含水量、熱流束です。係数（熱抵抗、風・ファンの係数、日射吸収率、付着速度、濡れ面積を決める水量の尺度）は、8/1を除く晴れの6日で、推定熱流束が実測に近くなるよう位置ごとに決めました。8/1は解析に使わない噴霧の区間を含み、一日の時間変化を追うこのモデルには使えないためです（卒論v.2でもこのモデルだけは6日のまま）。
+
+| 確かめたこと | 結果 |
+|----------------------|--------------------------------------------|
+| 9月26日の予測 | 前側113・後側52（実測156・86）。基本の式よりは近いが、まだ足りない |
+| モデル内の水の量 | 6回目の直前で、前側平均およそ $140\,\mathrm{g/m^2}$。空気の水蒸気量を9月22日並みに置き換えると、およそ $4\,\mathrm{g/m^2}$。モデルの中では、湿った空気で乾きにくく、水が積み上がった |
+| 止めた後の再現 | 停止5分後の残存率（第2〜5回の中央値）は、実測0.52に対しモデル−0.08。止めた後に放熱が続く様子を再現できない |
+| 当たり具合 | 晴れの6日（8/1を除く）の1日抜きで、前側の $R^2$ は−0.01（同じ6日での比例式は0.37）。9月26日の前側は $R^2$ −1.51。単純な比例式より当たらない |
+
+残存率が負というのは、モデルでは停止後の熱流束が噴霧前の基準を下回ってしまう、という意味です。比べる位置を実測側にそろえても、大きな差が残りました。
+
+::: caution
+[注意]{.kicker}
+
+- 含水量の値は、どちらもモデルが計算したもので、測った値ではありません。
+- 前側の日射吸収率が小さく当てはまっているので、日射への反応はその仮定と当てはめにも左右されます。
+- モデル自体の当たり具合も単純な比例式より悪いので、モデルが示す原因（湿った空気で乾きにくかった）は、乾き方を考えるための**目安**にとどまります。
+- 「服に水が残った」は卒論v.2の推定で、1回目が合い2回目以降が外れる形とも合いますが、含水量の測定がなく、モデルも止めた後を再現できないので、**確かめられてはいません**。
+- 乾きにくさの主な原因が「日射の弱さ」か「空気の湿り具合」かは、日射が最も弱く空気も最も湿っていたのが同じ9月26日なので、このデータでは分けられません。
+:::
+
+::: oral
+**30秒で答える｜なぜ9月26日は式から外れた？**
+
+その日最初の噴霧は、日射を加えた式とよく合いました。外れたのは2回目以降で、噴霧中の増え方はほかの日と同じくらいなのに、噴霧前の熱流束が回を追って上がっていきました。前の噴霧で服に付いた水が乾ききらずに積み上がったためと考えています。曇りで日射が弱く、空気も湿っていて乾きにくい日でした。ただ、曇りの日はこの1日だけで、服の水の量も測っていないので、推定にとどまります。
+:::
+
+[根拠：卒論v.2 第6章（6-4節、表6.5、図6.6）・第9章（9-8節）・第10章、`15_baseline_models.py`、`16_drying_0926.py`、`17_fig_0926.py`、`18_water_model.py`、`19_water_eval.py` と対応する出力CSV（`out/baseline_model_cv.csv`、`out/fig_H_runs.csv`、`out/water_eval_cv.csv` など）。]{.source}
+
+# 止めた後の冷却と、素材の違い {#sec-persistence}
+
+::: point
+[この章のポイント]{.kicker}
+
+- 噴霧を止めても、熱流束の超過分は5分後に約4分の1、8分後に約7分の1残った。装置の時定数（1〜2分）より長く、**服に残った水の蒸発**によると考えられる。
+- 停止後10分の追加放熱は、噴霧中の追加放熱の約半分（中央値0.52）。
+- 8/18・8/22では、ポリエステル（A）は1〜2分で冷却が終わり、綿（B）は5分以上続いた。ただし8回分だけで、位置の違いとも区別できない。
+- 持続は外気の乾き具合とははっきりした関係がなく、**日射が弱い回ほど長かった**。
+- この結果から、5分噴霧・5分停止の間欠運転で、連続運転の約7割の冷却を半分の水で得られると見積もれる。
+:::
+
+## 止めた後、どれだけ残るか
+
+第5章の残存率 $r(t)$ を全系列で見ました（停止直前の超過分が $20\,\mathrm{W/m^2}$ を超える系列だけ。次の噴霧の30秒前で打ち切り）。
+
+| 停止後 | 1分 | 3分 | 5分 | 8分 |
+|------|---:|---:|---:|---:|
+| 前側の $r$（中央値） | 0.51 | 0.43 | 0.25 | 0.14 |
+| 後側の $r$（中央値） | 0.30 | 0.19 | 0.10 | — |
+
+**読み方：** 止めた直後に約半分まで下がるのは、装置の蓄熱による応答（時定数約1〜2分、第4章）で説明できます。しかし、5分後でも約4分の1、8分後でも約7分の1が残りました。これは装置の時定数より明らかに長いので、**止めた後も服に残った水が蒸発を続け、服の表面を冷やしている**と考えられます。後側はもともと濡れ方が少ないので、残る水も少なく、早く下がりました。
+
+追加放熱量の比 $E_{post}/E_{mist}$ は、前側で中央値0.52（四分位範囲0.27〜0.79、100系列）でした。噴霧中の追加放熱量は、前側で中央値 $33$〜$52\,\mathrm{kJ/m^2}$（A前32.9、B前52.0）です。止めた後の10分間にも、噴霧中の約半分に当たる熱が、余分に体側から奪われていたことになります。
+
+## 素材による違い（8月）
+
+| 時期 | 容器（素材） | $r$（1分） | $r$（3分） | $r$（5分） | $E_{post}/E_{mist}$ |
+|------|------|---:|---:|---:|---:|
+| 8月 | A前（ポリエステル） | 0.07 | 0.02 | 0.00 | 0.07 |
+| 8月 | B前（綿） | 0.67 | 0.42 | 0.21 | 0.47 |
+| 9月 | A前（ポリエステル） | 0.62 | 0.50 | 0.35 | 0.67 |
+| 9月 | B前（綿） | 0.50 | 0.43 | 0.30 | 0.56 |
+
+前側の中央値（卒論v.2 表7.1、8月は8/1を含む）。8月は、A前の停止3分後の残存率が、比べられた8回すべてで0.1未満でした。B前は9回中6回で0.3以上で、0.3未満の3回のうち1回は8/1の回です。
+
+**読み方：** 8/18・8/22では、ポリエステル（A）は止めると1〜2分でほぼ元に戻り、綿（B）は5分以上かけてゆっくり戻りました。一般に、綿は繊維が水を吸って保ちやすく、ポリエステルは吸水しにくく乾きやすい（文献は要確認）ので、この性質と合います。水を保つ綿では止めた後も服の中の水が蒸発し続け、水を保ちにくいポリエステルでは表面の水滴がすぐ蒸発するか落ちてしまう、という説明です。中間発表のときに見つけていた「直線的にすぐ戻る型」と「対数関数的にゆっくり戻る型」の違いは、この素材の違いを見ていた可能性が高い、と卒論v.2は考察しています。
+
+::: caution
+[素材の結果の限界]{.kicker}
+
+- 差が見えたのは **8/18・8/22の2日・8回だけ**。8/1の1回と9月には、AとBの差はほとんどなかった（9月はポリエステルでも冷却が続いた。日射が弱かったことが一因かもしれないが、特定できない）。
+- AとBは、素材だけでなく**ファンに対する位置も違う**。B前はA前より強くミストを浴びていた（増加量の中央値はB前が113・109、A前が72・95）。濡れる量が多ければ、乾くのにも時間がかかる。
+- 8月のA前は、噴霧中の $h$ が大きかった日がある（8/18のP1は16.3）。
+- したがって言えるのは「**素材によって停止後の冷却の持続が違う可能性がある**」まで。確かめるには、同じ位置で素材だけを入れ替え、噴霧前後の素材の重さ（付いた水の量）も測る必要がある。
+:::
+
+**作業服の選び方への示唆（卒論9-4節）：** 水を保つ素材（綿など）は冷却を長く保つので、間欠的に噴霧する使い方に向きます。水を保ちにくい素材（ポリエステルなど）は、止めるとすぐ冷却が終わります。ただし、水を保つ素材は濡れた状態が長く続くので、重さや不快感、汗の蒸発の妨げになる可能性もあります。
+
+## 何が持続を長くするか：乾き具合と日射
+
+乾いた日ほど服が早く乾き、冷却が早く終わるはずです。ところが、前側の停止5分後の残存率と外気の乾き具合（気温 − 湿球温度）の順位相関は0.31（$p=0.093$）で、はっきりした関係は見られませんでした。
+
+一方、気象庁の全天日射量とは、**日射が弱い回ほど残存率が大きい**関係がありました（順位相関 −0.39、$p=0.034$）。9月26日（曇り）を加えると −0.43（$p=0.012$、34回）で、9月26日の残存率（中央値0.52）は8日の中で最も大きい値でした（ほかの日は0〜0.39）。風速とは関係がありませんでした（−0.21）。日射は、服に残った水を蒸発させるエネルギーになるので、日射が弱い日には水が乾きにくく、止めた後の冷却が長く続く、という説明と合います。
+
+ただし、この $p$ 値は噴霧の回を独立とみなしたものです。同じ日の回は似た条件になるので、日を単位にして確かめました（第9章）。日を単位に選び直すと、9月26日を除く7日での順位相関の95％範囲は −0.72〜−0.17 で0を含まず、日の平均を引いた同じ日の中での相関も −0.39 でした。一方、日の平均どうしの相関（−0.32）は、日数が7日と少ないため有意ではありませんでした（並べ替え検定で $p=0.50$）。また、第7章の水分モデルでは乾き方に空気の湿り具合が強く効いたので、**日射と湿度のどちらが主な原因かは分けられません**。
+
+## 時刻のずれに対して確かか
+
+停止後の量は、噴霧を止めた時刻を基準に測るので、時刻補正の誤差の影響を受けえます。そこで、全回を一律に −20〜+20秒、日ごとに±20秒、回ごとに開始と停止を別々に±20秒ずらして、元データから計算し直しました（卒論v.2 表7.2）。
+
+| 量 | ずらさない場合 | ずらしたときの範囲 |
+|----------------------|------------|------------------|
+| 前側の $r$（1・3・5・8分後） | 0.51・0.43・0.25・0.14 | 0.51〜0.55・0.42〜0.44・0.24〜0.27・0.13〜0.16 |
+| $E_{post}/E_{mist}$ | 0.52 | 0.50〜0.58 |
+| 8月、A前の $r$（3分）が0.1未満 | 8回中8回 | 8〜9回中7〜9回 |
+| $r$（5分）と日射の順位相関（9/26を除く7日） | −0.39（$p=0.034$） | −0.31〜−0.41（$p=0.03$〜$0.09$） |
+| 9月26日の $r$（5分） | 0.52（8日で最大） | 0.39〜0.59 |
+
+残存率の下がり方、「約半分」、素材の違いは、ほとんど変わりませんでした。一方、日射との相関の $p$ 値は0.03〜0.09の間で動き、$p<0.05$ になったのは乱数でずらした計算の約7割でした。**日射との関係の向きと大きさは変わらないが、「有意」と言えるかは時刻の誤差の範囲で境目にある**、と読みます。
+
+## 間欠運転に直すと（卒論9-5節）
+
+前側の停止後5分間の残存率を時間で足し合わせる（$\int_0^5 r\,dt$）と、中央値で約2.3分ぶんでした。これをもとに、5分噴霧・5分停止をくり返す運転を大まかに見積もると、
+
+$$
+\frac{\text{10分間の冷却}}{\text{連続で10分噴霧した冷却}}\approx\frac{5\,\text{分}+2.3\,\text{分}}{10\,\text{分}}\approx0.73
+$$
+
+で、**連続運転の約7割の冷却を、半分の水と電力で得られる**計算になります。
+
+::: caution
+[この見積もりの限界]{.kicker}
+
+- 噴霧中の超過分を一定とみなした粗い見積もりです。
+- くり返すと服が濡れたままになり、次の噴霧の効果が変わる可能性があります（第6章の基準の問題、第7章の9月26日）。
+- 日射の弱い日や湿った日は止めた後の冷却が長く続くので、止める時間を長くしても効果を保ちやすく、日射が強く乾いた日は服が早く乾くので、間隔を短くする必要があると考えられます。
+- 実際の間欠運転で直接測ったわけではありません（卒論の今後の課題6）。
+:::
+
+::: oral
+**30秒で答える｜止めても冷却が続くのはなぜ？ 素材で違う？**
+
+止めた直後の速い低下は装置の蓄熱で説明できますが、5分後にも約4分の1が残り、これは装置の反応より長いので、服に残った水の蒸発が続いていると考えています。止めた後10分の追加の放熱は、噴霧中の約半分でした。8月の2日間では、綿は5分以上、ポリエステルは1〜2分で冷却が終わり、吸水性の違いと合います。ただ8回分だけで、ファンに対する位置も違うので、素材の効果と言い切るには同じ位置で素材を入れ替えた実験が必要です。
+:::
+
+[根拠：卒論v.2 第7章（表7.1・7.2）・第9章（9-4・9-5節）・第10章、`10_persistence.py`、`23_persistence_timing.py`、`out/persistence.csv`、`out/persistence_curves.csv`、`out/persistence_timing.csv`、`out/cluster_tests.csv`。]{.source}
+
+# 結果はどこまで確かか {#sec-uncertainty}
+
+::: point
+[この章のポイント]{.kicker}
+
+- 測定の誤差をランダムに入れて5,000回計算し直しても、前側で「湿球温度の式が気温の式より良い」は一度も変わらなかった。
+- ただし、これは**同じ7日のデータの中で**の話。条件の違う日にも通用するかは、別の問題。
+- 計算に入れていない、もっと大きな誤差（熱流束センサー自身の熱抵抗による過小評価）がありうる。$h$ の絶対値は大きめに直す必要があるかもしれないが、湿球温度か気温かの判断は変わらない。
+- 同じ日の噴霧は天気や装置の状態を共有する。「回の数」をそのままデータの数と数えると、確かさを大きく見積もりすぎる。
+:::
+
+## 統計の言葉の基礎
+
+この章と第6章で使う統計の言葉を、先にまとめます。
+
+| 言葉 | 意味 | 注意 |
+|--------------|----------------------------|----------------------------|
+| 中央値 | 値を小さい順に並べたときの、真ん中の値 | 平均値と違い、飛び抜けた値（外れ値）に引っぱられにくい |
+| 順位相関 $\rho$ | 値を順位に置き換えてから求めた相関。−1〜1 | 片方が大きいほどもう片方も大きければ正、小さければ負。直線でなくても、一方向の関係なら捉えられる |
+| $p$ 値 | 「関係がまったくない」と仮定したとき、観測と同じか、より極端な結果が偶然に出る確率 | 小さいほど偶然では説明しにくい（0.05が慣例の目安）。関係の強さや、仮説が正しい確率ではない |
+| 中央95％（95％範囲） | 何度も計算した結果を並べ、両端の2.5％ずつを除いた範囲 | 「仮定した誤差のもとで、結果がこの範囲に収まる」という意味 |
+| ブートストラップ | 手元のデータから、同じものを何度選んでもよい形で選び直し（復元抽出）、結果のばらつきを見る方法 | 日を単位に選び直すと、同じ日のまとまりを保てる |
+| 並べ替え検定 | 対応をでたらめに入れ替えて、偶然でどのくらいの相関が出るかを調べ、実際の相関と比べる方法 | 7日なら並べ方は5,040通りしかない。日数が少ないと、はっきりした結論を出しにくい |
+
+## モンテカルロ計算は結論の「揺さぶり試験」
+
+::: analogy
+[考え方]{.kicker}
+
+測定値に「このくらいずれていたかもしれない」という揺さぶりを毎回ランダムにかけて、解析を最初からやり直します。それを何千回もくり返して、結論が倒れないかを確かめます。
+:::
+
+1回の試行では、次の誤差を乱数で入れ、位置ごとの係数と交差検証を計算し直します。誤差の源ごとに2,000回、すべてを同時に5,000回計算しました。
+
+| 振ったもの | 振り方（いずれも標準偏差などの仮定） |
+|----------------------|--------------------------------------------|
+| 感度定数と位置の対応 | 8個の値をでたらめに割り当て直す（室内データの確認からすると悲観的） |
+| 感度定数の校正 | センサーごとに±5％ |
+| ゼロ点 | 室内で測った範囲で補正 |
+| 湿球温度 | 日ごとに、温湿度計の気温0.3 ℃・湿度3％と、Stullの式の0.35 K |
+| 時刻 | 日ごとに開始と停止を同じだけ±20秒ずらし、元データから区間を切り直す（回ごとに別々にずらす場合も計算） |
+
+| 確かめたこと | 結果 |
+|------------------------|--------------------------------------------|
+| 前側の $h$ | 5,000回の中央95％が $11.9$〜$13.9\,\mathrm{W/(m^2\,K)}$（今の値は12.93、約±8％） |
+| 日ごとの前側の $h$ | 最小（今は10.8）が9.0〜11.9、最大（今は13.6）が12.9〜16.7 |
+| 前側の式の比較 | 5,000回すべてで、湿球温度の式の $R^2$ が気温の式を上回った（湿球温度0.24〜0.52、気温−4.80〜−2.80） |
+| 後側の式の比較 | 湿球温度の式が上回ったのは60％。どちらとも決められない |
+| 最も効いた誤差 | 湿球温度（$h$ の95％範囲12.2〜13.6）、次が感度定数と位置の対応（12.2〜13.2） |
+| 時刻のずれ | 日ごとにずらしても、回ごとに開始と停止を別々にずらしても、$h$ の95％範囲は12.8〜12.9。式の優劣は変わらない[^shift] |
+| 感度定数の並び | 室内データと合う並びに限ると12.84〜12.98で、ほとんど変わらない（第3章） |
+
+[^shift]: 時刻のずれの計算は、外部レビューの指摘を受けて12月3日に直しました。以前は、切り出した後の点から停止側を落とすだけで、開始側のずれや、遅れる向きのずれを扱っていませんでした。直した後も結論は同じです。停止後の量についての時刻のずれの影響は、第8章にまとめました。
+
+::: caution
+[この計算で言えないこと]{.kicker}
+
+- 誤差の大きさは、記録がないため一般的な値を仮定しました。「中央95％」は、その仮定のもとでの範囲です。
+- 容器Bの前後は、卒論v.2の分類に固定したままです。分類の間違いの影響は、この計算では調べていません（第3章の比較を参照）。
+- 熱流束センサー自身の熱抵抗のせいで、値が小さめに出る可能性があります。センサーの下の層の断熱が小さいほど過小評価は大きく、皮膚の上では3〜35％、金属の皮膚のマネキンでは60％を超えたと報告されています [Ducharme ら (1990)](https://doi.org/10.1152/jappl.1990.69.2.776)。この装置のセンサーの下は熱抵抗の小さい容器側（約0.02〜0.05 $\mathrm{m^2\,K/W}$）なので、無視できない可能性があります。全位置に共通の0〜35％の過小評価を仮定すると、前側の $h$ の95％範囲は12.7〜19.8（中央値15.6）で、最大で約1.5倍になりえます。ただし0〜35％は仮定なので、この装置の誤差の上限として引用するには校正などの裏付けが必要です。全位置に同じ向きにかかるので、湿球温度か気温かの判断や、日ごと・位置ごとの比べ方は変わりません。
+:::
+
+## 1秒の点・1回の噴霧・1日の実験は、別の「1」
+
+::: analogy
+[たとえ]{.kicker}
+
+同じ先生が同じ日に教えたクラスの30人の点数は、30クラス分の点数と同じ重みでは数えられません。クラス全員に共通の事情（先生・教室・その日の雰囲気）があるからです。同じ日の噴霧も、天気・装置の状態・実験の手順を共有しています。
+:::
+
+各回を独立とみなす検定は、この「同じ日のまとまり」を無視してしまいます。そこで、日をまとめて引き直すブートストラップと、日平均どうしの並べ替え検定も行いました。「同じ日の中での相関」は、各回の値からその日の平均を引いてから求めた相関です。
+
+| 関係 | 回ごとの順位相関 | 日単位ブートストラップの95％範囲 | 日平均どうし（並べ替え検定） | 同じ日の中での相関 |
+|-------------------------|-----------:|-----------:|-----------------:|-----------:|
+| 停止5分後の残存率と日射（9月26日を含む8日・34回） | $-0.43$ | $-0.66$〜$-0.22$ | $-0.55$（$p=0.171$） | $-0.39$ |
+| 同（9月26日を除く7日・30回） | $-0.39$ | $-0.72$〜$-0.17$ | $-0.32$（$p=0.498$） | $-0.39$ |
+| 回ごとの前側の $h$ と日射（7日・33回） | $-0.36$ | $-0.64$〜$-0.00$ | $-0.82$（$p=0.034$） | $-0.29$ |
+| 回ごとの前側の $h$ と風速（7日・33回） | $-0.37$ | $-0.70$〜$0.15$ | $-0.79$（$p=0.048$） | $-0.09$ |
+
+**残存率と日射の読み方：** 回ごとに見ても、同じ日の中で見ても、日射が小さい回ほど残存率が高めという負の相関があります。日を単位に選び直しても95％範囲は0を含みません。しかし日平均どうしでは $p$ が0.171・0.498で、日数（7〜8日）が少ないため、日単位では偶然とは言い切れません。言えるのは「日射が小さい観測で、残存率が高めだった」というデータの記述までです。説明するときは、日平均の検定値、実験日数、日射と湿度の関係（日射が弱い日は空気の条件も違うこと）を添えます。
+
+**$h$ と日射・風速の読み方：** 日平均どうしでは強い関係がありますが、同じ日の中ではほとんど関係がありません。日を単位に選び直すと、風速との相関の範囲は0を含み、日射との相関は上端が−0.00で、ぎりぎり0を含みません。つまり、関係のほとんどは日と日の違い（8月は風も日射も強く、$h$ が小さかった）によるもので、季節や素材の違いと区別できません。
+
+::: oral
+**30秒で答える｜5,000回すべてで同じなら、どの実験日でも通用する？**
+
+5,000回は、同じ7日分のデータに、仮定した誤差を加えて計算し直した回数です。その範囲では、前側の比較結果は安定していました。容器Bの配線や、日射・ファンの条件が違う日にも当てはまるかは、別に確かめる必要があります。曇りの9月26日に式が外れたのは、その例です。
+:::
+
+[根拠：卒論v.2 第4章（4-6・4-7節、表4.3・4.4）・第6章（6-3節(6)）・第7章（7-5・7-6節）、`11_checks.py`、`21_uncertainty_mc.py`、`22_sensor_order_check.py`、`out/mc_summary.csv`、`out/cluster_tests.csv`、`report/uncertainty_note.md`（6節：感度定数の並び、7節：外部レビューへの対応）。]{.source}
+
+# 面談の想定問答 {#sec-qa}
+
+各問いは「**答えの骨子** → **添える数字と注意**」の順で答えると、短くても筋が通ります。
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------|
+**研究全体について**
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------|
+| どんな研究？ | ミストで作業服から逃げる熱がどれだけ増えるかを測り、その増え方を湿球温度で説明できるかを確かめた | 温水の容器を使った模擬装置。服の内側の熱流束を1秒ごとに測定。屋外7日・33回＋室内2日（第3章） |
+| なぜこの研究が必要？ | ミストの効果は気温や暑さ指数の低下で評価されることが多いが、濡れた服を通して体から奪われる熱は空気の温度だけでは分からない | 2025年6月の改正労働安全衛生規則で、事業者に身体の冷却などの手順が求められた。WBGTでも湿球温度の重みが0.7で最大（第1章） |
+| 一番自信のある結果は？ | 前側（ファン側）の増え方がずっと大きいこと。前後の決め方に左右されない容器Aだけでも同じ | 前側の増加の中央値約93、後側約20 $\mathrm{W/m^2}$。容器Aだけで約4.7倍、33回すべてで前側が大きい（第3章） |
+| 先行研究と何が違う？ | 服を介した冷却を、体側の熱流束で直接測り、外気の湿球温度と結びつけた | Farnhamら（2025）は熱マネキン＋PPEで、湿球温度との関係は扱っていない。Havenithら（2008, 2013）は室内の定常試験でミストは扱わない |
+
+**物理について**
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------|
+| なぜミストでこんなに熱が逃げる？ | 水の蒸発が熱を奪うから。濡れた面では、蒸発の経路が対流の約2〜3倍の熱を運ぶ | 実験日の $\Delta/\gamma$ は1.7〜3.2。$100\,\mathrm{W/m^2}$ を蒸発で運ぶには、$1\,\mathrm{m^2}$ あたり1時間に約150 gの蒸発（第4章） |
+| ミストで空気を冷やしても湿球温度が変わらないのはなぜ？ | 空気が失った顕熱が、水蒸気の潜熱として空気に戻るので、エンタルピーがほぼ変わらないから | 実測でも、ミストを浴びた空気の湿球温度は外気と平均+0.29 K（最大1.52 K）しか違わなかった。気温は中央値6.5 K下がった（第4章） |
+| なぜ気温でなく湿球温度？ | 濡れた面から逃げる熱は、湿球温度との差にほぼ比例するから。空気・濡れた面・熱流束の3方向から確かめた | 前側の1日抜き $R^2$：湿球温度0.39、気温−3.77。切片を許すとRMSE 49.8と66.8で差は縮むので、「この条件でよく当てはまった」と言う（第4・6章） |
+| 気温より冷たいのに、熱が出るのはなぜ？ | 服の表面で水が蒸発し、表面が湿球温度付近まで冷えているから | 実測で前側132系列中41系列が気温より冷たく、それでも平均 $125\,\mathrm{W/m^2}$ が外向き（第4章） |
+| $h\approx13$ は妥当な値？ | 服の熱抵抗と、濡れた面から空気への熱伝達の直列として説明できる | $1/h\approx0.077$。$h_c=10$〜25と仮定すると、服の熱抵抗は0.04〜0.07 $\mathrm{m^2\,K/W}$（約0.25〜0.45 clo）で、薄い作業服1枚として不自然でない（第6章） |
+| 蒸し暑い日はどうなる？ | 湿球温度が高いので、ミストの効果は小さくなる | 33 ℃なら湿度40％で約140、70％で約70 $\mathrm{W/m^2}$ の見積もり。ただし確かめたのは湿球温度16〜27 ℃まで（第6章） |
+
+**解析の方法について**
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------|
+| なぜ「噴霧前からの増加」で整理しない？ | 前の回の濡れで噴霧前の基準が動き、同じ日の中で関係が崩れたから | 増加量の日内の傾きは約29で、装置の $1/R_{in}$（約30）と同じ。基準を引かない値では約14で $h$ とほぼ同じ（第6章） |
+| なぜ「1日抜き」で評価した？ | 同じ日の点はよく似ているので、点で分けると当たり具合を甘く見積もるから | 7日のうち6日で係数を決め、残る1日を予測、を7回（第6章） |
+| 時刻はどう合わせた？ | ミストが当たった瞬間の熱流束の跳ねと、メモの時刻を照らし合わせた | 8/18はロガーが約100秒遅れ（別の時計を持つ温湿度計で確認）。ほかの日はミストが届くまでの十数秒（第3章） |
+| 外気の温湿度はどう決めた？ | 噴霧中に湿度がいちばん動かなかった1台を、日ごとに外気計にした | 気象庁の値との差は平均−0.46 K。湿球温度の不確かさは約1 K（第3章） |
+| 7/21と8/1はなぜ扱いが違う？ | どちらもメモがない。8/1はほかの日と同じ5分の噴霧1回だけ使い、7/21は $h$ がほかの日の約4倍で装置の構成が違っていた可能性があるので、湿球温度の確認だけに使った | 7/21の $h$ は41〜60。8/1は基準がとれない区間と20分以上の連続噴霧を除いた（第3章） |
+| 容器Bの前後はどう決めた？ | 実験時の「値が高い方が前」という記憶。配線の記録はない | 循環論法の心配があるので、容器Aだけの数字（約4.7倍、33回すべて）を必ず添える。7/21・8/1は組を入れ替えた（第3章） |
+| 感度定数は合っている？ | ラベルの値を使い、室内のデータで並びを確かめた | 結果に効く位置はデータと合う。残り5個は感度の差が1.5％で、$h$ への影響は1％未満。校正の精度の記録はない（第3章） |
+| $R^2$ が0.39では低くない？ | 当てはまりは粗いと認める | 前側の $R^2$ は0.39〜0.56。回ごとのミストの当たり方や、実験地点の風を測っていない（第6章） |
+| 噴霧の前に熱流束を見積もれる？ | センサー面温度を使わず、容器側の温度と湿球温度だけの式で、前側 $R^2$ 0.56 | 逆算した容器側の熱抵抗が、装置の熱収支からの値に近い。ただし $T_{in}$ も実測値（第6章） |
+| 経験式ではだめだった？ | 初期の経験式の係数は、ミストではなく装置の熱抵抗と熱容量を表していた | $b_T=34.8$ は $1/R_{in}$ と、$b_v\times60\approx3{,}630$ は $C$ と同じ大きさ（第4章） |
+| 気象庁の日射を入れた意味は？ | 後側の回帰で、精度がどう変わるかを比べられた | 後側 $R^2$ 0.34→0.79。前側は良くならない。観測所と実験地点は離れている（第6章） |
+
+**止めた後と素材について**
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------|
+| 「止めても約半分」とは？ | 噴霧前を基準にした追加放熱量の比（停止後10分 ÷ 噴霧中） | 前側100系列の中央値0.52。停止5分後の残存率（ある瞬間の比、中央値0.25）とは別の量（第5・8章） |
+| 止めても冷却が続くのはなぜ？ | 服に残った水が蒸発を続けるから | 5分後に約4分の1、8分後に約7分の1が残る。装置の時定数（1〜2分）より長い（第8章） |
+| 素材で違う？ | 8/18・8/22では、綿は5分以上、ポリエステルは1〜2分で冷却が終わった | 8回分だけで、ファンに対する位置も違う。8/1と9月には差がなかった。同じ位置で素材を入れ替える実験が必要（第8章） |
+| 間欠運転で節約できる？ | 5分噴霧・5分停止で、連続の約7割の冷却を半分の水で得られる見積もり | 停止後5分の残存率の積分が約2.3分ぶん。粗い見積もりで、実際の運転では測っていない（第8章） |
+| 送風だけでも冷えるのでは？ | 送風だけで運転した時間の記録がなく、送風だけの効果は分けられない | 卒論v.2では、送風だけを扱う節（旧5-4）を削除した。参考：以前の解析（6日時点）では、送風と観察が混ざる時間帯の20秒変化量は中央値約8 $\mathrm{W/m^2}$ で、噴霧開始時（約97）よりずっと小さかった |
+
+**9月26日と確かさについて**
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------|
+| 9月26日はなぜ外れた？ | 1回目は日射を加えた式と合い、2回目以降は噴霧前の熱流束が回を追って上がった。乾ききらない水の積み上がりと推定 | 噴霧中の増え方はほかの日と同じくらい。曇りで日射が最も弱く、空気も最も湿っていた（気温−湿球温度4.3 K）。含水量は未測定（第7章） |
+| 9月26日の原因をどう確かめる？ | 記録で噴霧時刻と装置の条件を確認する。検証できるなら、服の質量・現地の気象・容器側の温度を測る | 今ある含水量は、モデルの推定値。曇りの日・湿った日の実験を増やす |
+| 結果はどのくらい確か？ | 仮定した測定誤差の範囲では、前側の結論は安定している | 5,000回すべてで湿球温度の式が上。前側の $h$ は11.9〜13.9。条件の違う日への一般化は別の問題（第9章） |
+| 熱流束の値そのものは正しい？ | 相対的な比較は確か。絶対値はセンサー自身の熱抵抗で小さめに出ている可能性がある | 0〜35％の過小評価を仮定すると $h$ は12.7〜19.8。湿球温度か気温かの判断は変わらない（第9章） |
+| 「$p=0.171$」は何を意味する？ | 日平均どうしで見ると、偶然でもこのくらいの相関は出うる | 日数が7〜8日と少ない。回ごとの相関は「データの記述」として示す（第9章） |
+| 実際の作業員にどのくらい効く？ | 今回は局所の熱流束を測る模擬装置なので、直接は言えない | 全身に換算するには、部位の面積・着衣・暑さへのさらされ方などが要る。汗や体温調節も再現しない |
+| Farnhamらの約18〜20 $\mathrm{W/m^2}$ より大きいのはなぜ？ | 比べている量と条件が違うから | 向こうは全身平均・距離4〜7 m・PPE（通気性が低い）。こちらは正面のよく当たる位置・1.5〜2.5 m。こちらでも後側は約20 $\mathrm{W/m^2}$ |
+| 服の外側で蒸発しても、肌は冷えにくいのでは？ | その通りで、だから蒸発量ではなく体側の熱流束を直接測った | Havenithら（2013）は、最も外側の層だけが濡れると、肌の冷却に役立つ熱は蒸発潜熱から計算した値の4割未満と報告。この研究は効率を含んだ「実際の冷却」を測っている |
+
+# まとめ：言えること・まだ言えないこと {#sec-claims}
+
+| 言えること | 条件と、まだ言えないこと |
+|------------------------------------|------------------------------------|
+| 噴霧直後に熱流束が増え、前側の増加は中央値約93 $\mathrm{W/m^2}$ で後側の約5倍。容器Aだけでも約4.7倍で、33回すべてで前側が大きい | 容器Bの前後は「値が高い方が前」で決めた（配線の記録なし）。前後差を言うときは容器Aだけの数字を添える |
+| ミストを浴びた空気は外気と同じ湿球温度を保ち、濡れた熱電対は湿球温度付近まで下がった。ミストで冷えるのは湿球温度まで | 温湿度計の精度の記録はなく、湿球温度の不確かさは約1 K。CH9が十分に濡れなかった日がある |
+| 7日の前側では、湿球温度差の式が気温差の式より、別の日をよく当てた。服の内側が気温より冷たくても熱は外へ流れた | 切片を許すと差は縮むので、「湿球温度で決まる」とまでは言えない。実測の $T_s$ を入力した、説明のための式。後側は、切片を入れたときだけ湿球温度の式が良い |
+| 前側の $h$ は、湿球温度や熱流束が日によって大きく違っても、10.8〜13.6に収まった。$h\approx13$ は物理的にありうる大きさ | 容器Bの分類を含む。8/18・8/22が小さめな理由（風・日射・素材）は区別できない。センサーの過小評価で $h$ の絶対値は大きめに直る可能性がある |
+| 容器側の温度と湿球温度だけで、前側の熱流束を $R^2$ 0.56で当てられた | 容器側の温度も実測値。当てはまりは粗い（前側の $R^2$ は0.39〜0.56） |
+| 噴霧前からの増加量は、くり返し噴霧では基準が動くので、日内の比較に向かない | くり返す実験では、基準を引かない値で整理するか、乾いた基準状態を別に測る |
+| 停止後10分の追加放熱は、噴霧中の約半分（中央値0.52）。5分後にも約4分の1が残る | 前側の100系列で、容器Bの分類を含む。持続は日射が弱い回ほど長いが、日単位の検定では偶然と言い切れない |
+| 8/18・8/22では、綿は止めた後の冷却が5分以上、ポリエステルは1〜2分 | 8回分だけで、ファンに対する位置も違う。8/1と9月には差がない。「素材で違う可能性がある」まで |
+| 5分噴霧・5分停止で、連続の約7割の冷却を半分の水で得られる見積もり | 噴霧中を一定とみなした粗い計算。実際の間欠運転では測っていない |
+| 測った値に含まれる装置の性質（容器側の熱抵抗・熱容量、時定数65〜110秒）を求め、ミストの効果から切り離した | 容器壁の材質と厚さ、GL820のCH番号と位置の対応は要確認 |
+| 9月26日は、1回目は日射を加えた式と合い、2回目以降は噴霧前の熱流束が回を追って上がって外れた | 噴霧時刻は推定で、含水量は未測定。「水の積み上がり」は推定で、日射と湿度のどちらが効いたかは分けられない。水分モデルは目安にとどまる |
+
+## 学校で確認すること
+
+- □ 容器Bの配線。とくに旧凡例（P5・P6が前）がいつの配線を書いたものか。7/21・8/1 で前後の組を入れ替えた扱いでよいか（旧凡例が7月〜8月初めの配線なら、入れ替えの根拠になる）
+- □ 7月21日の実験条件（作業服素材を付けていたか、ファンの距離など）。$h$ が約4倍だった理由が分かれば、比較の条件として使える可能性がある
+- □ 9月26日のファンの向き・距離・噴霧間隔、噴霧時刻
+- □ 卒論v.2の［要確認］：各層の厚さと材質、GL820のCH番号と位置の対応、熱画像の撮影日、ミストファンの仕様と設定、温湿度計と熱流束センサーの仕様、容器壁の材質と厚さ、CH9が濡れなかった理由、文献（綿とポリエステルの吸水性、対流熱伝達率）
+- □ 水温の正確な設定値（いまは「37 ℃近傍」）
+- □ 感度がほぼ同じ5個のセンサーの位置（結果への影響は1％未満なので、優先度は低い）
+
+### 卒論v.2で数値がそろっていなかった箇所（12月4日にdocxを修正済み）
+
+このノートを作るときに見つけ、卒論v.2のdocxを表と本文に合わせて直しました（下書きメモの「v.1・v.2 での主な変更」にも記録）。
+
+- 6-5節のまとめ4の $R^2$ 0.54 → 0.56（表6.3）、まとめ5の $R^2$ 0.80 → 0.79（表6.4）。
+- 表4.3の湿球温度の行の SD 0.76 K → 0.75 K（4-4節(3)の本文）。
+- 図8.2の説明の「9/22 を除いた5日」→「6日」。
+- 表3.4の9/26の使い方「検証日（第9章）」→「第6章」（6-4節）。
+- □ 卒論v.2のPDFは、まだ修正前のもの。Wordで開いて書き出し直す。
+
+# 付録｜式の導出と計算の中身 {#sec-appendix .unnumbered}
+
+## A. 容器側の熱収支から、温度の遅れが出る理由 {.unnumbered .focus}
+
+熱容量をセンサーの近くの1点にまとめて考えると、蓄えている熱の変化は「内側から入る熱流束 − 外側へ出る熱流束」です。
+
+$$
+C\frac{dT_s}{dt}
+=\frac{T_{in}-T_s}{R_{in}}-q.
+$$
+
+整理すると $q=(T_{in}-T_s)/R_{in}+C(-dT_s/dt)$ です。噴霧で $T_s$ が下がっているとき、$-dT_s/dt$ は正なので、装置に蓄えられていた熱も外向きの熱流束に加わります。卒論第8章の時系列回帰は、これにゼロ点のずれなどを吸収する切片 $a$ を加えた形です。$dT_s/dt$ を「毎分」で入れた回帰係数を「毎秒」の熱容量に直すには、60倍します。
+
+$T_{in}$ と $q$ を一定とみなせる場合は、
+
+$$
+T_\infty=T_{in}-R_{in}q,
+\qquad
+T_s(t)-T_\infty=[T_s(0)-T_\infty]\exp\!\left(-\frac{t}{R_{in}C}\right)
+$$
+
+となり、$\tau=R_{in}C$ がこの条件での時定数（温度変化の時間の目安）です。この導出では $q$ を一定と置いています。外側の熱流束も $T_s$ に応じて変わる場合は、応答の時定数も変わります。
+
+::: analogy
+[直感でつかむ：微分方程式は「次の瞬間の決め方」]{.kicker}
+
+$y=T_s-T_\infty$ とおくと、式は $dy/dt=-y/\tau$（差の縮む速さは、いまの差に比例）です。短い時間 $\Delta t$ の間は速さが変わらないとみなすと、$y_{\text{次}}=(1-\Delta t/\tau)\,y_{\text{今}}$ と、いまの差から次の差を決められます（オイラー法）。$\Delta t$ を小さくした極限が $y=y(0)e^{-t/\tau}$ です。指数関数の下の面積は「高さ × $\tau$」（$\int_0^\infty e^{-t/\tau}dt=\tau$）なので、熱流束の増え分が100 W/m² から $\tau=90$ 秒で減っていくなら、追加で逃げる熱は $100\times90=9$ kJ/m² です。
+:::
+
+噴霧前は温度変化が小さく、短い時間なら $T_{in}$ は一定とみなせます。温度の下がり幅を $\theta=T_{s,0}-T_s$ と書き、上の熱収支から噴霧前の収支を引くと、
+
+$$
+\Delta q\simeq\frac{\theta}{R_{in}}+C\frac{d\theta}{dt}
+$$
+
+になります。初期の経験式で、温度の下がり幅と冷える速さを説明の変数にすると、装置の熱抵抗と熱容量にあたる項が現れるのは、このためです。ただし実測した温度の変化を入力にしているので、噴霧前の気象や運転条件だけから将来の熱流束を計算するには、温度の変化も含めたモデルが必要です。
+
+## B. 水分モデルの熱と水の収支 {.unnumbered .focus}
+
+コードの考え方を、服の外面温度 $T_f$ に注目して書くと、次のようになります。$x_s(T_f)$ は服の外面温度での飽和湿度比、$x_a$ はまわりの空気の湿度比で、どちらも乾いた空気 $1\,\mathrm{kg}$ あたりの水蒸気の質量です。
+
+$$
+w(m)=1-\exp\!\left(-\frac{m}{m_w}\right),
+\qquad
+h_c=aV^{0.6}+h_f s,
+\qquad
+E_* = w(m)\frac{h_c}{c_p}\bigl[x_s(T_f)-x_a\bigr].
+$$
+
+- $w(m)$：濡れている面積の割合。水の量 $m$ が増えるほど1に近づく。
+- $h_c$：対流で熱が伝わる係数。風速 $V$ の項と、噴霧中のファンの項 $h_f s$ からなる。
+- $E_*$：蒸発の速さ。濡れた面積 × 対流の強さ × 湿度比の差。
+
+$$
+0=\frac{T_s-T_f}{R}
++(h_c+h_r)(T_a-T_f)+\alpha G-L_v E_*.
+$$
+
+この熱の釣り合いの式は、左から順に、容器側からの伝導、対流と放射（線形化）、日射の吸収、蒸発の潜熱です。放射の基準温度にはこの実装では気温を使い、服の外面の熱容量は省略して、各時刻で釣り合いを解きます。水の量の更新には $E=\max(E_*,0)$ を使います。測定値と比べる熱流束は $\hat q=(T_s-T_f)/R+q_{\mathrm{off}}$ です。
+
+$V$ は風速、$G$ は日射、$\alpha$ は吸収率、$L_v$ は蒸発潜熱、$c_p$ は空気の比熱です。服の濡れ方・風・日射が互いに関わるので、熱流束だけに合わせると、同じくらい合う係数の組み合わせが複数ありえます。
+
+::: analogy
+[直感でつかむ：濡れた割合・ニュートン法・10秒ごとの家計簿]{.kicker}
+
+- **$w=1-e^{-m/m_w}$**：水を $m_w$ 足すごとに、まだ乾いている面積が0.37倍に減ります（$m=m_w$ で63％、$3m_w$ で95％が濡れる）。時定数と同じ形で、横軸が時間ではなく水の量です。
+- **熱の釣り合いの解き方（ニュートン法）**：釣り合いの式は直接は解けないので、いまの候補の点で曲線を接線に置き換え、接線が0になる所を次の候補にします。$\sqrt2$ なら 1 → 1.5 → 1.41667 → 1.414216 と、数回で正しい値に届きます。
+- **水の量の更新（オイラー法）**：「次の水の量 ＝ いまの量 ＋（付く水 − 乾く水）× 10秒」を10秒ごとにくり返す家計簿です。量が0より下や上限より上にならないよう、はみ出した分は切り落とします（clip）。
+:::
+
+
+## C. 最小二乗・決定係数・再標本化 {.unnumbered .focus}
+
+位置ごとに $x_i=T_{s,i}-T_{wb,i}$ とし、重み $w_i$ を置きます。原点を通る回帰の目的関数を $h$ で微分して0とおくと、
+
+$$
+J(h)=\sum_i w_i(q_i-hx_i)^2,
+\qquad
+\hat h=\frac{\sum_i w_ix_iq_i}{\sum_i w_ix_i^2}
+$$
+
+が得られます。切片を許す場合は $\hat q_i=\hat b+\hat h x_i$ として、$b$ も最小二乗で決めます。$\bar q_w=\sum_i w_iq_i/\sum_i w_i$ と書くと、予測の評価は次のように計算できます。
+
+$$
+\mathrm{RMSE}=\sqrt{\frac{\sum_i w_i(q_i-\hat q_i)^2}{\sum_i w_i}},
+\qquad
+R^2=1-\frac{\sum_i w_i(q_i-\hat q_i)^2}{\sum_i w_i(q_i-\bar q_w)^2}.
+$$
+
+$R^2$ の分母は「毎回 $\bar q_w$ を答えたときの二乗誤差」です。分子がそれより大きいと $R^2$ は負になります。
+
+::: analogy
+[直感でつかむ：係数が複数のときの行列の式と、順位相関の式]{.kicker}
+
+- **行列の式。** 係数が $a$、$1/R_{in}$、$C$ の3つあるときは、点ごとに「係数に掛かる量」（1、$T_{in}-T_s$、$-dT_s/dt$）を横に並べた表 $X$ と、実測を縦に並べた $y$ を作ります。ずれの二乗の合計が最小になる条件は「残差が、どの列とも、掛けて足すと0」で、まとめると $\hat\beta=(X^\top X)^{-1}X^\top y$ です。列が $u$ 1本だけなら、$\hat h=\sum uq/\sum u^2$ に戻ります。
+- **順位相関の式。** 2つの量をそれぞれ順位に置き換え、順位の差 $d_i$ から $\rho=1-6\sum d_i^2/\{n(n^2-1)\}$ で求めます。順位が完全にそろえば1、逆なら−1。5点で順位の差が $-1,1,-1,1,0$ なら $\sum d^2=4$ で $\rho=1-24/120=0.8$ です。順位しか使わないので、外れ値に強くなります。
+:::
+
+3つの再計算は、それぞれ別の問いに答えます。
+
+| 方法 | やること | 答える問い |
+|------------------|------------------------------|------------------------------|
+| モンテカルロ | 同じデータに、仮定した測定誤差を毎回与え直す | 測定誤差で結論がどれだけ動くか |
+| 日単位ブートストラップ | 例えば7日から7日を復元抽出し、選んだ日の噴霧回をまとめて取り込む | 日を取り直したら、結果がどれだけ変わるか |
+| 日平均の並べ替え検定 | 日平均どうしの対応を入れ替え、観測された順位相関と同じかより極端な組み合わせの割合を数える | 日平均どうしに関連があると言えるか |
+
+補足：日平均を引いたデータでも、通常の相関検定をそのまま使えば、回どうしの独立性は仮定されたままです。また、気象庁の風速を各回に対応させるときは、噴霧の時間帯と10分観測値の区間が重なる秒数で重みを付けると、開始直後の短い端数区間の影響を抑えられます。
+
+## D. 湿球温度を基準にした式の導出 {.unnumbered .focus}
+
+第4章の「なぜ湿球温度との差に比例するのか」の導出です（卒論第2章の流れをたどったもの）。
+
+::: analogy
+[直感でつかむ：導出の流れを一言で]{.kicker}
+
+- **出発点**：濡れた面の熱の出入りを書く（出口は対流と蒸発の2つ）。
+- **1.** 内側から熱が来ないときに落ち着く温度が湿球温度（出ていく熱がちょうど0）。
+- **2.** 2つの式を引き算して、温度の0点を湿球温度に移す（気温と湿度が消える）。
+- **3.** 曲線を直線で近似し、蒸発の出口の開き具合を両替レート $\gamma$ で温度に直す（$\Delta/\gamma$）。
+- **4.** 一部だけ濡れた面では、乾いた部分が気温の側へ引っぱる（切片のような項）。
+- **5.** 服の通しにくさ $R_{cl}$ と直列につなぐ（通しにくさは足し算）。
+:::
+
+濡れた面（温度 $T_w$）が内側から熱流束 $q$ を受け取り、対流と蒸発で空気へ熱を出しているとします。ルイス数を1とみなすと、蒸発する水の量は $(h_c/c_p)[x_s(T_w)-x_a]$ と書けるので、熱収支は次のようになります。
+
+$$
+q=h_c(T_w-T_a)+\frac{h_cL}{c_p}\bigl[x_s(T_w)-x_a\bigr]
+$$
+
+**1. 湿球温度の式。** 内側から熱が来ない（$q=0$）とき、面は湿球温度 $T_{wb}$ で釣り合います。
+
+$$
+0=h_c(T_{wb}-T_a)+\frac{h_cL}{c_p}\bigl[x_s(T_{wb})-x_a\bigr]
+\quad\Longrightarrow\quad
+T_a-T_{wb}=\frac{L}{c_p}\bigl[x_s(T_{wb})-x_a\bigr]
+$$
+
+空気が乾いている（$x_a$ が小さい）ほど、気温と湿球温度の差が大きくなります。
+
+**2. 湿球温度を基準にする。** 熱収支の式から $q=0$ の式を引くと、$T_a$ と $x_a$ が消えます。
+
+$$
+q=h_c(T_w-T_{wb})+\frac{h_cL}{c_p}\bigl[x_s(T_w)-x_s(T_{wb})\bigr]
+$$
+
+**3. 飽和曲線を直線で近似する。** $x_s\approx0.622\,p_{sat}/p$（$p$ は大気圧）なので、飽和水蒸気圧の曲線の傾きを $\Delta=dp_{sat}/dT$ とすると、$x_s(T_w)-x_s(T_{wb})\approx(0.622\,\Delta/p)(T_w-T_{wb})$ です。代入して整理すると、
+
+$$
+q=h_c\left(1+\frac{\Delta}{\gamma}\right)(T_w-T_{wb}),
+\qquad
+\gamma=\frac{c_p\,p}{0.622\,L}\approx0.067\,\mathrm{kPa/K}
+$$
+
+が得られます。$\Delta$ は温度とともに大きくなるので、暖かいほど蒸発の寄与が大きくなります。
+
+**4. 一部だけ濡れた面。** 濡れた面積の割合を $w$ とし、乾いた部分は対流だけと考えると、
+
+$$
+q=h_c\left(1+w\frac{\Delta}{\gamma}\right)(T_w-T_{wb})-h_c(1-w)(T_a-T_{wb})
+$$
+
+です。$w=1$ なら3.の式に、$w=0$ なら乾いた面の式 $q=h_c(T_w-T_a)$ に戻ります。
+
+**5. 直列につなぐ。** センサー面から濡れた外面までの熱抵抗を $R_{cl}$ とすると $q=(T_s-T_w)/R_{cl}$ です。これと3.の式から $T_w$ を消すと、$q=(T_s-T_{wb})/(R_{cl}+1/h_{wet})$（$h_{wet}=h_c(1+\Delta/\gamma)$）となり、研究の式 $q=h(T_s-T_{wb})$ が得られます。
+
+# 参照したデータと資料 {#sec-sources .unnumbered}
+
+- **卒論原稿。** デスクトップの「卒業論文（仮）v.2」（2026年12月4日）。章・節・表の番号は v.2 のもの。
+- **解析コードと集計結果。** デスクトップの `2025ミスト服/claude_work`。集計結果は `out/`、追加解析のメモは `report/`、スクリプトの実行順は `README.md`。v.2 の7日・33回での計算し直し（`mistlib.py` の7/21・8/1 の入れ替えなど）は、12月4日の時点でまだコミットされておらず、[GitHub](https://github.com/sibyl2501/mist_research_claude) の最新は v4.4 のコミット `ab68b5d` まで。
+- **元データと作業記録。** [ミスト服研究のDrive共有フォルダ](https://drive.google.com/drive/folders/1uGeB6c54tAHIP6YLv7KO5YtUdAVIIpnz) 。元データは `01_元データ/`、実験メモは `05_実験メモ/`。12月3日のレビューの詳細は、Obsidianの「AI共有メモリ／卒業研究」に記録。
+- **12月6日の改訂。** 「数学と物理の公式一覧」に引かれたマーカーをもとに、第4章の「根本から」と「直感でつかむ」の枠、第6章と付録A〜Dの枠を足し、理解を強化してほしい節の見出しに「重点」を付けた。その数値例（放射の出入り、エンタルピーの検算、時定数の目安、3点の例など）は、「式と物理の詳しい解説」と同じくこの資料で計算した。
+- **外部資料（卒論v.2の参考文献から）。** [Stull (2011) の湿球温度近似](https://doi.org/10.1175/JAMC-D-11-0143.1)、[Alduchov と Eskridge (1996) の飽和水蒸気圧の式](https://doi.org/10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2)、[Ducharme ら (1990) の熱流束センサー誤差](https://doi.org/10.1152/jappl.1990.69.2.776)、[Farnham ら (2025) の作業服・防護服のミスト冷却実験](https://doi.org/10.3390/cleantechnol7010009)、[Havenith ら (2008)](https://doi.org/10.1152/japplphysiol.00612.2007) と [Havenith ら (2013)](https://doi.org/10.1152/japplphysiol.01271.2012) の服の蒸発冷却、[Ulpiani (2019) の屋外ミストの総説](https://doi.org/10.1016/j.apenergy.2019.113647)、[厚生労働省の改正省令の施行通知（2025）](https://www.mhlw.go.jp/content/001490909.pdf)、[環境省 まちなかの暑さ対策ガイドライン](https://www.wbgt.env.go.jp/pdf/city_gline/city_guideline_full.pdf)、[気象庁の過去の気象データ検索](https://www.data.jma.go.jp/stats/etrn/)。

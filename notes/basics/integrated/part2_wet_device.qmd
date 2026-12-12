@@ -1,0 +1,281 @@
+
+# 濡れた面の熱収支と、湿球温度の式 {#sec-wet}
+
+::: {.callout-note title="この章で答える問い（論文 2-2節(3)・2-3節・付録A-4）"}
+- 濡れた服を通る熱は、なぜ「湿球温度との差」に比例するのか。
+- 係数 $h$ には何が含まれているのか。式 (2.2) はどんな仮定の上に立っているのか。
+- 濡れ方が足りない所では、何が起きるのか。
+
+**先に結論**：濡れた面の熱収支から、湿球温度で釣り合う場合の式を引くと、気温と湿度が消えて「面の温度 − 湿球温度」だけが残る。飽和曲線を直線で近似すると、蒸発の出口は対流の $\varepsilon$ 倍になり、濡れた面から空気への熱伝達率は $h_c(1+\varepsilon)$ になる。これに服の熱抵抗 $R_{cl}$ を直列につなぐと、研究の式 $q=h(T_s-T_{wb})$ が出る。
+:::
+
+## \focus 先に全体像：5つのステップ
+
+| ステップ | やること | 出てくる式 | 一言で |
+|:--:|------------------------|------------------|------------------------------|
+| 0 | 濡れた面の熱の出入りを書く | (A.9) | 出口は対流と蒸発の2つ |
+| 1 | 内側から熱が来ないときを考える | (A.6) と同じ | 孤立した濡れた面は湿球温度で落ち着く |
+| 2 | 2つの式を引き算する | (A.10) | 温度の0点を湿球温度に移す（気温と湿度が消える） |
+| 3 | 飽和曲線を直線で近似する | (A.11) | 蒸発の出口を温度の通貨に両替（$\varepsilon$ 倍） |
+| 4 | 一部だけ濡れた面を考える | (A.12) | 乾いた部分が気温の側へ引っぱる |
+| 5 | 服の熱抵抗と直列につなぐ | (2.2) | 通しにくさは足し算 |
+
+: 湿球温度の式が出るまでの5つのステップ {#tbl-steps tbl-colwidths="[8,30,14,48]"}
+
+## 蒸発の速さをどう書くか：ルイスの関係 {#sec-lewis}
+
+対流で運ばれる熱は $h_c(T_w-T_a)$ でした。これを次のように書き直します。
+
+$$
+h_c\,(T_w-T_a)=\underbrace{\frac{h_c}{c_p}}_{M}\,\bigl(c_pT_w-c_pT_a\bigr)
+$$
+
+$c_pT$ は「空気1 kg がもつ顕熱の濃さ」なので、$M=h_c/c_p$［kg/(m²s)］は「表面と外の空気が、毎秒1 m² あたり何 kg ぶん入れ替わっているか」と読めます（$h_c=10$ なら約0.01 kg/(m²s)）。水蒸気も同じ境界層を、分子の動きで横切ります。空気の中で熱が広がる速さと水蒸気が広がる速さの比（ルイス数）はほぼ1なので、**水蒸気も同じ $M$ で運ばれる**と考えられます。すると蒸発する水の量は $M\{x_s(T_w)-x_a\}$、運ばれる潜熱はその $L$ 倍です。面のすぐそばの空気は、面の温度で飽和している（$x_s(T_w)$）とします。
+
+## 濡れた面の熱収支と、孤立した濡れた面
+
+濡れた面（温度 $T_w$）が内側から $q$ を受け取り、対流と蒸発で空気へ熱を出しているとき（放射は省く）、
+
+$$
+q=h_c\,(T_w-T_a)+\frac{h_cL}{c_p}\,\{x_s(T_w)-x_a\}\tag{A.9}
+$$
+
+右辺の第1項が顕熱（対流）、第2項が蒸発の潜熱です。**内側から熱が来ない（$q=0$）**とすると、
+
+$$
+c_p\,(T_a-T_w)=L\,\{x_s(T_w)-x_a\}
+$$
+
+となり、湿球温度の定義 (A.6) と同じ式になります。つまり $T_w=T_{wb}$：**孤立した濡れた面は湿球温度まで冷えます**。これが湿球温度計の原理です。実験でも、ミストで十分に濡れた熱電対（GL820 CH9）は、湿球温度より中央値で1.68 K 高いだけの所まで下がりました（論文 4-2節(2)、§8.3）。
+
+## \focus 温度の0点を湿球温度に移す {#sec-a10}
+
+(A.9) から、$T_w=T_{wb}$ のときの式（右辺が0になる式）を引きます。
+
+$$
+\begin{aligned}
+q&=h_c(T_w-T_a)+\tfrac{h_cL}{c_p}\{x_s(T_w)-x_a\} &&\text{(A.9)}\\
+0&=h_c(T_{wb}-T_a)+\tfrac{h_cL}{c_p}\{x_s(T_{wb})-x_a\} &&\text{湿球温度で釣り合う式}\\
+\hline
+q&=h_c(T_w-T_{wb})+\tfrac{h_cL}{c_p}\{x_s(T_w)-x_s(T_{wb})\} &&\text{上から下を引いた：}T_a\text{ と }x_a\text{ が消える}
+\end{aligned}
+$$
+
+$$
+q=h_c\,(T_w-T_{wb})+\frac{h_cL}{c_p}\,\{x_s(T_w)-x_s(T_{wb})\}\tag{A.10}
+$$
+
+**気温 $T_a$ と外気の湿度 $x_a$ が消えました。** 外気の条件は、湿球温度 $T_{wb}$ を通してだけ効きます。気温と湿度が違っても湿球温度が同じなら、濡れた面の熱流束は同じです（@fig-collapse）。
+
+::: {#fig-collapse}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=left, width=7.6cm, height=5.6cm, ymin=-150, ymax=260, xmin=-16, xmax=2,
+  xlabel={気温との差 $T_w-T_a$ [K]}, ylabel={熱流束 $q$ [W/m$^2$]}]
+\addplot[line width=2.8pt, color=cteal] coordinates {(-8,-126.4) (-7,-93.12) (-6,-58.46) (-5,-22.38) (-4,15.23) (-3,54.43) (-2,95.31) (-1,138) (0,182.5) (1,229) (2,277.5)};
+\addplot[line width=1.6pt, dashed, color=camber] coordinates {(-12,-126.4) (-11,-93.12) (-10,-58.46) (-9,-22.38) (-8,15.23) (-7,54.43) (-6,95.31) (-5,138) (-4,182.5) (-3,229) (-2,277.5)};
+\addplot[line width=1.0pt, densely dotted, color=cblue] coordinates {(-16,-126.4) (-15,-93.12) (-14,-58.46) (-13,-22.38) (-12,15.23) (-11,54.43) (-10,95.31) (-9,138) (-8,182.5) (-7,229) (-6,277.5)};
+\draw[color=minksub] (axis cs:-16,0) -- (axis cs:2,0);
+\end{axis}
+\begin{axis}[mstyle, name=right, width=7.6cm, height=5.6cm, ymin=-150, ymax=260, at={(left.outer east)}, anchor=outer west, xshift=0.2cm, xmin=-4, xmax=7,
+  xlabel={湿球温度との差 $T_w-T_{wb}$ [K]}, yticklabels={}, legend style={at={(0.98,0.03)}, anchor=south east, font=\scriptsize}]
+\addplot[line width=2.8pt, color=cteal] coordinates {(-3.6,-126.4) (-2.6,-93.12) (-1.6,-58.46) (-0.6,-22.38) (0.4,15.23) (1.4,54.43) (2.4,95.31) (3.4,138) (4.4,182.5) (5.4,229) (6.4,277.5)};
+\addlegendentry{28 ℃・70 ％}
+\addplot[line width=1.6pt, dashed, color=camber] coordinates {(-3.6,-126.4) (-2.6,-93.12) (-1.6,-58.46) (-0.6,-22.38) (0.4,15.23) (1.4,54.43) (2.4,95.31) (3.4,138) (4.4,182.5) (5.4,229) (6.4,277.5)};
+\addlegendentry{32 ℃・50 ％}
+\addplot[line width=1.0pt, densely dotted, color=cblue] coordinates {(-3.6,-126.4) (-2.6,-93.12) (-1.6,-58.46) (-0.6,-22.38) (0.4,15.23) (1.4,54.43) (2.4,95.31) (3.4,138) (4.4,182.5) (5.4,229) (6.4,277.5)};
+\addlegendentry{36 ℃・36 ％}
+\draw[color=minksub] (axis cs:-4,0) -- (axis cs:7,0);
+\end{axis}
+\end{tikzpicture}
+```
+
+湿球温度がほぼ同じ（約23.6 ℃）3つの空気での、濡れた面の熱流束（式 (A.9) で $h_c=10$ としてこのノートで計算）。左：気温との差で見ると、空気ごとに別の線になる。右：湿球温度との差で見ると、3本が重なる。
+:::
+
+## 曲線を直線で近似する：$h_c(1+\varepsilon)$ の誕生 {#sec-a11}
+
+(A.10) の第2項は、まだ絶対湿度の差です。$x_s\approx0.622\,p_{sat}/p$ とし、飽和水蒸気圧の曲線を直線で近似します（傾き $s$）。
+
+$$
+\begin{aligned}
+x_s(T_w)-x_s(T_{wb})&\approx\frac{0.622}{p}\{p_{sat}(T_w)-p_{sat}(T_{wb})\}\approx\frac{0.622\,s}{p}\,(T_w-T_{wb}) &&\text{一次近似（§2.5）}\\
+\frac{h_cL}{c_p}\cdot\frac{0.622\,s}{p}&=h_c\cdot\frac{s}{c_pp/(0.622L)}=h_c\,\frac{s}{\gamma}=h_c\,\varepsilon &&\gamma\text{ の定義（§4.5）}
+\end{aligned}
+$$
+
+$$
+q=h_c\,(1+\varepsilon)\,(T_w-T_{wb}),\qquad \varepsilon=\frac{s}{\gamma},\qquad \gamma=\frac{c_p\,p}{0.622\,L}\tag{A.11}
+$$
+
+濡れた面から空気への熱伝達率は $h_c(1+\varepsilon)$ で、顕熱だけの $h_c$ の $1+\varepsilon$ 倍です。**熱を押し出す温度差の相手が湿球温度になり、しかも熱が伝わりやすくなる**、という論文 2-2節(3) の2つの要点が、この1本の式に入っています。
+
+この近似は、面全体が濡れていて水が足りていること、ルイス数を1とみなせること、放射と日射が小さいこと、$T_w-T_{wb}$ が小さく飽和曲線を直線とみなせることを前提にしています（論文 A-4節）。
+
+::: {.callout-warning title="直線で近似したことの誤差（説明用の計算）"}
+曲線は上に曲がっているので、湿球温度での接線を使うと差を小さく見積もります（@fig-psat）。$T_{wb}=24$ ℃・$T_w=30$ ℃では接線で約15 ％小さく、2点の中間（27 ℃）の傾きなら0.3 ％しか違いません。また $x_s=0.622p_{sat}/(p-p_{sat})$ の分母の $p_{sat}$ を省くと、約7 ％小さくなります。論文の $\varepsilon$ は湿球温度での値です（表A.1）。$h$ はデータから決めるので、こうした近似の誤差は $h$ の値に吸収されます。
+:::
+
+::: {#fig-psat}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11cm, height=5.4cm, xmin=14, xmax=34, ymin=1.4, ymax=5.6,
+  xlabel={温度 $T$ [℃]}, ylabel={飽和水蒸気圧 $p_{sat}$ [kPa]},
+  legend style={at={(0.02,0.98)}, anchor=north west}]
+\addplot[domain=14:34, samples=80, line width=1.4pt, color=mteal] {0.61094*exp(17.625*x/(x+243.04))};
+\addlegendentry{飽和水蒸気圧の曲線}
+\addplot[domain=19:33.5, samples=2, dashed, line width=0.9pt, color=mamber] {2.9781+0.17890*(x-24)};
+\addlegendentry{$T_{wb}$ での接線（傾き 0.179）：6 K 先で15 ％小さい}
+\addplot[domain=19:33.5, samples=2, densely dotted, line width=1.2pt, color=mblue] {2.9781+0.20976*(x-24)};
+\addlegendentry{2点を結ぶ直線（傾き 0.210）≈ 中間27 ℃の接線}
+\addplot[only marks, mark=*, mark size=2.2pt, color=mink, forget plot] coordinates {(24,2.9781) (30,4.2368)};
+\node[anchor=north west, font=\footnotesize] at (axis cs:24.2,2.9) {$T_{wb}=24$ ℃};
+\node[anchor=south east, font=\footnotesize] at (axis cs:29.8,4.3) {$T_w=30$ ℃};
+\end{axis}
+\end{tikzpicture}
+```
+
+飽和水蒸気圧の曲線と、直線による近似（説明用の温度）。
+:::
+
+## 一部だけ濡れた面 {#sec-partial}
+
+濡れた面積の割合を $w$ とします。濡れた部分は (A.11)、乾いた部分は対流だけ（$h_c(T_w-T_a)=h_c(T_w-T_{wb})-h_c(T_a-T_{wb})$）なので、面積で重みを付けて足すと、
+
+$$
+\begin{aligned}
+q&=w\,h_c(1+\varepsilon)(T_w-T_{wb})+(1-w)\bigl\{h_c(T_w-T_{wb})-h_c(T_a-T_{wb})\bigr\}\\
+&=h_c\,(1+w\,\varepsilon)\,(T_w-T_{wb})-h_c\,(1-w)\,(T_a-T_{wb})
+\end{aligned}\tag{A.12}
+$$
+
+第2項は、乾いた部分が気温の側へ引っぱる効果です。$w=1$ なら (A.11) に、$w=0$ なら乾いた面の式 $q=h_c(T_w-T_a)$ に戻ります。$T_w-T_{wb}$ に対して見ると、**濡れ方が減るほど傾きが小さくなり、負の切片が現れます**（@fig-partial）。ミストがあまり当たらない後側で、湿球温度だけでは熱流束を表しにくく、切片を許した式やミスト内の気温の式の方が合ったこと（§8.6、§11.2）は、この形と合います。
+
+::: {#fig-partial}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=10cm, height=5.4cm, xmin=0, xmax=8, ymin=-100, ymax=300,
+  xlabel={$T_w-T_{wb}$ [K]}, ylabel={熱流束 $q$ [W/m$^2$]},
+  legend style={at={(0.02,0.98)}, anchor=north west}]
+\addplot[line width=1.3pt, color=cteal, domain=0:8, samples=2] {36.2*x};
+\addlegendentry{$w=1$（傾き 36.2、切片 0）}
+\addplot[line width=1.3pt, dashed, color=camber, domain=0:8, samples=2] {23.1*x-42};
+\addlegendentry{$w=0.5$（傾き 23.1、切片 $-42$）}
+\addplot[line width=1.3pt, densely dotted, color=cblue, domain=0:8, samples=2] {10*x-84};
+\addlegendentry{$w=0$（傾き 10、切片 $-84$）}
+\addplot[only marks, mark=*, mark size=2pt, color=mink] coordinates {(0,0) (0,-42) (0,-84)};
+\draw[color=minksub] (axis cs:0,0) -- (axis cs:8,0);
+\end{axis}
+\end{tikzpicture}
+```
+
+一部だけ濡れた面の熱流束（説明用の条件：$h_c=10$、$\varepsilon=2.62$、$T_a-T_{wb}=8.4$ K）。乾いた部分が増えるほど傾きが小さくなり、切片が下がる。
+:::
+
+## 服の熱抵抗と直列につなぐ：研究の式 {#sec-series}
+
+センサー面から濡れた外面までは、服の伝導です。服の熱容量を無視すると、2つの式が同じ $q$ でつながります。
+
+$$
+\begin{aligned}
+T_s-T_w&=q\,R_{cl} &&\text{服の中の伝導 (A.2)}\\
+T_w-T_{wb}&=\frac{q}{h_c(1+\varepsilon)} &&\text{濡れた外面から空気へ (A.11)}\\
+T_s-T_{wb}&=q\left[R_{cl}+\frac{1}{h_c(1+\varepsilon)}\right] &&\text{2行を足して }T_w\text{ を消した（通しにくさの足し算）}
+\end{aligned}
+$$
+
+$$
+q=h\,(T_s-T_{wb}),\qquad h=\frac{1}{R_{cl}+1/\{h_c\,(1+\varepsilon)\}}\tag{2.2}
+$$
+
+これが論文の「湿球温度の式」です。$h$ には、服の熱抵抗、風の強さ（$h_c$）、蒸発の強さ（$\varepsilon$）、濡れ方がまとめて入っているので、ミストの当たり方で位置ごとに違うと予想されます。論文では $h$ を測定データから求めます（§7.9）。熱抵抗を横軸にとると、温度は傾き $-q$ の直線で階段状に落ちます（@fig-stair）。
+
+::: {#fig-stair}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11cm, height=5.6cm, xmin=0, xmax=0.115, ymin=22, ymax=37, clip=false,
+  xlabel={容器側から数えた熱抵抗の合計 [m$^2$K/W]}, ylabel={温度 [℃]},
+  xtick={0,0.03,0.08,0.1076}, xticklabels={0,0.030,0.080,0.108},
+  scaled x ticks=false]
+\fill[mamber!12] (axis cs:0,22) rectangle (axis cs:0.03,37);
+\fill[gray!14] (axis cs:0.03,22) rectangle (axis cs:0.08,37);
+\fill[cblue!10] (axis cs:0.08,22) rectangle (axis cs:0.1076,37);
+\node[font=\scriptsize, anchor=north] at (axis cs:0.015,36.9) {容器側 $R_{in}$};
+\node[font=\scriptsize, anchor=north] at (axis cs:0.055,36.9) {服 $R_{cl}=0.050$};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:0.0938,36.9) {外面→空気\\$1/\{h_c(1+\varepsilon)\}$};
+\addplot[line width=1.5pt, color=cteal, mark=*, mark size=2.4pt, mark options={fill=cteal}] coordinates {(0,32.46) (0.03,30) (0.08,25.90) (0.1076,23.63)};
+\node[font=\scriptsize, anchor=south west] at (axis cs:0.001,32.56) {$T_{in}=32.5$};
+\node[font=\scriptsize, anchor=north east] at (axis cs:0.0285,29.9) {$T_s=30$};
+\node[font=\scriptsize, anchor=north east] at (axis cs:0.0785,25.80) {$T_w=25.9$};
+\node[font=\scriptsize, anchor=north east] at (axis cs:0.1076,23.48) {$T_{wb}=23.6$};
+\draw[dotted, color=minksub] (axis cs:0,32.46) -- (axis cs:0.03,32.46);
+\draw[dotted, color=minksub] (axis cs:0.03,30) -- (axis cs:0.08,30);
+\draw[dotted, color=minksub] (axis cs:0.08,25.90) -- (axis cs:0.1076,25.90);
+\draw[<->, color=mink] (axis cs:0.0293,32.46) -- (axis cs:0.0293,30.05) node[midway, right, font=\scriptsize] {2.5 K};
+\draw[<->, color=mink] (axis cs:0.0793,30) -- (axis cs:0.0793,25.95) node[midway, right, font=\scriptsize] {4.1 K};
+\draw[<->, color=mink] (axis cs:0.1069,25.90) -- (axis cs:0.1069,23.68) node[midway, right, font=\scriptsize] {2.3 K};
+\end{axis}
+\end{tikzpicture}
+```
+
+直列の熱抵抗と温度の落ち方（説明用の条件：$R_{in}=0.030$、$R_{cl}=0.050$、$h_c=10$、$\varepsilon=2.62$、$q=82$ W/m²）。温度は熱抵抗の大きい服の中で最も大きく落ちる。
+:::
+
+::: {.callout-tip title="数値で確かめる：$h$ の大きさと、何が $h$ を決めるか（説明用の値）"}
+$h_c=10$、$\varepsilon=2.62$ なら $h_c(1+\varepsilon)=36.2$、その逆数は0.028。$R_{cl}=0.05$ と足して0.078、$h=1/0.078\approx12.9$ W/(m²K) です。
+
+- 風を強めて $h_c$ を2倍：$1/(0.05+0.014)\approx15.7$（約2割増）。
+- 服の熱抵抗 $R_{cl}$ を半分：$1/(0.025+0.028)\approx19.0$（約5割増）。
+
+全体の熱抵抗の約3分の2が服なので、風で縮むのは残りの3分の1だけです。§9.3 で、実測の $h\approx13$ をこの考え方で分解します。
+:::
+
+## 式 (2.2) の4つの仮定と、崩れたときに起きること {#sec-assumptions}
+
+| 論文の仮定（2-3節） | 崩れるとどうなるか | 論文で確かめた所・限界 |
+|------------------------|------------------------|------------------------|
+| 1. 服の外側が十分に濡れていて、蒸発する水が足りている | (A.12) の形になり、傾きが下がって切片が出る | 後側は $h=2.7$〜3.5 で、2つの式の優劣は決まらなかった（§8.6） |
+| 2. 服の熱容量は小さく、服の中は各時刻で定常 | 噴霧開始直後は濡れ方も温度も落ち着いていない | $h$ の区間を開始2分後からにした。1分後・3分後からでも $h$ は12.7・13.0（§10.6） |
+| 3. 服の近くの空気は、ミストで冷えていても外気と同じ湿球温度を持つ | 基準の温度がずれる | ミスト内と外気の湿球温度の差は平均 +0.29 K（§8.3） |
+| 4. 放射と日射は $h$ と誤差に含める | 日射の強い日に $h$ が小さく見える | 後側は日射を足すと $R^2$ が0.34 → 0.79。前側は変わらない（§11.4） |
+
+: 式 (2.2) の仮定 {#tbl-assume tbl-colwidths="[32,30,38]"}
+
+## \focus 2つの式は噴霧中に逆の予測をする {#sec-predict}
+
+気温の式では、服の内側が気温より冷たい（$T_s<T_a$）と、熱は外から入ってくる（$q<0$）はずです。湿球温度の式では、$T_s$ が気温より低くても、湿球温度より高ければ熱は外へ流れます（$q>0$）。@fig-question（§1.1）の数直線がこの違いです。
+
+**気温より冷たい面から、なぜ熱が出ていけるのか。** 濡れた外面が気温より冷たいと、空気からも対流で熱をもらいます。それでも、蒸発がそれ以上の熱を運び出します（@fig-budget）。熱の収支で見れば、出口は蒸発、入口は「容器側からの $q$」と「空気からの対流」の2つです。
+
+::: {#fig-budget}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\fill[cteal] (0,0.8) rectangle (4.930,1.45);
+\fill[cblue] (5.000,0.8) rectangle (8.526,1.45);
+\fill[camber] (0,0) rectangle (8.526,0.65);
+\node[text=white] at (2.465,1.125) {容器側から $q$：85};
+\node[text=white] at (6.758,1.125) {空気から（対流）：62};
+\node[text=white] at (4.263,0.325) {蒸発で出ていく：147};
+\node[anchor=east] at (-0.15,1.125) {濡れた外面に入る熱};
+\node[anchor=east] at (-0.15,0.325) {濡れた外面から出る熱};
+\draw[color=minksub] (0,-0.1) -- (0,1.55);
+\foreach \v in {0,50,100,150} {\draw[color=minksub] (\v*0.058,-0.1) -- (\v*0.058,-0.18); \node[anchor=north, font=\scriptsize] at (\v*0.058,-0.18) {\v};}
+\node[anchor=north, font=\scriptsize] at (4.350,-0.5) {熱流束 [W/m$^2$]};
+\end{tikzpicture}
+```
+
+気温より冷たい濡れた外面の熱の出入り（説明用の条件：気温32 ℃・湿度50 ％、$h_c=10$、外面25.8 ℃。このノートで計算）。入る熱の合計と出る熱は等しい。
+:::
+
+**切片として見ると。** 湿球温度の式を、気温との差で書き直すと次のようになります。
+
+$$
+q=h\,(T_s-T_{wb})=h\,(T_s-T_a)+h\,(T_a-T_{wb})
+$$
+
+つまり湿球温度の式は、「気温の式」に一定の項 $h(T_a-T_{wb})$ を足したものです。実験日には $T_a-T_{wb}=7.2$〜13.0 K だったので、$h=12.9$ ならこの項は約93〜168 W/m² になります。原点を通る気温の式は、この大きな項を表せません。§8.6 で、気温の式の $R^2$ が大きく負になった理由がこれです。

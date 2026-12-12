@@ -1,0 +1,4 @@
+# 実験写真（キャンパスが写る）を含むものは公開リポジトリに入れない
+src/v25user.docx
+src/media/*.jpg
+out/

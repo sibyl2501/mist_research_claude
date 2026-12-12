@@ -6,3 +6,15 @@ thesis/_book/
 thesis/.quarto/
 thesis/_fig/
 thesis/index_files/
+
+# 文書を組み立てるときに出るもの（元の原稿から作り直せる）
+thesis/v3/out/
+thesis/v4/out/
+notes/**/render*/
+notes/**/sheets*/
+notes/slides_equations/x/
+*.log
+
+# 卒論 v3・v4 の素材（実験写真と、名前の入った Word の卒論）。v4 の src は v3/src へのリンク
+thesis/v3/src/
+thesis/v4/src

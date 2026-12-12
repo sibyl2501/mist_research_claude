@@ -1,0 +1,271 @@
+
+# 考察：結果から何が言えるか {#sec-discussion}
+
+::: {.callout-note title="この章で答える問い（論文 第5章）"}
+- なぜ「湿球温度」と言えるのか。その主張はどこまで強いのか（§9.1）。
+- 天気予報の気温と湿度から、ミストの効果をどう見積もるか（§9.2）。
+- $h\approx13$ は物理的にありうる大きさか。既往研究とどう比べるか（§9.3）。
+- ミストファンの運転と、服の素材について何が言えるか（§9.4・§9.5）。
+- 模擬装置の測定値を、どう読めばよいか（§9.6）。
+:::
+
+## なぜ湿球温度なのか：3つの証拠と2つの限界 {#sec-why-wb}
+
+::: {#fig-evidence}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  ev/.style={draw=mteal, line width=.8pt, fill=mtint, rounded corners=2pt, text width=4.75cm, align=left, inner sep=5pt, minimum height=2.45cm},
+  lim/.style={draw=mamber, line width=.8pt, fill=mamber!8, rounded corners=2pt, text width=7.3cm, align=left, inner sep=5pt}]
+\node[ev] (e1) at (0,0) {\textbf{\textcolor{mteal}{① 空気の側}}\\ミストを浴びた空気は、気温が中央値6.5 K 下がっても、湿球温度は外気と同じ（差 平均 $+0.29$ K）。ミストは空気を湿球温度より下には冷やせない。\hfill§8.3 (a)};
+\node[ev] (e2) at (5.45,0) {\textbf{\textcolor{mteal}{② 濡れた面の側}}\\十分に濡れた熱電対は、ミストを浴びた空気よりさらに低い、湿球温度付近まで下がる（湿球温度より中央値 $+1.68$ K）。\hfill§8.3 (b)};
+\node[ev] (e3) at (10.9,0) {\textbf{\textcolor{mteal}{③ 熱流束の側}}\\服の内側が気温より冷たくても熱は外へ（41/132系列、平均125 W/m$^2$）。前側の1日抜きの予測は7日すべてで湿球温度の式が上（容器Aだけでは5日）。\hfill§8.4・§8.6};
+\node[draw=mink, line width=1pt, fill=white, rounded corners=2pt, text width=12.4cm, align=center, inner sep=6pt] (c) at (5.45,-2.55) {\textbf{この実験条件では、外気温より湿球温度を基準にした式の方が、別の日の熱流束をよく予測した}\\[1pt]{\scriptsize 濡れた面の熱収支（§5）から予想されるとおり。ミストの効果を「気温が何度下がったか」だけで評価するのは不十分}};
+\foreach \e in {e1,e2,e3} {\draw[->, line width=1pt, color=mteal] (\e.south) -- (\e.south |- c.north);}
+\node[lim] (l1) at (2.55,-4.55) {\textbf{\textcolor{mamber}{限界1：③は湿球温度の式を唯一の式として選ばない}}\\$T_s<T_a$ でも熱が出ることは、服の近くの空気が冷えていても起こる。ミスト内の気温の式と区別できない（$R^2$ 0.36 と 0.37）。蒸発の直接の手がかりは②だけ。\hfill§8.4};
+\node[lim] (l2) at (10.35,-4.55) {\textbf{\textcolor{mamber}{限界2：見分ける情報は7日の日ごとの違いだけ}}\\湿球温度は1日の中でほとんど変わらない（日の中は2 ％）。$h\approx13$ は7日の日平均どうしの傾きで決まり、風・日射・設置の日ごとの違いと分けきれない。\hfill§8.7};
+\draw[->, line width=.9pt, color=mamber, dashed] (l1.north) -- (l1.north |- c.south);
+\draw[->, line width=.9pt, color=mamber, dashed] (l2.north) -- (l2.north |- c.south);
+\end{tikzpicture}
+```
+
+論文 5-1節の論理の組み立て。3つの方向の証拠（緑）が結論を支え、2つの限界（茶）が結論の言い方を「この条件では、別の日をよく予測した」に限定している。
+:::
+
+3つの証拠は、§5 で導いた濡れた面の熱収支から予想されるとおりです。**同じ気温の低下でも、湿球温度が高い日には、濡れた服の表面はあまり冷えません**。だから、ミストの効果を「気温が何度下がったか」だけで評価するのは不十分です。
+
+一方、2つの限界のために、論文の結論は「湿球温度で**決まる**」ではなく、「この実験条件では、外気温より湿球温度を基準にした式の方が、**別の日の熱流束をよく予測した**」という形になっています。限界1は服の外表面の温度を測ること、限界2は同じ日の中で湿度だけを変える実験で、それぞれ解消できます（§12.2）。
+
+## 早見表：気温と湿度から熱流束を見積もる {#sec-quick}
+
+服の内側の温度を34 ℃、よく当たる位置の $h$ を12.9 W/(m²K) として、湿球温度の式 $q=12.9\,(34-T_{wb})$ に、Stull の式 (A.7) で求めた湿球温度を入れると、天気予報の気温と湿度から噴霧中の熱流束を見積もれます（論文 図5.1）。
+
+::: {#fig-quick}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\node[font=\scriptsize, anchor=east] at (-0.1,-0.280) {80 ％};
+\definecolor{hq00}{HTML}{96AECC}\fill[hq00] (0.000,0.000) rectangle (1.080,-0.560);\node[font=\scriptsize, text=mink] at (0.540,-0.280) {113};
+\definecolor{hq01}{HTML}{A1B6D2}\fill[hq01] (1.120,0.000) rectangle (2.200,-0.560);\node[font=\scriptsize, text=mink] at (1.660,-0.280) {101};
+\definecolor{hq02}{HTML}{ACBFD7}\fill[hq02] (2.240,0.000) rectangle (3.320,-0.560);\node[font=\scriptsize, text=mink] at (2.780,-0.280) {89};
+\definecolor{hq03}{HTML}{B7C8DD}\fill[hq03] (3.360,0.000) rectangle (4.440,-0.560);\node[font=\scriptsize, text=mink] at (3.900,-0.280) {76};
+\definecolor{hq04}{HTML}{C2D1E3}\fill[hq04] (4.480,0.000) rectangle (5.560,-0.560);\node[font=\scriptsize, text=mink] at (5.020,-0.280) {64};
+\definecolor{hq05}{HTML}{CDD9E9}\fill[hq05] (5.600,0.000) rectangle (6.680,-0.560);\node[font=\scriptsize, text=mink] at (6.140,-0.280) {51};
+\definecolor{hq06}{HTML}{D8E2EF}\fill[hq06] (6.720,0.000) rectangle (7.800,-0.560);\node[font=\scriptsize, text=mink] at (7.260,-0.280) {39};
+\definecolor{hq07}{HTML}{E3EBF5}\fill[hq07] (7.840,0.000) rectangle (8.920,-0.560);\node[font=\scriptsize, text=mink] at (8.380,-0.280) {27};
+\definecolor{hq08}{HTML}{EEF4FB}\fill[hq08] (8.960,0.000) rectangle (10.040,-0.560);\node[font=\scriptsize, text=mink] at (9.500,-0.280) {14};
+\node[font=\scriptsize, anchor=east] at (-0.1,-0.880) {70 ％};
+\definecolor{hq10}{HTML}{86A0C3}\fill[hq10] (0.000,-0.600) rectangle (1.080,-1.160);\node[font=\scriptsize, text=white] at (0.540,-0.880) {132};
+\definecolor{hq11}{HTML}{90A9C8}\fill[hq11] (1.120,-0.600) rectangle (2.200,-1.160);\node[font=\scriptsize, text=mink] at (1.660,-0.880) {120};
+\definecolor{hq12}{HTML}{9BB1CE}\fill[hq12] (2.240,-0.600) rectangle (3.320,-1.160);\node[font=\scriptsize, text=mink] at (2.780,-0.880) {108};
+\definecolor{hq13}{HTML}{A5BAD4}\fill[hq13] (3.360,-0.600) rectangle (4.440,-1.160);\node[font=\scriptsize, text=mink] at (3.900,-0.880) {96};
+\definecolor{hq14}{HTML}{B0C2D9}\fill[hq14] (4.480,-0.600) rectangle (5.560,-1.160);\node[font=\scriptsize, text=mink] at (5.020,-0.880) {84};
+\definecolor{hq15}{HTML}{BBCBDF}\fill[hq15] (5.600,-0.600) rectangle (6.680,-1.160);\node[font=\scriptsize, text=mink] at (6.140,-0.880) {72};
+\definecolor{hq16}{HTML}{C5D3E5}\fill[hq16] (6.720,-0.600) rectangle (7.800,-1.160);\node[font=\scriptsize, text=mink] at (7.260,-0.880) {60};
+\definecolor{hq17}{HTML}{D0DCEB}\fill[hq17] (7.840,-0.600) rectangle (8.920,-1.160);\node[font=\scriptsize, text=mink] at (8.380,-0.880) {48};
+\definecolor{hq18}{HTML}{DAE4F0}\fill[hq18] (8.960,-0.600) rectangle (10.040,-1.160);\node[font=\scriptsize, text=mink] at (9.500,-0.880) {36};
+\node[font=\scriptsize, anchor=east] at (-0.1,-1.480) {60 ％};
+\definecolor{hq20}{HTML}{7492B9}\fill[hq20] (0.000,-1.200) rectangle (1.080,-1.760);\node[font=\scriptsize, text=white] at (0.540,-1.480) {152};
+\definecolor{hq21}{HTML}{7E9ABF}\fill[hq21] (1.120,-1.200) rectangle (2.200,-1.760);\node[font=\scriptsize, text=white] at (1.660,-1.480) {141};
+\definecolor{hq22}{HTML}{89A2C4}\fill[hq22] (2.240,-1.200) rectangle (3.320,-1.760);\node[font=\scriptsize, text=white] at (2.780,-1.480) {129};
+\definecolor{hq23}{HTML}{93ABCA}\fill[hq23] (3.360,-1.200) rectangle (4.440,-1.760);\node[font=\scriptsize, text=mink] at (3.900,-1.480) {117};
+\definecolor{hq24}{HTML}{9DB3CF}\fill[hq24] (4.480,-1.200) rectangle (5.560,-1.760);\node[font=\scriptsize, text=mink] at (5.020,-1.480) {106};
+\definecolor{hq25}{HTML}{A7BBD5}\fill[hq25] (5.600,-1.200) rectangle (6.680,-1.760);\node[font=\scriptsize, text=mink] at (6.140,-1.480) {94};
+\definecolor{hq26}{HTML}{B1C3DA}\fill[hq26] (6.720,-1.200) rectangle (7.800,-1.760);\node[font=\scriptsize, text=mink] at (7.260,-1.480) {83};
+\definecolor{hq27}{HTML}{BCCCE0}\fill[hq27] (7.840,-1.200) rectangle (8.920,-1.760);\node[font=\scriptsize, text=mink] at (8.380,-1.480) {71};
+\definecolor{hq28}{HTML}{C6D4E5}\fill[hq28] (8.960,-1.200) rectangle (10.040,-1.760);\node[font=\scriptsize, text=mink] at (9.500,-1.480) {60};
+\node[font=\scriptsize, anchor=east] at (-0.1,-2.080) {50 ％};
+\definecolor{hq30}{HTML}{6283AF}\fill[hq30] (0.000,-1.800) rectangle (1.080,-2.360);\node[font=\scriptsize, text=white] at (0.540,-2.080) {173};
+\definecolor{hq31}{HTML}{6B8BB4}\fill[hq31] (1.120,-1.800) rectangle (2.200,-2.360);\node[font=\scriptsize, text=white] at (1.660,-2.080) {162};
+\definecolor{hq32}{HTML}{7593BA}\fill[hq32] (2.240,-1.800) rectangle (3.320,-2.360);\node[font=\scriptsize, text=white] at (2.780,-2.080) {151};
+\definecolor{hq33}{HTML}{7F9BBF}\fill[hq33] (3.360,-1.800) rectangle (4.440,-2.360);\node[font=\scriptsize, text=white] at (3.900,-2.080) {140};
+\definecolor{hq34}{HTML}{89A3C4}\fill[hq34] (4.480,-1.800) rectangle (5.560,-2.360);\node[font=\scriptsize, text=white] at (5.020,-2.080) {129};
+\definecolor{hq35}{HTML}{93AACA}\fill[hq35] (5.600,-1.800) rectangle (6.680,-2.360);\node[font=\scriptsize, text=mink] at (6.140,-2.080) {118};
+\definecolor{hq36}{HTML}{9CB2CF}\fill[hq36] (6.720,-1.800) rectangle (7.800,-2.360);\node[font=\scriptsize, text=mink] at (7.260,-2.080) {107};
+\definecolor{hq37}{HTML}{A6BAD4}\fill[hq37] (7.840,-1.800) rectangle (8.920,-2.360);\node[font=\scriptsize, text=mink] at (8.380,-2.080) {96};
+\definecolor{hq38}{HTML}{B0C2D9}\fill[hq38] (8.960,-1.800) rectangle (10.040,-2.360);\node[font=\scriptsize, text=mink] at (9.500,-2.080) {84};
+\node[font=\scriptsize, anchor=east] at (-0.1,-2.680) {40 ％};
+\definecolor{hq40}{HTML}{4E73A4}\fill[hq40] (0.000,-2.400) rectangle (1.080,-2.960);\node[font=\scriptsize, text=white] at (0.540,-2.680) {196};
+\definecolor{hq41}{HTML}{577BA9}\fill[hq41] (1.120,-2.400) rectangle (2.200,-2.960);\node[font=\scriptsize, text=white] at (1.660,-2.680) {185};
+\definecolor{hq42}{HTML}{6082AE}\fill[hq42] (2.240,-2.400) rectangle (3.320,-2.960);\node[font=\scriptsize, text=white] at (2.780,-2.680) {175};
+\definecolor{hq43}{HTML}{6989B3}\fill[hq43] (3.360,-2.400) rectangle (4.440,-2.960);\node[font=\scriptsize, text=white] at (3.900,-2.680) {164};
+\definecolor{hq44}{HTML}{7391B8}\fill[hq44] (4.480,-2.400) rectangle (5.560,-2.960);\node[font=\scriptsize, text=white] at (5.020,-2.680) {154};
+\definecolor{hq45}{HTML}{7C98BD}\fill[hq45] (5.600,-2.400) rectangle (6.680,-2.960);\node[font=\scriptsize, text=white] at (6.140,-2.680) {143};
+\definecolor{hq46}{HTML}{85A0C2}\fill[hq46] (6.720,-2.400) rectangle (7.800,-2.960);\node[font=\scriptsize, text=white] at (7.260,-2.680) {133};
+\definecolor{hq47}{HTML}{8EA7C7}\fill[hq47] (7.840,-2.400) rectangle (8.920,-2.960);\node[font=\scriptsize, text=mink] at (8.380,-2.680) {122};
+\definecolor{hq48}{HTML}{98AFCC}\fill[hq48] (8.960,-2.400) rectangle (10.040,-2.960);\node[font=\scriptsize, text=mink] at (9.500,-2.680) {112};
+\node[font=\scriptsize, anchor=east] at (-0.1,-3.280) {30 ％};
+\definecolor{hq50}{HTML}{376198}\fill[hq50] (0.000,-3.000) rectangle (1.080,-3.560);\node[font=\scriptsize, text=white] at (0.540,-3.280) {221};
+\definecolor{hq51}{HTML}{40689D}\fill[hq51] (1.120,-3.000) rectangle (2.200,-3.560);\node[font=\scriptsize, text=white] at (1.660,-3.280) {211};
+\definecolor{hq52}{HTML}{496FA2}\fill[hq52] (2.240,-3.000) rectangle (3.320,-3.560);\node[font=\scriptsize, text=white] at (2.780,-3.280) {202};
+\definecolor{hq53}{HTML}{5176A6}\fill[hq53] (3.360,-3.000) rectangle (4.440,-3.560);\node[font=\scriptsize, text=white] at (3.900,-3.280) {192};
+\definecolor{hq54}{HTML}{5A7DAB}\fill[hq54] (4.480,-3.000) rectangle (5.560,-3.560);\node[font=\scriptsize, text=white] at (5.020,-3.280) {182};
+\definecolor{hq55}{HTML}{6284AF}\fill[hq55] (5.600,-3.000) rectangle (6.680,-3.560);\node[font=\scriptsize, text=white] at (6.140,-3.280) {172};
+\definecolor{hq56}{HTML}{6B8BB4}\fill[hq56] (6.720,-3.000) rectangle (7.800,-3.560);\node[font=\scriptsize, text=white] at (7.260,-3.280) {163};
+\definecolor{hq57}{HTML}{7392B9}\fill[hq57] (7.840,-3.000) rectangle (8.920,-3.560);\node[font=\scriptsize, text=white] at (8.380,-3.280) {153};
+\definecolor{hq58}{HTML}{7C98BD}\fill[hq58] (8.960,-3.000) rectangle (10.040,-3.560);\node[font=\scriptsize, text=white] at (9.500,-3.280) {143};
+\node[font=\scriptsize, anchor=east] at (-0.1,-3.880) {20 ％};
+\definecolor{hq60}{HTML}{1D4C8A}\fill[hq60] (0.000,-3.600) rectangle (1.080,-4.160);\node[font=\scriptsize, text=white] at (0.540,-3.880) {251};
+\definecolor{hq61}{HTML}{25528E}\fill[hq61] (1.120,-3.600) rectangle (2.200,-4.160);\node[font=\scriptsize, text=white] at (1.660,-3.880) {242};
+\definecolor{hq62}{HTML}{2C5892}\fill[hq62] (2.240,-3.600) rectangle (3.320,-4.160);\node[font=\scriptsize, text=white] at (2.780,-3.880) {233};
+\definecolor{hq63}{HTML}{345F97}\fill[hq63] (3.360,-3.600) rectangle (4.440,-4.160);\node[font=\scriptsize, text=white] at (3.900,-3.880) {225};
+\definecolor{hq64}{HTML}{3C659B}\fill[hq64] (4.480,-3.600) rectangle (5.560,-4.160);\node[font=\scriptsize, text=white] at (5.020,-3.880) {216};
+\definecolor{hq65}{HTML}{446B9F}\fill[hq65] (5.600,-3.600) rectangle (6.680,-4.160);\node[font=\scriptsize, text=white] at (6.140,-3.880) {207};
+\definecolor{hq66}{HTML}{4B71A3}\fill[hq66] (6.720,-3.600) rectangle (7.800,-4.160);\node[font=\scriptsize, text=white] at (7.260,-3.880) {198};
+\definecolor{hq67}{HTML}{5378A7}\fill[hq67] (7.840,-3.600) rectangle (8.920,-4.160);\node[font=\scriptsize, text=white] at (8.380,-3.880) {190};
+\definecolor{hq68}{HTML}{5B7EAB}\fill[hq68] (8.960,-3.600) rectangle (10.040,-4.160);\node[font=\scriptsize, text=white] at (9.500,-3.880) {181};
+\node[font=\scriptsize] at (0.540,0.22) {28};
+\node[font=\scriptsize] at (1.660,0.22) {29};
+\node[font=\scriptsize] at (2.780,0.22) {30};
+\node[font=\scriptsize] at (3.900,0.22) {31};
+\node[font=\scriptsize] at (5.020,0.22) {32};
+\node[font=\scriptsize] at (6.140,0.22) {33};
+\node[font=\scriptsize] at (7.260,0.22) {34};
+\node[font=\scriptsize] at (8.380,0.22) {35};
+\node[font=\scriptsize] at (9.500,0.22) {36};
+\node[font=\footnotesize] at (5.020,0.6) {気温 $T_a$ [℃]};
+\node[font=\footnotesize, rotate=90] at (-1.2,-2.080) {相対湿度};
+\draw[white, line width=2.2pt, opacity=.8] (0.540,-2.284) -- (0.820,-2.356) -- (1.100,-2.427) -- (1.380,-2.496) -- (1.660,-2.564) -- (1.940,-2.629) -- (2.220,-2.693) -- (2.500,-2.756) -- (2.780,-2.817) -- (3.060,-2.876) -- (3.340,-2.934) -- (3.620,-2.990) -- (3.900,-3.045) -- (4.180,-3.098) -- (4.460,-3.150) -- (4.740,-3.200) -- (5.020,-3.249) -- (5.300,-3.297) -- (5.580,-3.343) -- (5.860,-3.389) -- (6.140,-3.433) -- (6.420,-3.475) -- (6.700,-3.517) -- (6.980,-3.558) -- (7.260,-3.597) -- (7.540,-3.635) -- (7.820,-3.673) -- (8.100,-3.709) -- (8.380,-3.744) -- (8.660,-3.779) -- (8.940,-3.812) -- (9.220,-3.845) -- (9.500,-3.877);
+\draw[crose, dashed, line width=1pt] (0.540,-2.284) -- (0.820,-2.356) -- (1.100,-2.427) -- (1.380,-2.496) -- (1.660,-2.564) -- (1.940,-2.629) -- (2.220,-2.693) -- (2.500,-2.756) -- (2.780,-2.817) -- (3.060,-2.876) -- (3.340,-2.934) -- (3.620,-2.990) -- (3.900,-3.045) -- (4.180,-3.098) -- (4.460,-3.150) -- (4.740,-3.200) -- (5.020,-3.249) -- (5.300,-3.297) -- (5.580,-3.343) -- (5.860,-3.389) -- (6.140,-3.433) -- (6.420,-3.475) -- (6.700,-3.517) -- (6.980,-3.558) -- (7.260,-3.597) -- (7.540,-3.635) -- (7.820,-3.673) -- (8.100,-3.709) -- (8.380,-3.744) -- (8.660,-3.779) -- (8.940,-3.812) -- (9.220,-3.845) -- (9.500,-3.877);
+\node[font=\scriptsize, text=crose, anchor=west, fill=white, inner sep=1pt] at (9.550,-3.877) {$T_{wb}=20$ ℃};
+\draw[white, line width=2.2pt, opacity=.8] (0.540,-0.773) -- (0.820,-0.866) -- (1.100,-0.958) -- (1.380,-1.049) -- (1.660,-1.138) -- (1.940,-1.225) -- (2.220,-1.311) -- (2.500,-1.396) -- (2.780,-1.478) -- (3.060,-1.560) -- (3.340,-1.639) -- (3.620,-1.718) -- (3.900,-1.794) -- (4.180,-1.869) -- (4.460,-1.943) -- (4.740,-2.015) -- (5.020,-2.085) -- (5.300,-2.154) -- (5.580,-2.222) -- (5.860,-2.288) -- (6.140,-2.352) -- (6.420,-2.415) -- (6.700,-2.477) -- (6.980,-2.537) -- (7.260,-2.596) -- (7.540,-2.653) -- (7.820,-2.710) -- (8.100,-2.764) -- (8.380,-2.818) -- (8.660,-2.870) -- (8.940,-2.921) -- (9.220,-2.971) -- (9.500,-3.019);
+\draw[crose, dashed, line width=1pt] (0.540,-0.773) -- (0.820,-0.866) -- (1.100,-0.958) -- (1.380,-1.049) -- (1.660,-1.138) -- (1.940,-1.225) -- (2.220,-1.311) -- (2.500,-1.396) -- (2.780,-1.478) -- (3.060,-1.560) -- (3.340,-1.639) -- (3.620,-1.718) -- (3.900,-1.794) -- (4.180,-1.869) -- (4.460,-1.943) -- (4.740,-2.015) -- (5.020,-2.085) -- (5.300,-2.154) -- (5.580,-2.222) -- (5.860,-2.288) -- (6.140,-2.352) -- (6.420,-2.415) -- (6.700,-2.477) -- (6.980,-2.537) -- (7.260,-2.596) -- (7.540,-2.653) -- (7.820,-2.710) -- (8.100,-2.764) -- (8.380,-2.818) -- (8.660,-2.870) -- (8.940,-2.921) -- (9.220,-2.971) -- (9.500,-3.019);
+\node[font=\scriptsize, text=crose, anchor=west, fill=white, inner sep=1pt] at (9.550,-3.019) {$T_{wb}=24$ ℃};
+\draw[white, line width=2.2pt, opacity=.8] (3.060,-0.029) -- (3.340,-0.126) -- (3.620,-0.221) -- (3.900,-0.315) -- (4.180,-0.408) -- (4.460,-0.499) -- (4.740,-0.590) -- (5.020,-0.679) -- (5.300,-0.766) -- (5.580,-0.852) -- (5.860,-0.937) -- (6.140,-1.021) -- (6.420,-1.103) -- (6.700,-1.184) -- (6.980,-1.263) -- (7.260,-1.341) -- (7.540,-1.418) -- (7.820,-1.493) -- (8.100,-1.567) -- (8.380,-1.639) -- (8.660,-1.711) -- (8.940,-1.780) -- (9.220,-1.849) -- (9.500,-1.916);
+\draw[crose, dashed, line width=1pt] (3.060,-0.029) -- (3.340,-0.126) -- (3.620,-0.221) -- (3.900,-0.315) -- (4.180,-0.408) -- (4.460,-0.499) -- (4.740,-0.590) -- (5.020,-0.679) -- (5.300,-0.766) -- (5.580,-0.852) -- (5.860,-0.937) -- (6.140,-1.021) -- (6.420,-1.103) -- (6.700,-1.184) -- (6.980,-1.263) -- (7.260,-1.341) -- (7.540,-1.418) -- (7.820,-1.493) -- (8.100,-1.567) -- (8.380,-1.639) -- (8.660,-1.711) -- (8.940,-1.780) -- (9.220,-1.849) -- (9.500,-1.916);
+\node[font=\scriptsize, text=crose, anchor=west, fill=white, inner sep=1pt] at (9.550,-1.916) {$T_{wb}=28$ ℃};
+\fill[white] (7.708,-1.720) circle (3.0pt); \fill[camber] (7.708,-1.720) circle (2.1pt);
+\fill[white] (7.596,-2.020) circle (3.0pt); \fill[camber] (7.596,-2.020) circle (2.1pt);
+\fill[white] (7.708,-1.900) circle (3.0pt); \fill[camber] (7.708,-1.900) circle (2.1pt);
+\fill[white] (5.804,-2.680) circle (3.0pt); \fill[camber] (5.804,-2.680) circle (2.1pt);
+\fill[white] (3.116,-2.380) circle (3.0pt); \fill[camber] (3.116,-2.380) circle (2.1pt);
+\fill[white] (1.436,-3.640) circle (3.0pt); \fill[camber] (1.436,-3.640) circle (2.1pt);
+\fill[white] (1.324,-2.740) circle (3.0pt); \fill[camber] (1.324,-2.740) circle (2.1pt);
+\node[font=\scriptsize\bfseries, text=camber, anchor=south east, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (5.804,-2.680) {9/06};
+\node[font=\scriptsize\bfseries, text=camber, anchor=south, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (3.116,-2.380) {9/19};
+\node[font=\scriptsize\bfseries, text=camber, anchor=south west, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (1.436,-3.640) {9/22};
+\node[font=\scriptsize\bfseries, text=camber, anchor=north west, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (1.324,-2.740) {9/27};
+\node[font=\scriptsize\bfseries, text=camber, anchor=south, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (7.708,-1.660) {8月の3日};
+\draw[crose, line width=1.2pt, fill=white] (1.324,-0.940) circle (2.6pt);
+\node[font=\scriptsize\bfseries, text=crose, anchor=west, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (1.404,-0.940) {9/26（曇り）};
+\end{tikzpicture}
+```
+
+湿球温度の式から見積もった噴霧中の熱流束（W/m²、よく当たる位置、服の内側34 ℃。このノートで計算、論文 図5.1 と同じ式）。赤い破線は湿球温度が一定の線、茶の点は各実験日の外気（日の中央付近の値）、白抜きの赤丸は式が外れた 9/26。
+:::
+
+**色の帯は、湿球温度が一定の線に沿って斜めに並びます**。たとえば気温33 ℃ なら、相対湿度40 ％（湿球温度約23 ℃）で約140 W/m²、相対湿度70 ％（湿球温度約28 ℃）で約70 W/m² です。**蒸し暑い日ほど、ミストの効果は小さくなる**と見込まれます。
+
+::: {.callout-warning title="早見表を使うときの3つの注意"}
+1. **確かめた範囲の外がある**：実験日の湿球温度は16〜27 ℃。日本の真夏の蒸し暑い日（湿球温度28 ℃ 以上、図の右上）は確かめていない。
+2. **よく当たる位置の値**：服全体の平均ではない。後側の $h$ は約3で、同じ条件でも熱流束は約4分の1になる（§8.5）。
+3. **晴れた日の式**：曇りの 9/26 では、服に残った水の影響の可能性で、実測が式より大きく出た（§8.12）。$h$ そのものも、理論では湿球温度とともに変わるはず（§8.5）。
+:::
+
+## 係数 $h$ の大きさ {#sec-hsize}
+
+式 (2.2) を逆数で書くと、$h$ は服の熱抵抗と、濡れた表面から空気への熱伝達の**直列**です。
+
+$$
+\frac{1}{h}=R_{cl}+\frac{1}{h_c\,(1+\varepsilon)}\tag{5.1}
+$$
+
+よく当たる位置の $h\approx13$ W/(m²K) から、全体の熱抵抗は $1/h\approx0.077$ m²K/W です。実験日の湿球温度では $\varepsilon=1.7$〜3.2 でした。ファンの風が当たる面の対流熱伝達率 $h_c$ を10〜25 W/(m²K) 程度と仮定すると、$h_c(1+\varepsilon)$ は27〜100 W/(m²K)、その逆数は0.01〜0.04 m²K/W です。**残りの0.04〜0.07 m²K/W が、作業服素材と内側の空気層の熱抵抗 $R_{cl}$** にあたります（@fig-hsplit）。
+
+::: {#fig-hsplit}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth, x=120cm]
+\fill[cteal] (0,0) rectangle (0.037,0.7);
+\fill[pattern=north east lines, pattern color=mink!55] (0.037,0) rectangle (0.067,0.7);
+\draw[mink!55] (0.037,0) rectangle (0.067,0.7);
+\fill[cblue] (0.067,0) rectangle (0.077,0.7);
+\node[text=white, align=center, font=\scriptsize] at (0.0185,0.35) {服と空気層\\（確実に $R_{cl}$）};
+\node[align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at (0.052,0.35) {$h_c$ の仮定しだいで\\どちらにも入る};
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=.8pt, color=mteal] (0,-0.1) -- (0.067,-0.1);
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=.8pt, color=mteal!60] (0,-0.62) -- (0.037,-0.62);
+\node[anchor=north, text=mteal, align=center, font=\scriptsize] at (0.0335,-0.24) {$R_{cl}$ の上限 0.07};
+\node[anchor=north, text=mteal, align=center, font=\scriptsize] at (0.0185,-0.76) {下限 0.04（0.25〜0.45 clo）};
+\draw[decorate, decoration={brace, amplitude=5pt}, line width=.8pt, color=cblue] (0.037,0.8) -- (0.077,0.8);
+\node[anchor=south, text=cblue, align=center, font=\scriptsize] at (0.057,0.95) {$1/(h_c(1+\varepsilon))$ = 0.01〜0.04\\（$h_c=10$〜25、$\varepsilon=1.7$〜3.2 と仮定）};
+\node[anchor=west, align=left, font=\scriptsize] at (0.079,0.35) {合計 $1/h\approx0.077$ m$^2$K/W\\（$h\approx13$）};
+\draw[->, line width=.9pt, color=cblue] (0.082,-0.25) -- (0.072,-0.25);
+\node[anchor=west, font=\scriptsize, text=cblue] at (0.083,-0.25) {風を強める（$h_c$↑）→ 青が縮む};
+\draw[->, line width=.9pt, color=cteal] (0.082,-0.7) -- (0.072,-0.7);
+\node[anchor=west, font=\scriptsize, text=cteal] at (0.083,-0.7) {服を薄く・肌側を濡らす（$R_{cl}$↓）→ 緑が縮む};
+\end{tikzpicture}
+```
+
+式 (5.1) による $1/h$ の内訳（論文 5-2節の見積もりを図にしたもの。単位 m²K/W）。1 clo ＝0.155 m²K/W。冷却を強める2つの方向は、それぞれ別の部分を縮める。
+:::
+
+0.04〜0.07 m²K/W は約0.25〜0.45 clo で、薄い作業服1枚と空気層として考えられない値ではありません。**大まかな見積もりですが、$h\approx13$ は物理的にありうる範囲**にあります（§5.7 の数値例も同じ計算）。
+
+**$h$ の値そのものの幅。** $h$ はミストの当たり方で大きく変わり、前側と後側で約4倍、同じ位置でも日によって最大2倍あまり違いました。容器 B の前後の分け方にも左右され（容器 A だけでは約11）、センサー自身の熱抵抗を考えると最大で約1.5倍になりえます（§10.3）。したがって、論文の $h$ は「**この装置を、このミストファンで、この距離から濡らしたときの値**」と考えるべきです。
+
+| 比べる研究 | 報告 | この研究との違い |
+|------------------|--------------------------|------------------------------------|
+| Farnham ら（2025） | PPE を着た熱マネキンで、ミストファンの冷却は自然対流より平均約18〜20 W/m² 大きい | 向こうは**全身の平均**、距離4〜7 m、PPE（通気性が低く、外側の冷却が皮膚に伝わりにくい）。こちらは**正面のよく当たる位置**、1.5〜2.5 m で、増加は中央値約93 W/m²。こちらでも後側は約20 W/m² |
+| Havenith ら（2013） | 最も外側の層だけが濡れると、皮膚の冷却に役立つ熱は、蒸発潜熱から計算した値の4割に満たない | この研究は蒸発量を測っていないので効率は求められない。ただし**体側の熱流束を直接測っている**ので、効率の低下を含んだ「実際の冷却」を測っている |
+
+: 既往研究との比較（論文 5-2節） {#tbl-literature tbl-colwidths="[18,34,48]"}
+
+**冷却を強める2つの方向。** 式 (5.1) から、①風を強めて $h_c$ を大きくする、②服の熱抵抗 $R_{cl}$ を小さくする（薄い服、肌に近い層を濡らす）、の2つが分かります（@fig-hsplit の矢印）。ただし、肌に近い層で蒸発させるほど効率は上がるものの、その分、服の内側が濡れることになります（Havenith ら, 2013）。
+
+## ミストファンの間欠運転 {#sec-intermittent}
+
+::: {#fig-intermittent}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=12cm, height=5.0cm, xmin=0, xmax=10, ymin=0, ymax=1.32,
+  xlabel={時間 [分]}, ylabel={熱流束の超過分（噴霧中＝1）}, ytick={0,0.5,1}, clip=false]
+\addplot[fill=gray!18, draw=none] coordinates {(5,0) (5,1) (10,1) (10,0)} \closedcycle;
+\addplot[fill=cteal!45, draw=none] coordinates {(0,0) (0,1) (5,1) (5,0)} \closedcycle;
+\addplot[fill=cteal!22, draw=none] coordinates {(5,0) (5,1) (5.17,0.7) (6,0.51) (8,0.43) (10,0.25) (10,0)} \closedcycle;
+\addplot[line width=1.2pt, color=cteal] coordinates {(0,1) (5,1) (5.17,0.7) (6,0.51) (8,0.43) (10,0.25)};
+\addplot[line width=1pt, dashed, color=gray!70] coordinates {(5,1) (10,1)};
+\fill[cblue!25] (axis cs:0,1.12) rectangle (axis cs:5,1.24);
+\node[font=\scriptsize, anchor=west] at (axis cs:0.05,1.18) {噴霧（5分）};
+\node[font=\scriptsize, anchor=west] at (axis cs:5.05,1.18) {停止（5分）};
+\node[font=\scriptsize, align=center] at (axis cs:2.5,0.5) {噴霧中\\5分ぶん};
+\node[font=\scriptsize, align=center] at (axis cs:7.1,0.2) {止めた後\\約2.3分ぶん};
+\node[font=\scriptsize, align=center, text=minksub] at (axis cs:7.6,0.8) {連続噴霧なら\\ここも冷える（計10分ぶん）};
+\node[font=\scriptsize, anchor=west, align=left] at (axis cs:10.2,0.62) {$\dfrac{5+2.3}{10}\approx$ \textbf{約7割}\\の冷却を\\噴霧時間\\\textbf{半分}で};
+\end{axis}
+\end{tikzpicture}
+```
+
+5分噴霧・5分停止の間欠運転の見積もり（論文 5-3節）。止めた後の線は、前側の残存率の中央値（§8.8）を直線で結んだもの。緑の面積が冷却の量で、止めた後の5分間は約2.3分ぶんにあたる。
+:::
+
+止めた後の10分間にも、噴霧中の追加の放熱の約半分にあたる熱が奪われていました（§8.9）。停止後5分間の残存率を時間で積分すると、中央値で**約2.3分ぶん**です。5分噴霧・5分停止をくり返すと、10分間の冷却は「5分＋約2.3分」で約7分ぶんになり、**連続噴霧（10分ぶん）の約7割の冷却を、半分の噴霧時間で得られる**計算です（@fig-intermittent）。水の使用量は測っていませんが、噴霧量が噴霧時間に比例すれば、水も約半分で済みます。
+
+::: {.callout-warning title="この見積もりの前提"}
+- **粗い計算**：噴霧中の超過分を一定とみなしている。実際の間欠運転では測っていない（§12.2 の限界8）。
+- **送風も止まった**：この実験では噴霧と送風が一緒に止まった。送風だけ続ける運転では、止めた後の冷却の大きさや続き方が変わる可能性がある（限界7）。
+- **濡れの積み重ね**：9/26 のように、くり返しの噴霧で服が濡れたままになると、熱流束の経過が変わる可能性がある（§8.12）。
+- **天気で変わる**：止めた後の冷却は日射の弱い回ほど長く残った（§8.11）。日射の弱い日には停止時間を長くしても効果を保ちやすく、日射が強く乾いた日には間隔を短くする必要があると考えられる。
+:::
+
+それでも、環境省のガイドラインが述べるように、間欠運転で水と電力を節約できる可能性は、この結果からも支持されます。
+
+## 服の素材への示唆 {#sec-material}
+
+8月の2日間、容器 A（ポリエステルと推定）の冷却は止めると1〜2分で終わり、容器 B（綿と推定）は5分以上続きました（§8.10）。もし素材の違いによるものなら、**水を保つ素材は止めた後も冷却を長く保つので、間欠運転に向く**ことになります。ただし、水を保つ素材は濡れた状態が長く続き、重さや不快感、汗の蒸発の妨げになる可能性もあります。
+
+いずれにしても、この研究のデータでは素材の違いとファンに対する位置の違いが重なっており、容器と素材の対応も記録で確かめられていません。**素材の効果を確かめるには、同じ位置で素材だけを入れ替えた比較が必要**です。
+
+## 測定値の読み方：装置の性質とミストの効果 {#sec-reading}
+
+装置で測った熱流束と温度は、服の**外側**で起きること（ミスト）と、センサーの**内側**の性質（容器壁とシリコン布の熱抵抗・熱容量）の**両方**で決まります。
+
+| | 装置の性質を拾ってしまう整理 | ミストの効果を取り出す整理（論文） |
+|------------|------------------------------|------------------------------|
+| 何を回帰するか | 噴霧前からの変化（$\Delta q$、温度の低下、冷却の速さ） | 内側の式 (2.3) と外側の式 (2.2) を**分けて**当てはめる |
+| 係数が表すもの | $1/R_{in}$ と $C$（容器の性質）。§11.6 | 内側は室内と屋外で求めた $R_{in}$・$C$、外側は湿球温度を基準にした $h$ |
+| くり返し噴霧での注意 | 前の回の濡れ残りで基準 $q_0$ が動き、日の中の比較で誤解を生む（§11.1） | 基準を引かない値で整理する。または、完全に乾いた基準状態を別に測る |
+
+: 模擬装置のデータの2つの整理（論文 5-4節） {#tbl-reading tbl-colwidths="[16,40,44]"}
+
+これは、同じような模擬装置を使う研究への注意点でもあります。**温度と熱流束の関係を回帰するだけでは、測定装置の性質を測ることになりかねません**。論文は内側と外側を分けて考えることで、ミストの効果を装置の性質から切り離して評価しました。

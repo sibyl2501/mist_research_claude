@@ -1,0 +1,341 @@
+
+# 実験と解析の方法 {#sec-method}
+
+::: {.callout-note title="この章で答える問い（論文 第3章）"}
+- 装置はどう組み、どの位置で何を測ったのか。「前側」はどう決めたのか。
+- 時計のずれ、外気の代表、区間の取り方を、どう決めたのか。
+- 2つの式は、どんな方法で比べたのか。$h$ はどう計算したのか。
+:::
+
+## 装置とセンサーの配置 {#sec-setup}
+
+人の体の代わりに、温水を循環させたプラスチックの容器（およそ縦15 cm・横20 cm・高さ20 cm）を2つ左右に並べ、A・Bと呼びます。温水は低温恒温水槽（NCB-1220）で37 ℃近傍に温めて循環させました。容器の外側には、内側から順に**シリコン布、熱流束・温度センサー（M55A）、作業服素材**を重ねました（各層は数 mm）。皮膚（センサー面）の上に服を1枚着た状態を模しています（論文 3-1節）。
+
+容器側の温度 $T_{in}$（各センサー位置の、容器の内側で温水に接する部分）は GL820 の熱電対で測りました。噴霧前の中央値は35.5 ℃（32.5〜36.5 ℃）で、噴霧中は温水全体が冷えて0.3〜1 K 下がることがありました。
+
+::: {#fig-sensors}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\footnotesize]
+\fill[cblue!8] (3.5,-3.0) -- (-0.6,-0.15) -- (7.6,-0.15) -- cycle;
+\node[text=mblue,align=center] at (3.5,-1.25) {ミストと風};
+\draw[rounded corners=2pt,fill=gray!25,line width=.7pt] (2.6,-3.6) rectangle (4.4,-3.0);
+\node[align=center,anchor=north] at (3.5,-3.65) {ミストファン CLJ-300（高さ約1.5 m、容器まで1.5〜2.5 m）};
+\draw[line width=.9pt,fill=white] (0,0) rectangle (3,2.2);
+\draw[line width=.9pt,fill=white] (4,0) rectangle (7,2.2);
+\draw[line width=3pt,color=crose] (0,0) -- (3,0);
+\draw[line width=3pt,color=crose] (4,0) -- (7,0);
+\draw[line width=3pt,color=gray!60] (0,2.2) -- (3,2.2);
+\draw[line width=3pt,color=gray!60] (4,2.2) -- (7,2.2);
+\node[align=center] at (1.5,1.1) {\textbf{容器 A}\\ポリエステル（推定）};
+\node[align=center] at (5.5,1.1) {\textbf{容器 B}\\綿（推定）};
+\foreach \x/\p in {0.8/P1,2.2/P2,4.8/P7,6.2/P8}{\fill[crose] (\x,0) circle (3pt); \node[anchor=north,text=crose] at (\x,-0.08) {\p};}
+\foreach \x/\p in {0.8/P3,2.2/P4,4.8/P5,6.2/P6}{\fill[gray] (\x,2.2) circle (3pt); \node[anchor=south,text=minksub] at (\x,2.28) {\p};}
+\node[anchor=west,text=crose,align=left] at (7.3,0) {前側（ファン側）\\よく当たる};
+\node[anchor=west,text=minksub,align=left] at (7.3,2.2) {後側\\あまり当たらない};
+\node[anchor=west,align=left,text=mink] at (7.3,1.1) {Bの前後は配線の記録がなく、\\応答の大きい側を前とした};
+\end{tikzpicture}
+```
+
+センサーの配置（上から見た模式図。論文 図3.1 をもとに描いた）。赤が前側、灰色が後側。並びの向きと各位置の左右は模式的。
+:::
+
+**容器Bの前後の決め方（論文 3-1節(2)）。** 容器Bは配線の記録がなく、噴霧への応答が大きい側を前としました（7/21 と 8/1 は組を入れ替えた）。前後が決まっている容器Aでは、33回すべてで前（P1・P2）の熱流束の増加が後（P3・P4）より大きく、中央値で約4.7倍でした。容器Bの今の分け方でも33回すべて同じ向き（約4.2倍）です。逆の分け方では、Bだけが A と逆向きに応答することになります。
+
+::: {.callout-warning title="注意：前後の分け方と、素材の対応"}
+- 前側の $h$ はBの前後の分け方に左右される。分け方によらない**容器Aだけの値（約11 W/(m²K)）も必ず添える**（論文 4-3節(2)、§10.4）。
+- 素材の対応（A＝ポリエステル、B＝綿）は、8月の乾き方から**推定**したもの。だから論文は、A・Bの違いを素材の違いの証拠として扱わない（§8.10）。
+:::
+
+## 測定機器と、電圧から熱流束へ {#sec-instruments}
+
+| 機器 | 測った量 | 間隔 | 備考 |
+|----------------|------------------------------|------|------------------------------|
+| データロガー GL840 | センサー面の温度8点、熱流束センサーの出力電圧8点 | 1秒 | 内部時計の日付が8日進んでいた日がある |
+| データロガー GL820 | 容器側の温度（CH1〜8）、外気温の熱電対（CH9・CH10） | 1秒 | CH9 はミストで濡れると湿球温度計として働いた |
+| 熱流束センサー M55A（8個） | 熱流束（電圧 ÷ 感度定数） | — | 感度定数はラベルの値 |
+| 温湿度計（C、T2、T7、M） | 気温、相対湿度 | 10秒 | 1日に3台程度。置き場所は日ごとに違う |
+| 気象庁 大阪（参考） | 風速、日射量、気温、湿度 | 10分・1時間 | 実験地点では風速・日射を測っていない |
+
+: 測定機器（論文 表3.2 を要約） {#tbl-inst tbl-colwidths="[22,36,8,34]"}
+
+熱流束センサーは、薄い板の両面のわずかな温度差を電圧として出します。熱流束は、出力電圧 $V_j$ を感度定数 $S_j$（$j$ は位置）で割って求めました。
+
+$$
+q_j=\frac{V_j}{S_j}\qquad\bigl(S_j=9.71\text{〜}11.45\ \mu\text{V}/(\text{W/m}^2)\bigr)
+$$
+
+| 位置 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
+|------------|---:|---:|---:|---:|---:|---:|---:|---:|
+| 容器・前後 | A前 | A前 | A後 | A後 | B後 | B後 | B前 | B前 |
+| センサー（番号の下3桁） | 557 | 561 | 931 | 558 | 545 | 544 | 546 | 559 |
+| 感度定数［µV/(W/m²)］ | 9.78 | 9.85 | 11.45 | 9.85 | 9.71 | 10.73 | 10.56 | 9.75 |
+
+: 位置とセンサーの対応（論文 表3.1） {#tbl-pos tbl-colwidths="[28,9,9,9,9,9,9,9,9]"}
+
+熱が流れていなくても出てしまう値（**ゼロ点**）は引いていません。室内で装置がほぼ室温のときの値は $-2.0$〜$-11.1$ W/m² で、噴霧中の前側の熱流束（100〜200 W/m²）に比べて小さいと判断しました（論文 4-6節(1)、表B.1）。噴霧前との差（$\Delta q$ など）ではゼロ点は打ち消し合います。感度定数の並びは、室内データで確かめました（§10.4）。
+
+## 噴霧条件と実験日 {#sec-days}
+
+ミストファンは、ミストと送風が一体の CLJ-300 です。容器の前に高さ約1.5 m で置き、容器の正面に向けて噴霧しました。**噴霧を止めると送風も一緒に止まります**（停止後の解釈に効く、§8.8）。距離は記録のある22回のうち17回が2.5 m、3回が2.0 m、2回が1.5 m で、11回は記録がありません。1回の噴霧は5分（20回）または10分（13回）で、次の噴霧までは中央値15分（8〜57分）空けました。服が乾いたかどうかは、熱流束と温度が噴霧前の水準に戻ったことで判断したので、完全に乾いていたとは限りません（論文 3-3節(1)）。
+
+解析には7日・33回を使いました（8/18 第5回と 8/22 第1回はメモの時刻があいまいなので除外。8/1 はほかの日と同じ5分の噴霧1回だけ）。
+
+| 実験日 | 回数（5分／10分） | 外気計／ミスト内の計 | 気温［℃］ | 相対湿度［％］ | 湿球温度［℃］ | 気温 − 湿球温度［K］ | $\varepsilon$ |
+|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| 8/1 | 1（1／0） | C／— | 34.4 | 56 | 27.2 | 7.2 | 3.2 |
+| 8/18 | 4（3／1） | C／T2 | 34.0〜34.7 | 49〜53 | 25.9〜26.7 | 8.0 | 3.0 |
+| 8/22 | 5（2／3） | T2／C | 33.9〜34.9 | 52〜54 | 26.4〜26.9 | 7.8 | 3.1 |
+| 9/6 | 4（2／2） | C／T7 | 32.5〜32.9 | 38〜41 | 22.4〜22.9 | 10.1 | 2.5 |
+| 9/19 | 7（4／3） | T2／C | 29.5〜31.2 | 43〜47 | 21.3〜22.2 | 8.5 | 2.4 |
+| 9/22 | 8（6／2） | C／M | 28.6〜29.0 | 23〜25 | 15.8〜16.4 | 12.8 | 1.7 |
+| 9/27 | 4（2／2） | T2／C | 28.4〜29.0 | 38〜40 | 18.8〜19.6 | 9.4 | 2.1 |
+
+: 解析に使った7日（論文 表3.3・表A.1。範囲は各回の値の最小〜最大、気温 − 湿球温度と $\varepsilon$ は日の中央値から） {#tbl-days tbl-colwidths="[8,13,15,13,12,13,14,8]"}
+
+::: {#fig-weather}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=13cm, height=6.4cm, xmin=14, xmax=36.5, ymin=0.4, ymax=8.6,
+  ytick={1,...,8}, yticklabels={9/26（確認日）,9/27,9/22,9/19,9/6,8/22,8/18,8/1},
+  xlabel={温度 [℃]}, ymajorgrids=false, y dir=normal,
+  legend style={at={(0.01,0.99)}, anchor=north west, font=\scriptsize}]
+\fill[cblue!10] (axis cs:14,0.55) rectangle (axis cs:36.5,1.45);
+\addplot[line width=4pt, color=mblue, forget plot] coordinates {(27.1,8) (27.3,8)};
+\addplot[line width=4pt, color=camber, forget plot] coordinates {(34.3,8) (34.5,8)};
+\foreach \y/\wa/\wb/\ta/\tb in {7/25.9/26.7/34.0/34.7, 6/26.4/26.9/33.9/34.9, 5/22.4/22.9/32.5/32.9, 4/21.3/22.2/29.5/31.2, 3/15.8/16.4/28.6/29.0, 2/18.8/19.6/28.4/29.0, 1/24.3/24.6/28.4/29.1}{
+  \edef\tmp{\noexpand\draw[color=gray!60, line width=0.8pt] (axis cs:\wb,\y) -- (axis cs:\ta,\y);}\tmp
+  \edef\tmp{\noexpand\draw[line width=4pt, color=mblue] (axis cs:\wa,\y) -- (axis cs:\wb,\y);}\tmp
+  \edef\tmp{\noexpand\draw[line width=4pt, color=camber] (axis cs:\ta,\y) -- (axis cs:\tb,\y);}\tmp
+}
+\draw[color=gray!60, line width=0.8pt] (axis cs:27.3,8) -- (axis cs:34.3,8);
+\addlegendimage{line width=4pt, color=mblue}\addlegendentry{湿球温度の範囲}
+\addlegendimage{line width=4pt, color=camber}\addlegendentry{気温の範囲}
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,8) {7.2 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,7) {8.0 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,6) {7.8 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,5) {10.1 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,4) {8.5 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,3) {12.8 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,2) {9.4 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,1) {4.3 K};
+\node[font=\scriptsize, anchor=south] at (axis cs:35.6,8.15) {差};
+\end{axis}
+\end{tikzpicture}
+```
+
+実験日の気温と湿球温度（論文 表3.3・表3.4。右の数字は気温 − 湿球温度の日の代表値）。7日間で湿球温度は10 K 以上違い、ミストで冷やせる余地（灰色の線の長さ）も大きく違った。式を確かめるのに使った9/26 は、気温が低いのに湿球温度が高い、湿った日だった。
+:::
+
+**同じ7日の風と日射。** 気象庁（大阪）の値では、噴霧中の平均風速は日の平均で2.0〜4.2 m/s、全天日射量は550〜840 W/m² で、8月の3日は9月より風が強く日射も強い日でした。**日ごとの違いを湿球温度だけのせいにはできない**点が、結果の読み方の大事な注意になります（§8.7、§11.4）。
+
+| 日付 | 区分 | 使い方 | 内容 |
+|:--:|------------|------------------|------------------------------|
+| 7/21 | 屋外（メモなし） | 湿球温度の確認だけ（§8.3） | $h$ にするとほかの日の約4倍で、装置の構成が違っていた可能性があるので、熱流束の解析には入れない |
+| 9/26 | 屋外（メモなし） | 式の確認に使う日（§8.12） | 噴霧区間6つを熱流束から検出。気温28.4〜29.1 ℃、湿度67〜71 ％、湿球温度24.3〜24.6 ℃。ファンの向き・距離は不明 |
+| 10/24・10/28 | 室内（ミストなし） | 基準測定（§8.13） | センサー温度約33 ℃で安定するまで測った。人の出入りで熱流束が段差状に変わった |
+
+: 主な解析に入れなかった測定日（論文 表3.4） {#tbl-otherdays tbl-colwidths="[11,16,24,49]"}
+
+## データ処理の流れと、時計の照合 {#sec-processing}
+
+::: {#fig-flow}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, box/.style={draw=mteal, line width=.7pt, rounded corners=2pt, fill=mtint, align=center, minimum height=1.05cm, text width=2.05cm}]
+\node[box] (a) at (0,0) {元データ\\GL840・GL820\\温湿度計};
+\node[box] (b) at (2.55,0) {日付のずれを直す\\（GL840 は8日進み）};
+\node[box] (c) at (5.1,0) {電圧 ÷ 感度定数\\→ 熱流束 $q$};
+\node[box] (d) at (7.65,0) {メモの時刻と\\熱流束の跳ねを照合};
+\node[box] (e) at (10.2,0) {区間を切り出す\\（次の図）};
+\node[box, text width=2.3cm] (f) at (12.9,0.62) {系列ごとの値\\（264系列）};
+\node[box, text width=2.3cm] (g) at (12.9,-0.62) {10秒中央値の時系列\\（$h$ 用 7,616点）};
+\foreach \u/\v in {a/b,b/c,c/d,d/e} \draw[->, line width=.8pt, color=mteal] (\u) -- (\v);
+\draw[->, line width=.8pt, color=mteal] (e.east) -- (f.west);
+\draw[->, line width=.8pt, color=mteal] (e.east) -- (g.west);
+\end{tikzpicture}
+```
+
+データ処理の流れ（論文 3-4節）。処理はすべて Python のスクリプトで行い、元のデータファイルは変更していない。
+:::
+
+**時計の照合（論文 3-4節(1)、付録D）。** 3つのずれを直しました。
+
+- **日付**：GL840 の内部時計は、8/22 以降の5日で日付が8日進んでいた。時・分・秒は GL820 と1秒以内で一致したので、日付だけ直した。
+- **8/18 の約100秒の遅れ**：GL840 と GL820 の時計が約100秒遅れていた。別の時計を持つ温湿度計 T2 が、ほかの日と同じくメモの時刻の約18秒後に反応したことで確かめた。
+- **ミストが届くまでの時間**：熱流束が跳ね上がった時刻とメモの噴霧時刻を比べ、日ごとのずれの中央値でメモの時刻を補正した。8/22 以降の補正は +12.5〜+16秒で、ミストが容器に届くまでの時間と考えられる。
+
+補正しないと、8/18 では噴霧中のデータが噴霧前の基準に混ざってしまいます。補正の残りの誤差（±15秒程度）の影響は §10.6 で調べます。
+
+## 区間と指標 {#sec-windows}
+
+::: {#fig-windows}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=0.78cm,y=1cm,>=Stealth,font=\scriptsize]
+\fill[cblue!8] (0,0) rectangle (5,3.2);
+\node[text=mblue,anchor=north] at (2.5,3.2) {噴霧（5分の例）};
+\draw[->,line width=.7pt,color=mink] (-4.3,0) -- (16.3,0) node[anchor=west]{分};
+\foreach \t in {-4,-2,...,16}{\draw (\t,0.06)--(\t,-0.06) node[anchor=north]{\t};}
+\draw[->,line width=.7pt,color=mink] (-4.3,0) -- (-4.3,3.3) node[anchor=south]{$q$};
+\draw[line width=1.4pt,color=cteal] plot[smooth] coordinates {(-4.2,0.62) (-2,0.6) (-0.3,0.62) (0,0.6)};
+\draw[line width=1.4pt,color=cteal] (0,0.6) -- (0.15,2.8);
+\draw[line width=1.4pt,color=cteal] plot[smooth] coordinates {(0.15,2.8) (1,2.55) (2,2.45) (3,2.5) (4,2.4) (5,2.42)};
+\draw[line width=1.4pt,color=cteal] (5,2.42) -- (5.12,1.55);
+\draw[line width=1.4pt,color=cteal] plot[smooth] coordinates {(5.12,1.55) (6,1.25) (8,1.05) (10,0.85) (12,0.73) (15,0.66) (16.1,0.64)};
+\draw[dotted,color=minksub] (-4.2,0.6) -- (16.1,0.6);
+\node[anchor=south west,text=minksub] at (11.5,0.62) {$q_0$};
+% windows below axis
+\draw[line width=3pt,color=mamber] (-3,-0.75) -- (-0.52,-0.75); \node[anchor=north,align=center] at (-1.76,-0.85) {基準区間\\180〜31秒前};
+\draw[line width=3pt,color=cblue] (0,-0.75) -- (5,-0.75); \node[anchor=north,align=center] at (2.5,-0.85) {噴霧区間（$\Delta q$）};
+\draw[line width=3pt,color=mteal] (2,-1.65) -- (5,-1.65); \node[anchor=north,align=center] at (3.5,-1.75) {$h$ の区間（開始2分後〜停止）};
+\draw[line width=3pt,color=crose] (3.5,-2.55) -- (4.83,-2.55); \node[anchor=north east,align=right] at (4.83,-2.65) {残存率の分母\\（停止90〜10秒前）};
+\draw[line width=3pt,color=gray] (5,-0.75) -- (15,-0.75); \node[anchor=north,align=center] at (10,-0.85) {回復区間（停止後10分。次の噴霧の前で打ち切る）};
+\draw[line width=3pt,color=gray!50] (4,-1.65) -- (5,-1.65);
+\node[anchor=west,align=left] at (5.2,-1.65) {← 温度の低下は終了前60秒の中央値で測る};
+\end{tikzpicture}
+```
+
+区間の決め方（模式図。論文 図3.4 と 3-4節(2)）。基準区間で直前30秒を除いたのは、時刻補正のずれがあっても噴霧中のデータが入らないようにするため。$h$ の区間で最初の2分を除いたのは、服の濡れ方が落ち着くまでの過渡を除くため。
+:::
+
+| 指標 | 定義 | 主に使う所 |
+|------------------|------------------------------------------|----------|
+| 噴霧前の値（$q_0$ など） | 基準区間の中央値 | §8.2 |
+| 熱流束の増加 $\Delta q$ | 噴霧区間の平均熱流束 − $q_0$ | §8.2 |
+| 温度の低下 | 噴霧前のセンサー温度 − 噴霧終了前60秒の中央値 | §8.2 |
+| 噴霧中の熱流束 | $h$ の区間の10秒中央値（**基準を引かない**） | §8.4〜§8.7 |
+| 残存率 | 停止後の超過分 ÷ 停止直前（90〜10秒前）の超過分の中央値 | §8.8 |
+| 追加の放熱量 | 噴霧中、または停止後10分間の超過分を時間で積分した値 | §8.9 |
+
+: 解析に使った指標（論文 表3.5） {#tbl-indices tbl-colwidths="[24,56,20]"}
+
+残存率は、停止直前の超過分が20 W/m² を超える系列だけで求めました（小さいと比が不安定になる）。停止後10分の追加の放熱量は、次の噴霧までに10分以上観測できた系列だけです。$h$ を基準を引かない熱流束から求めたのは、噴霧の間隔が短いと前の回の濡れが残って $q_0$ が高くなり、$\Delta q$ が本来より小さく見えるためです（§11.1）。
+
+## 外気の代表と、湿球温度 {#sec-outdoor}
+
+ミストを浴びた温湿度計は、気温が下がり湿度が上がるので、そのまま外気の値として使うと外気の条件を誤ります。そこで各日、噴霧の前後での相対湿度の変化幅が**最も小さい1台を「外気計」**、最も大きい1台（変化幅が15 ％を超えるもの）を「ミスト内の計」としました。各回の $T_a$ と相対湿度は、外気計の値の「噴霧開始5分前から噴霧終了まで」の中央値で、湿球温度はそこから Stull の式 (A.7) で求めました（確かさは §4.3 の囲み）。ミストを浴びた空気でも湿球温度はほとんど変わらないので（§4.4）、外気計の湿球温度を、服の近くの空気の湿球温度として使いました。気象庁（大阪）の値は、実験地点から数 km 離れ、風速計の高さも違うので、その日・その時間帯の**相対的な目安**として扱いました。
+
+## 2つの式の比べ方：1日抜きの交差検証 {#sec-cv}
+
+式の当てはまりは、**1日を丸ごと抜く交差検証**で評価しました（@fig-cv）。7日のうち1日を除き、残りの6日で係数を決め、除いた1日を予測します。これを7日分くり返し、すべての日の予測誤差を集計します。
+
+::: {#fig-cv}
+```{=latex}
+\centering
+\begin{tikzpicture}[scale=0.9, every node/.style={transform shape}]
+\foreach \d [count=\i from 0] in {8/01,8/18,8/22,9/06,9/19,9/22,9/27} {\node[font=\scriptsize] at (0.5+1.15*\i,0.45) {\d};}
+\foreach \r in {0,...,6} {
+  \node[font=\scriptsize, anchor=east] at (-0.1,-0.2-0.5*\r) {\pgfmathparse{int(\r+1)}\pgfmathresult 回目};
+  \foreach \c in {0,...,6} {
+    \ifnum\r=\c \fill[camber] (1.15*\c,-0.5*\r) rectangle ++(1.0,-0.4);
+    \else \fill[cteal!30] (1.15*\c,-0.5*\r) rectangle ++(1.0,-0.4); \fi
+  }
+}
+\draw[->, line width=.8pt, color=mink] (8.15,-1.6) -- (8.9,-1.6);
+\node[font=\footnotesize, anchor=west, align=left] at (9.0,-1.6) {外した日の予測を\\7回分つなげて\\RMSE・$R^2$ を計算};
+\fill[cteal!30] (0,-3.75) rectangle (0.4,-3.95); \node[font=\scriptsize, anchor=west] at (0.45,-3.85) {係数を決めるのに使う日（6日）};
+\fill[camber] (4.6,-3.75) rectangle (5.0,-3.95); \node[font=\scriptsize, anchor=west] at (5.05,-3.85) {外して予測する日（1日）};
+\end{tikzpicture}
+```
+
+1日抜きの交差検証の組み方。どの日も一度だけ「初めて見る日」として予測される。
+:::
+
+**なぜ「1日」ずつ抜くのか。** 同じ日のデータは、気象やファンの設置が共通で互いに似ており、時系列の隣り合う点もほぼ同じ値です。これらを独立とみなすと、式の良さを過大に評価してしまいます。1日を丸ごと抜けば、「**別の日にも使えるか**」を評価できます。
+
+::: {.callout-caution title="直感でつかむ：1秒の点・1回の噴霧・1日の実験は、別の「1」"}
+同じ先生が同じ日に教えたクラスの30人の点数は、30クラス分の点数と同じ重みでは数えられません。クラス全員に共通の事情（先生・教室・その日の雰囲気）があるからです。同じ日の噴霧も、天気・装置の状態・手順を共有しています。この研究で「独立に近い1」は、**7日**です。7,616点あっても、気温と湿球温度を見分ける情報は7日分しかない、という論文の注意（§8.7）も、ここから来ます。
+:::
+
+予測の良さは、RMSE と決定係数 $R^2$ で表しました。$y_i$ は実測、$\hat y_i$ は予測、$\bar y$ は実測の平均です。
+
+$$
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2},\qquad R^2=1-\frac{\sum_i(y_i-\hat y_i)^2}{\sum_i(y_i-\bar y)^2}\tag{3.1}
+$$
+
+係数は位置ごとに求め、各点に「1 ÷ その系列の点数」の重みを付けました。10分噴霧の系列（点が多い）が5分噴霧の系列の2倍効かないように、**1つの系列の重みを等しくする**ためです。
+
+## \focus 最小二乗で $h$ を決め、当たり具合を読む {#sec-ls}
+
+**原点を通す直線。** 位置ごとに、$u_i=T_{s,i}-T_{wb,i}$（気温の式なら $T_{s,i}-T_{a,i}$）、重み $\omega_i$ として、ずれの二乗の重み付き合計 $J(h)$ を最小にする $h$ を求めます。
+
+$$
+\begin{aligned}
+J(h)&=\sum_i\omega_i\,(q_i-h\,u_i)^2 &&\text{ずれの二乗の重み付き合計}\\
+\frac{dJ}{dh}&=-2\sum_i\omega_i\,u_i\,(q_i-h\,u_i)=0 &&\text{放物線の一番低い所では傾きが0}\\
+\hat h&=\frac{\sum_i\omega_i\,u_i\,q_i}{\sum_i\omega_i\,u_i^2} &&h\text{ について解いた}
+\end{aligned}
+$$
+
+::: {.callout-tip title="数値で確かめる：3点の例（説明用、重みは1）"}
+$(u,q)=(2,30),(4,50),(6,80)$ なら $\sum uq=740$、$\sum u^2=56$ で $\hat h=740/56\approx13.2$。$J(h)=56h^2-1480h+9800$ は下に凸の放物線で、一番低い所が $\hat h$ です（@fig-ls）。
+
+**切片を許すと**（$q=b+hu$）、2つの偏微分を0にして $\hat h=\dfrac{\sum\omega(u-\bar u)(q-\bar q)}{\sum\omega(u-\bar u)^2}$、$\hat b=\bar q-\hat h\bar u$。同じ3点では $\hat h=100/8=12.5$、$\hat b=53.3-12.5\times4=3.3$ です。論文の「切片つき」の式（§8.6）はこの形です。
+:::
+
+::: {#fig-ls}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=left, width=7.2cm, height=5.2cm, xmin=0, xmax=7, ymin=0, ymax=95,
+  xlabel={温度差 $u$ [K]}, ylabel={熱流束 $q$ [W/m$^2$]}]
+\addplot[domain=0:7, samples=2, line width=1.2pt, color=mteal] {13.214*x};
+\draw[color=mamber, line width=1pt] (axis cs:2,26.43) -- (axis cs:2,30);
+\draw[color=mamber, line width=1pt] (axis cs:4,52.86) -- (axis cs:4,50);
+\draw[color=mamber, line width=1pt] (axis cs:6,79.29) -- (axis cs:6,80);
+\addplot[only marks, mark=*, mark size=2.2pt, color=mink] coordinates {(2,30) (4,50) (6,80)};
+\node[font=\scriptsize, text=mteal, anchor=south east] at (axis cs:4.2,62) {$\hat q=13.2\,u$};
+\node[font=\scriptsize, text=mamber, anchor=west] at (axis cs:2.1,22) {ずれ（残差）};
+\end{axis}
+\begin{axis}[mstyle, at={(left.outer east)}, anchor=outer west, xshift=0.4cm, width=7.2cm, height=5.2cm,
+  xmin=9, xmax=17.5, ymin=0, ymax=1100, xlabel={傾き $h$}, ylabel={$J(h)$}]
+\addplot[domain=9:17.5, samples=80, line width=1.2pt, color=mblue] {56*x^2-1480*x+9800};
+\addplot[only marks, mark=*, mark size=2.2pt, color=mamber] coordinates {(13.214,21.4)};
+\draw[->, line width=.6pt] (axis cs:13.214,215) -- (axis cs:13.214,55);
+\node[font=\scriptsize, anchor=south] at (axis cs:13.214,215) {最小：$\hat h=13.2$};
+\end{axis}
+\end{tikzpicture}
+```
+
+左：3点の例と、原点を通る最小二乗の直線。縦の線がずれ。右：目的関数 $J(h)$。放物線の一番低い所が $\hat h$。
+:::
+
+**係数が3つあるとき（行列の式）。** 装置の式 (2.3) に定数項 $a$ を足した $q=a+(T_{in}-T_s)\cdot\tfrac{1}{R_{in}}+\left(-\tfrac{dT_s}{dt}\right)\cdot C$ を当てはめるときは、点ごとに「係数に掛かる量」（1、$T_{in}-T_s$、$-dT_s/dt$）を横に並べた表 $X$、実測を縦に並べた $y$、重みを対角に並べた $W$ を作ります。ずれの二乗の合計が最小になる条件は「残差が、どの列とも、掛けて足すと0」で、まとめると次の式です。列が $u$ 1本なら、上の $\hat h$ に戻ります。
+
+$$
+\hat\beta=(X^{\top}WX)^{-1}X^{\top}Wy
+$$
+
+**$R^2$ の読み方。** $R^2$ の分母は「毎回、実測の平均値を答えたときのずれの二乗の合計」です（@fig-r2 の (a)）。$R^2$ は、それに比べてずれの二乗がどれだけ減ったかを表します。交差検証では、外した日の予測が平均値より悪いと $R^2$ は**負**になります（(c)）。
+
+::: {#fig-r2}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=a,  width=5.6cm, height=4.9cm, xmin=5, xmax=15, ymin=40, ymax=200,
+  xlabel={$u$ [K]}, ylabel={$q$ [W/m$^2$]}, title={(a) 平均値で答える（$R^2=0$）}, title style={font=\footnotesize}]
+\foreach \x/\y in {6/87.4,7/76.3,8/109.2,9/107.1,10/144,11/129.9,12/158.8,13/161.7,14/189.6} {\edef\tmp{\noexpand\draw[color=camber, line width=.9pt] (axis cs:\x,\y) -- (axis cs:\x,129.33);}\tmp}
+\addplot[line width=1.3pt, color=cblue] coordinates {(5.5,129.33) (14.5,129.33)};
+\addplot[only marks, mark=*, mark size=1.9pt, color=mink] coordinates {(6,87.4) (7,76.3) (8,109.2) (9,107.1) (10,144) (11,129.9) (12,158.8) (13,161.7) (14,189.6)};
+\end{axis}
+\begin{axis}[mstyle, name=b, at={(a.outer east)}, anchor=outer west, xshift=0.1cm, width=5.6cm, height=4.9cm, xmin=5, xmax=15, ymin=40, ymax=200,
+  xlabel={$u$ [K]}, yticklabels={}, title={(b) 当てはまる式（$R^2=0.92$）}, title style={font=\footnotesize}]
+\foreach \x/\y/\p in {6/87.4/77.4,7/76.3/90.3,8/109.2/103.2,9/107.1/116.1,10/144/129,11/129.9/141.9,12/158.8/154.8,13/161.7/167.7,14/189.6/180.6} {\edef\tmp{\noexpand\draw[color=camber, line width=.9pt] (axis cs:\x,\y) -- (axis cs:\x,\p);}\tmp}
+\addplot[line width=1.3pt, color=cblue] coordinates {(5.5,70.95) (14.5,187.05)};
+\addplot[only marks, mark=*, mark size=1.9pt, color=mink] coordinates {(6,87.4) (7,76.3) (8,109.2) (9,107.1) (10,144) (11,129.9) (12,158.8) (13,161.7) (14,189.6)};
+\end{axis}
+\begin{axis}[mstyle, name=c, at={(b.outer east)}, anchor=outer west, xshift=0.1cm, width=5.6cm, height=4.9cm, xmin=5, xmax=15, ymin=40, ymax=200,
+  xlabel={$u$ [K]}, yticklabels={}, title={(c) 外れた式（$R^2=-0.04$）}, title style={font=\footnotesize}]
+\foreach \x/\y/\p in {6/87.4/76,7/76.3/82,8/109.2/88,9/107.1/94,10/144/100,11/129.9/106,12/158.8/112,13/161.7/118,14/189.6/124} {\edef\tmp{\noexpand\draw[color=camber, line width=.9pt] (axis cs:\x,\y) -- (axis cs:\x,\p);}\tmp}
+\addplot[line width=1.3pt, color=cblue] coordinates {(5.5,73) (14.5,127)};
+\addplot[only marks, mark=*, mark size=1.9pt, color=mink] coordinates {(6,87.4) (7,76.3) (8,109.2) (9,107.1) (10,144) (11,129.9) (12,158.8) (13,161.7) (14,189.6)};
+\end{axis}
+\end{tikzpicture}
+```
+
+$R^2$ の意味（説明用の値）。縦の線が予測のずれ。(c) のようにずれが (a) より大きいと $R^2$ は負になる。
+:::
+
+**RMSE と $R^2$ の関係。** 重みを無視すれば $R^2=1-(\mathrm{RMSE}/s)^2$（$s$ は実測の標準偏差）です。前側の湿球温度の式（RMSE 46.5、$R^2$ 0.39）からは $s\approx60$ W/m²、後側（RMSE 20.3、$R^2$ 0.34、論文 表C.3）からは $s\approx25$ W/m² と読めます。前側の $R^2$ 0.39 は「平均値で答えるより、ずれの二乗が39 ％減った」という意味で、当てはまりは粗い（論文 6-2節の限界5）ことも同時に示しています。

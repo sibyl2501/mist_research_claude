@@ -1,0 +1,436 @@
+---
+title: "ミスト服研究のための　数学と物理の公式一覧"
+subtitle: "論文（卒論v.2）と基礎ノートの式を読むのに必要な公式を、研究のどこで使うかとあわせてまとめた早見表"
+date: 2026-12-06
+date-format: "YYYY年M月D日"
+lang: ja
+number-sections: true
+format:
+  pdf:
+    pdf-engine: lualatex
+    latex-auto-install: false
+    documentclass: scrartcl
+    classoption: ["parskip=half"]
+    papersize: a4
+    fontsize: 10pt
+    linestretch: 1.2
+    geometry:
+      - top=17mm
+      - bottom=19mm
+      - left=17mm
+      - right=17mm
+    toc: false
+    colorlinks: true
+    linkcolor: "mteal"
+    urlcolor: "mteal"
+    callout-icon: false
+    tbl-cap-location: top
+    include-in-header:
+      - text: |
+          \usepackage{luatexja-fontspec}
+          \setmainfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setsansfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setmainjfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setsansjfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \usepackage{xcolor}
+          \definecolor{mteal}{HTML}{006A60}
+          \definecolor{mblue}{HTML}{295F8B}
+          \definecolor{mamber}{HTML}{9A560F}
+          \definecolor{mink}{HTML}{172B36}
+          \definecolor{minksub}{HTML}{50626B}
+          \AtBeginDocument{%
+            \definecolor{quarto-callout-note-color}{HTML}{006A60}%
+            \definecolor{quarto-callout-note-color-frame}{HTML}{006A60}%
+            \definecolor{quarto-callout-tip-color}{HTML}{295F8B}%
+            \definecolor{quarto-callout-tip-color-frame}{HTML}{295F8B}%
+            \definecolor{quarto-callout-warning-color}{HTML}{9A560F}%
+            \definecolor{quarto-callout-warning-color-frame}{HTML}{9A560F}%
+          }
+          \addtokomafont{disposition}{\sffamily\bfseries}
+          \addtokomafont{section}{\color{mteal}}
+          \addtokomafont{subsection}{\color{mink}}
+          \addtokomafont{title}{\color{mink}}
+          \setkomafont{subtitle}{\normalsize\sffamily\color{minksub}}
+          \addtokomafont{caption}{\small}
+          \addtokomafont{captionlabel}{\bfseries}
+          \setkomafont{date}{\normalsize\color{minksub}}
+          \setmathrm{Latin Modern Roman}
+          \usepackage{etoolbox}
+          \usepackage{needspace}
+          \preto\section{\needspace{0.24\textheight}}
+          \preto\subsection{\needspace{0.2\textheight}}
+          \newsavebox{\fracpadbox}
+          \let\origdfrac\dfrac
+          \newcommand{\padfrac}[2]{\savebox{\fracpadbox}{$\displaystyle\origdfrac{#1}{#2}$}\vrule width 0pt height \dimexpr\ht\fracpadbox+3pt\relax depth \dimexpr\dp\fracpadbox+3pt\relax\usebox{\fracpadbox}}
+          \AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.5}\setlength{\extrarowheight}{1pt}\setlength{\lineskip}{4pt}\setlength{\lineskiplimit}{4pt}\let\dfrac\padfrac}
+          \usepackage{multicol}
+          \raggedbottom
+---
+
+```{=latex}
+\begingroup\small
+\setcounter{tocdepth}{2}
+\begin{multicols}{2}
+\tableofcontents
+\end{multicols}
+\endgroup
+```
+
+# この一覧の使い方 {.unnumbered}
+
+研究の式は、どれも数個の「道具」を組み合わせてできています。この一覧は、その道具を**数学（第1章）・統計（第2章）・熱の物理（第3章）・湿り空気（第4章）・人体の熱（第5章）**に分けて並べたものです。各表の右端の列に、研究のどの式・どの計算で使うかを書きました。研究の式から逆に引きたいときは、**第6章の対応表**から始めてください。物性値と定数は第7章にまとめました。
+
+::: {.callout-note title="記号と書き方のきまり"}
+- **温度の差は K（ケルビン）で書く。** 1 Kの差は1 ℃の差と同じ。絶対温度は $T[\mathrm K]=T[℃]+273.15$。放射（4乗）の式だけは絶対温度で入れる。
+- **単位**：W＝J/s（1秒あたりの熱）。熱流束は W/m²、熱抵抗は m²K/W、熱伝達率は W/(m²K)、面積あたりの熱容量は J/(m²K)。
+- **$\Delta$ には2つの意味がある**：「差」（$\Delta q=q-q_0$）と「飽和水蒸気圧曲線の傾き」（$\Delta=dp_{sat}/dT$）。文脈で区別する。
+- $\approx$ はほぼ等しい、$\propto$ は比例する、$\hat{\ }$（ハット）はデータから推定した値、$\bar{\ }$（バー）は平均。
+- $\ln$ は自然対数（底 $e$）、$\log_{10}$ は常用対数。指数関数 $e^{x}$ は $\exp(x)$ とも書く。
+- 記号の意味は基礎ノート（式と物理の詳しい解説）の記号表と同じ。例：$T_s$ センサー面温度、$T_{wb}$ 湿球温度、$q$ 熱流束（容器側から外へを正）。
+:::
+
+# 数学の公式
+
+## 指数・対数・べき
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $e^{a}e^{b}=e^{a+b}$、$(e^{a})^{b}=e^{ab}$、$e^{0}=1$ | 指数の足し算・掛け算。$e\approx2.718$ | すべての指数関数 |
+| $\ln(ab)=\ln a+\ln b$、$\ln a^{b}=b\ln a$、$\ln e^{x}=x$ | 対数は指数の逆。$\ln 2\approx0.693$、$\ln 10\approx2.303$ | 時定数の読み取り |
+| $e^{-1}\approx0.368$、$e^{-2}\approx0.135$、$e^{-3}\approx0.050$ | $e^{-x}$ は $x$ が1増えるごとに0.368倍 | 時定数・残存率 |
+| $1-e^{-t/\tau}$：$t=\tau$ で63.2％、$t=3\tau$ で95.0％ | 「変化の何％まで進んだか」。$\tau$ が時定数 | 装置の時定数 65〜110 s |
+| 半分になる時間 $t_{1/2}=\tau\ln2\approx0.69\,\tau$ | $e^{-t/\tau}=1/2$ を解く | 冷却の持続の目安 |
+| $x^{a}x^{b}=x^{a+b}$、$x^{-1}=\dfrac1x$、$x^{1/2}=\sqrt x$ | べき（累乗）の計算 | $h_c\propto V^{0.6}$、Stull式の $\varphi^{1/2}$ |
+| $2^{0.6}\approx1.52$ | 風速2倍で $h_c$ は約1.5倍 | 水分モデルの対流 |
+| $w=1-e^{-m/m_w}$：$m=m_w$ で63％、$3m_w$ で95％ | 0から始まり1に近づく形 | 濡れた面積の割合 |
+
+: 指数・対数・べき {tbl-colwidths="[42,36,22]"}
+
+## 式の変形（因数分解・分数・逆数の和）
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $A^{2}-B^{2}=(A+B)(A-B)$ | 2乗の差の因数分解 | 次の行の準備 |
+| $A^{4}-B^{4}=(A^{2}+B^{2})(A+B)(A-B)$ | 上を2回使う。$T\approx T_r$ なら $T^{4}-T_r^{4}\approx4T_m^{3}(T-T_r)$ | 放射の直線近似（3.2） |
+| $\dfrac{1}{1/a+1/b}=\dfrac{ab}{a+b}$ | 逆数の和の逆数（並列の合成） | 並列の熱抵抗・並列の時定数 |
+| $\dfrac{1}{R+1/h}$ ＝「$R$ と $1/h$ を足して逆数」 | 繁分数は分母の中から計算する | $h=\dfrac{1}{R_{cl}+1/h_{wet}}$ |
+| $a=b+c$ と $a'=b+c'$ を引くと $a-a'=c-c'$ | 引き算で共通の項（$b$）を消す | 湿球温度基準の式、$\Delta q$ の経験式 |
+| $A=B+C,\ B=D$ なら $A=D+C$（代入） | 測っていない量を消す | 直列で $T_w$ を消す |
+
+: 式の変形 {tbl-colwidths="[42,36,22]"}
+
+## 微分
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $f'(x)=\dfrac{df}{dx}=\lim\limits_{\Delta x\to0}\dfrac{f(x+\Delta x)-f(x)}{\Delta x}$ | 変化の速さ＝接線の傾き。$dT_s/dt$ の単位は K/s | 容器側の熱収支 |
+| $f'(t)\approx\dfrac{f(t+\Delta t)-f(t-\Delta t)}{2\Delta t}$ | 中心差分。前後の2点を結ぶ傾き | $dT_s/dt$ の計算（前後10秒） |
+| $(c)'=0$、$(cf)'=cf'$、$(f+g)'=f'+g'$ | 定数・定数倍・和 | 全般 |
+| $(x^{n})'=nx^{n-1}$ | べき関数 | 放射 $\dfrac{d}{dT}T^{4}=4T^{3}$ |
+| $(e^{ax})'=ae^{ax}$、$\dfrac{d}{dt}e^{-t/\tau}=-\dfrac1\tau e^{-t/\tau}$ | 指数関数は微分しても形が同じ | 1階の微分方程式の解 |
+| $(\ln x)'=\dfrac1x$ | 対数関数 | クラウジウス・クラペイロンの式 |
+| $(fg)'=f'g+fg'$ | 積の微分 | $\Delta=p_{sat}\times(\cdots)'$ |
+| $\left(\dfrac fg\right)'=\dfrac{f'g-fg'}{g^{2}}$ | 商の微分 | マグヌス式の指数部の微分 |
+| $\dfrac{d}{dx}f(g(x))=f'(g(x))\,g'(x)$ | 合成関数の微分（外の微分×中の微分） | $\Delta=\dfrac{dp_{sat}}{dT}$ |
+| $\dfrac{d}{dT}\dfrac{17.625\,T}{T+243.04}=\dfrac{17.625\times243.04}{(T+243.04)^{2}}$ | 商の微分の例 | $\Delta=p_{sat}(T)\times$ これ |
+| $\dfrac{\partial J}{\partial h}$（偏微分） | 1つの文字だけ動かし、ほかは定数とみなす | 切片ありの最小二乗 |
+| 最小・最大では $f'(x)=0$ | 傾きが0になる点を探す | 最小二乗の傾き $\hat h$ |
+
+: 微分 {tbl-colwidths="[42,36,22]"}
+
+## 一次近似（テイラー展開の1次まで）
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $f(x+\Delta x)\approx f(x)+f'(x)\,\Delta x$ | 近い所では曲線を接線で置き換える | 全般 |
+| $f(b)-f(a)\approx f'(c)\,(b-a)$（$c$ は $a$ と $b$ の間） | 差＝傾き×横の差。中間点の傾きを使うと正確 | $p_{sat}(T_w)-p_{sat}(T_{wb})\approx\Delta\,(T_w-T_{wb})$ |
+| $e^{x}\approx1+x$、$e^{-x}\approx1-x$（$x$ が小さい） | 指数関数の近似 | $w\approx m/m_w$（水が少ないとき） |
+| $(1+x)^{n}\approx1+nx$ | べきの近似 | 放射の4乗の直線化 |
+| $\dfrac{1}{1-x}\approx1+x$ | 分母の小さい項の扱い | $x_s$ の分母の $p_{sat}$ を省く誤差（約7％） |
+| $\ln(1+x)\approx x$ | 対数の近似 | 比の小さな変化 |
+
+: 一次近似 {tbl-colwidths="[42,36,22]"}
+
+## 積分
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $\displaystyle\int_a^b f(t)\,dt$ ＝ 曲線と横軸の間の面積 | 速さを足し合わせると量になる（W/m² × s ＝ J/m²） | 追加放熱量 $E=\int(q-q_0)\,dt$ |
+| $\displaystyle\int_a^b f\,dt\approx\sum_i\frac{f_i+f_{i+1}}{2}\,\Delta t$ | 台形則。1秒ごとのデータなら単純な和でもよい | $E_{mist}$、$E_{post}$［kJ/m²］ |
+| $\displaystyle\int_0^{T}e^{-t/\tau}dt=\tau\left(1-e^{-T/\tau}\right)$、$\displaystyle\int_0^{\infty}e^{-t/\tau}dt=\tau$ | 指数減衰の面積は「高さ×時定数」 | 残存率の時間積分（約2.3分） |
+| $\displaystyle\int x^{n}dx=\frac{x^{n+1}}{n+1}+C$、$\displaystyle\int\frac{dx}{x}=\ln x+C$ | 基本の積分 | 微分方程式を解く |
+| 1 W/m² を1時間 ＝ 3.6 kJ/m² | 単位の換算 | 放熱量の大きさの感覚 |
+
+: 積分 {tbl-colwidths="[42,36,22]"}
+
+## 微分方程式と数値計算
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $\tau\dfrac{dy}{dt}=-(y-y_\infty)$ | 1階線形（一次遅れ）。落ち着く先 $y_\infty$ との差に比例して近づく | 容器側の熱収支 |
+| $y(t)=y_\infty+(y_0-y_\infty)\,e^{-t/\tau}$ | 上の解。変数分離 $\dfrac{dy}{y-y_\infty}=-\dfrac{dt}{\tau}$ を積分して得る | センサー面温度の遅れ |
+| $C\dfrac{dT}{dt}=\dfrac{T_{in}-T}{R}-q$ なら $\tau=RC$ | 熱の RC 回路。時定数は抵抗×容量 | $\tau=R_{in}C$ ＝ 65〜110 s |
+| ステップ応答：入力を急に変えると $1-e^{-t/\tau}$ の形で追いつく | 2分後でも $\tau=90$ s なら約74％ | 噴霧開始2分後からのデータを使う理由 |
+| オイラー法 $y_{k+1}=y_k+\Delta t\,f(y_k,t_k)$ | 今の増え方が $\Delta t$ の間続くとみなす | 水の量 $m$ の更新（10秒ごと） |
+| ニュートン法 $x_{\text{新}}=x_{\text{旧}}-\dfrac{f(x_{\text{旧}})}{f'(x_{\text{旧}})}$ | 接線が0になる所へ進むことをくり返す | 服の外面温度 $T_f$ を解く |
+| $\operatorname{clip}(z,0,m_{max})$ | 範囲の外は端の値にそろえる | 水の量は0〜1 kg/m² |
+
+: 微分方程式と数値計算 {tbl-colwidths="[42,36,22]"}
+
+## Σ（総和）と平均・三角関数
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $\displaystyle\sum_{i=1}^{n}a_i=a_1+a_2+\cdots+a_n$、$\displaystyle\sum_i ca_i=c\sum_i a_i$ | 足し合わせの記号。定数は外に出せる | 最小二乗・平均 |
+| $\bar x=\dfrac1n\displaystyle\sum_i x_i$、重み付き $\bar x_\omega=\dfrac{\sum_i\omega_ix_i}{\sum_i\omega_i}$ | 平均。重みが大きい点ほど効く | 噴霧1回・1位置の重みを等しく（$\omega_i=1/n$） |
+| $\arctan x$：$\tan$ の逆。値は $-\pi/2$〜$\pi/2$（ラジアン） | 計算機ではラジアンで入れる | Stull の湿球温度の式 |
+
+: Σと平均・三角関数 {tbl-colwidths="[42,36,22]"}
+
+# 統計の公式
+
+## データの要約
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| 中央値：小さい順に並べた真ん中の値 | 外れ値に強い。偶数個なら真ん中2つの平均 | 前側の $\Delta q$ 中央値約93 W/m² など |
+| 四分位：25％点 $Q_1$、75％点 $Q_3$。四分位範囲 $=Q_3-Q_1$ | 真ん中半分のばらつき | 残存率の帯、比0.54（0.37〜0.79） |
+| 分散 $s^{2}=\dfrac{1}{n-1}\displaystyle\sum_i(x_i-\bar x)^{2}$、標準偏差 $s=\sqrt{s^{2}}$ | ばらつきの大きさ。$n-1$ で割ると母集団の推定に偏りがない | ミスト内と外気の湿球温度の差 0.29±0.54 K |
+| $p$ パーセンタイル：小さい方から $p$％の位置の値 | 2.5％点と97.5％点の間が「中央95％」 | モンテカルロ・ブートストラップの範囲 |
+| 正規分布：平均±1σ に約68％、±2σ に約95％ | 誤差を乱数で作るときの代表的な分布 | モンテカルロ計算 |
+
+: データの要約 {tbl-colwidths="[42,36,22]"}
+
+## 最小二乗法
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $J(h)=\displaystyle\sum_i\omega_i\,(q_i-h\,u_i)^{2}$ を最小にする | ずれの二乗の（重み付き）合計＝目的関数 | 係数 $h$ の決め方 |
+| $\dfrac{dJ}{dh}=0$ より $\hat h=\dfrac{\sum_i\omega_iu_iq_i}{\sum_i\omega_iu_i^{2}}$ | 原点を通る直線の傾き | $u_i=T_{s,i}-T_{wb,i}$ で $h\approx13$ |
+| $\hat b=\dfrac{\sum_i\omega_i(u_i-\bar u_\omega)(q_i-\bar q_\omega)}{\sum_i\omega_i(u_i-\bar u_\omega)^{2}}$、$\hat a=\bar q_\omega-\hat b\,\bar u_\omega$ | 切片ありの直線 $q=a+bu$ | 同じ日の中の傾き、経験式 |
+| $\hat{\boldsymbol\beta}=(X^{\top}X)^{-1}X^{\top}\boldsymbol y$ | 説明変数が複数の場合（重回帰）。$X$ は説明変数を並べた行列 | 容器側の式から $R_{in}$、$C$ を推定 |
+| 全体の傾き ＝ 日と日の間の傾き と 同じ日の中の傾き の混ざり | 集計の単位で傾きが変わる（約6.8 対 約29） | $\Delta q\approx k(T_{s0}-T_{wb})$ の見直し |
+
+: 最小二乗法 {tbl-colwidths="[42,36,22]"}
+
+## 当てはまりの指標
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| 残差 $e_i=y_i-\hat y_i$ | 実測と予測の差 | 全般 |
+| $\mathrm{SSE}=\displaystyle\sum_i(y_i-\hat y_i)^{2}$、$\mathrm{SST}=\displaystyle\sum_i(y_i-\bar y)^{2}$ | 予測のずれの合計と、平均からのずれの合計 | $R^{2}$ の計算 |
+| $R^{2}=1-\dfrac{\mathrm{SSE}}{\mathrm{SST}}$ | 1なら完全、0なら平均を答えるのと同じ、**負なら平均より悪い** | 気温の式が前側で負になった |
+| $\mathrm{RMSE}=\sqrt{\dfrac1n\displaystyle\sum_i(y_i-\hat y_i)^{2}}$ | 予測のずれの典型的な大きさ（単位は $y$ と同じ） | W/m² で比べる（18.7 対 20.7 など） |
+
+: 当てはまりの指標 {tbl-colwidths="[42,36,22]"}
+
+## 相関
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $r=\dfrac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_i(x_i-\bar x)^{2}\sum_i(y_i-\bar y)^{2}}}$ | ピアソンの相関係数（$-1$〜$1$）。直線的な関係の強さ | 相関係数 |
+| $\rho$ ＝ 値を順位に置き換えてから求めた $r$ | スピアマンの順位相関。外れ値に強く、曲がった単調な関係も拾う | 日射と残存率（$\rho=-0.41$） |
+| 同順位がなければ $\rho=1-\dfrac{6\sum_i d_i^{2}}{n(n^{2}-1)}$ | $d_i$ は2つの順位の差 | 手計算の確認 |
+
+: 相関 {tbl-colwidths="[42,36,22]"}
+
+## 検定と再標本化
+
+| 方法 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $p$ 値 ＝「関係がない」と仮定したとき、今以上に極端な結果が出る確率 | 小さいほど偶然では説明しにくい。効果の大きさではない | 順位相関の $p=0.028$ など |
+| 1日抜き交差検証：1日を除いて係数を決め、除いた日を予測。全日でくり返す | 式づくりに使っていないデータで試す | 湿球温度の式と気温の式の比較 |
+| 日単位ブートストラップ：日を**復元抽出**して作り直し、何千回も計算 | 「どの日が選ばれたか」による結果のばらつき | 順位相関の95％範囲 $-0.78$〜$-0.19$ |
+| 並べ替え検定：ラベルをでたらめに入れ替えた統計量の分布と比べる | $p$ ＝ 入れ替えで観測値以上に極端になった割合 | 日平均の順位相関 $p=0.42$ |
+| モンテカルロ計算：仮定した大きさの誤差を乱数で加えて解析をやり直す | 結論が測定誤差で揺らがないかの試験。別の日に通用するかは分からない | 2,000回（源ごと）・5,000回（同時） |
+| 1秒の点・1回の噴霧・1日は別の「1」 | 独立とみなせる単位で数える（点の数を水増ししない） | 重み $\omega_i$、日単位の再標本化 |
+
+: 検定と再標本化 {tbl-colwidths="[42,36,22]"}
+
+# 熱の物理の公式
+
+## 熱の量と単位
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $Q=mc\,\Delta T$ | 温めるのに要る熱。$c$ は比熱 J/(kg K)（水4,190） | 熱容量 |
+| $C=mc$、面積あたり $C=\dfrac{mc}{A}$［J/(m²K)］ | 温度を1 K変えるのに要る熱 | 装置の $C$ ＝ 1,900〜4,500 |
+| $Q=mL$ | 蒸発させるのに要る熱。$L\approx2.45\times10^{6}$ J/kg | ミストの冷却 |
+| 水1 gの蒸発熱 ＝ 水585 gを1 K温める熱 | $L/c=2.45\times10^{6}/4190\approx585$ | 少しの水で大きく冷える理由 |
+| 蒸発の熱 1 W/m² ＝ 1時間に約1.47 g/m² の水 | $3600/L$ kg | 噴霧の間に乾く量の目安 |
+| 熱流束 $q$［W/m²］＝ 1 m² を1秒に通る熱 | 熱流束センサーでは $q=V/S$（電圧÷感度定数） | センサーの換算 |
+
+: 熱の量と単位 {tbl-colwidths="[42,36,22]"}
+
+## 伝導・対流・放射
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $q=-k\dfrac{dT}{dx}$ | フーリエの法則。温度の傾きに比例して流れる | 服・容器壁の中 |
+| $q=\dfrac{T_1-T_2}{R}$、$R=\dfrac{L_{layer}}{k}$ | 平らな層の熱抵抗。静止空気 $k\approx0.026$ なら1 mmで0.038 m²K/W | $R_{cl}$、$R_{in}$ |
+| $q=h_c\,(T_{surf}-T_a)$ | ニュートンの冷却の法則（対流） | 濡れた外面から空気へ |
+| $h_c\approx\dfrac{k_{air}}{\delta}$ | 境界層の厚さ $\delta$ が薄いほど熱が逃げる | 風・ファンの効果 |
+| $h_c\propto V^{0.6}$ | 風速の0.6乗に比例（人体の実験式） | 水分モデル $h_c=a_VV^{0.6}+h_fs(t)$ |
+| $q_{rad}=\varepsilon\sigma\left(T^{4}-T_r^{4}\right)$ | ステファン・ボルツマンの法則。$T$ は絶対温度 | 放射のやりとり |
+| $q_{rad}\approx h_r(T-T_r)$、$h_r=4\varepsilon\sigma T_m^{3}$ | 直線近似。$T_m=300$ K、$\varepsilon=0.9$ で約5.5 W/(m²K) | 水分モデル・放射の参考式 |
+| 日射の吸収 $=\alpha G$ | 温度によらず外から入る熱 | 後側の日射の式 |
+
+: 伝導・対流・放射 {tbl-colwidths="[42,36,22]"}
+
+## 熱収支と電気回路のたとえ
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| 定常：入る熱 ＝ 出る熱 | たまらない層では、どの深さでも同じ $q$ | 服の外面・直列の熱抵抗 |
+| 非定常：$C\dfrac{dT}{dt}$ ＝ 入る熱 $-$ 出る熱 | たまる熱の増え方。集中定数（温度を1点で代表） | $C\dfrac{dT_s}{dt}=\dfrac{T_{in}-T_s}{R_{in}}-q$ |
+| ビオ数 $\mathrm{Bi}=\dfrac{hL_{layer}}{k}\ll1$ なら1点で代表してよい | 層の中の温度差が、表面の温度差より十分小さい | 集中定数の前提 |
+| 温度差 ↔ 電圧、$q$ ↔ 電流、熱抵抗 ↔ 電気抵抗、熱容量 ↔ コンデンサー | オームの法則 $\Delta T=qR$ | 熱の回路 |
+| 直列 $R=\displaystyle\sum_iR_i$、並列 $\dfrac1R=\displaystyle\sum_i\dfrac1{R_i}$ | 直列は足し算、並列は逆数の足し算 | $\dfrac1h=R_{cl}+\dfrac1{h_{wet}}$ |
+| 分流：$I_1=I\dfrac{R_2}{R_1+R_2}$（$R_1$ 側に流れる割合） | 1点に入った電流（熱）の分かれ方 | 日射の係数 $h/h_{wet}$ |
+| 段差の応答：$R=-\dfrac{\Delta T}{\Delta q}$ | 条件を急に変えたときの温度の変化と熱流束の変化の比 | 室内の段差から $R_{in}$ |
+
+: 熱収支と電気回路のたとえ {tbl-colwidths="[42,36,22]"}
+
+# 湿り空気の公式
+
+## 気体と水蒸気
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $pV=n\bar RT=\dfrac{m}{M}\bar RT$ | 理想気体の状態方程式 | 湿度比の導出 |
+| $p=p_d+p_v$ | ドルトンの分圧の法則（乾いた空気＋水蒸気） | 水蒸気圧 |
+| $\dfrac{M_v}{M_d}=\dfrac{18.02}{28.97}=0.622$ | 水蒸気と乾いた空気の分子量の比 | 湿度比・乾湿計定数 |
+| $\dfrac{1}{p_{sat}}\dfrac{dp_{sat}}{dT}=\dfrac{L}{R_vT^{2}}$ | クラウジウス・クラペイロンの式。25 ℃で約6％/K | 飽和水蒸気圧が指数関数になる理由 |
+| $p_{sat}(T)=0.61094\exp\left(\dfrac{17.625\,T}{T+243.04}\right)$［kPa、$T$ は℃］ | マグヌス型の近似式 | 湿度比・湿球温度 |
+| $\Delta=\dfrac{dp_{sat}}{dT}=p_{sat}(T)\dfrac{17.625\times243.04}{(T+243.04)^{2}}$ | 飽和曲線の傾き［kPa/K］ | $h_{wet}=h_c(1+\Delta/\gamma)$ |
+
+: 気体と水蒸気 {tbl-colwidths="[42,36,22]"}
+
+## 湿度の表し方とエンタルピー
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| 相対湿度 $\varphi=\dfrac{p_v}{p_{sat}(T_a)}$ | 式では0〜1で使う（％を100で割る） | 外気計の値 |
+| 湿度比 $x=0.622\dfrac{p_v}{p-p_v}$、飽和 $x_s(T)=0.622\dfrac{p_{sat}(T)}{p-p_{sat}(T)}$ | 乾いた空気1 kgあたりの水蒸気［kg/kg］ | 蒸発の速さ |
+| $p_{sat}\ll p$ なら $x_s\approx0.622\dfrac{p_{sat}}{p}$ | 分母を省く（誤差は約7％） | 湿球温度基準の式の導出 |
+| 露点 $T_{dp}$：$p_{sat}(T_{dp})=p_v$ | これより冷たい面では結露する | 蒸発の速さが負（結露） |
+| 飽差 $\mathrm{VPD}=p_{sat}(T_a)-p_v$ | 気温を基準にした乾き具合 | 比べた候補の指標 |
+| エンタルピー $H=c_pT_a+Lx_a$（乾いた空気1 kgあたり） | 顕熱＋潜熱。詳しくは $1.006\,T+x(2501+1.86\,T)$ kJ/kg | 湿球温度の意味 |
+| 水滴が蒸発しても $H$ は一定：$c_p\,\Delta T_a+L\,\Delta x=0$ | 気温が下がった分だけ湿度比が上がる（5 K冷やすのに約2 g/kg） | ミストの層で $T_{wb}$ が変わらない |
+
+: 湿度の表し方とエンタルピー {tbl-colwidths="[42,36,22]"}
+
+## 湿球温度と物質伝達
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| $c_p\,(T_a-T_{wb})=L\left[x_s(T_{wb})-x_a\right]$ | 湿球温度の定義。両辺に $T_{wb}$ があるので数値的に解く | 研究の式の基準温度 |
+| $c_pT_a+Lx_a=c_pT_{wb}+Lx_s(T_{wb})$ | 湿球温度はエンタルピーだけで決まる | 気温と湿度が1つにまとまる理由 |
+| $p_v\approx p_{sat}(T_{wb})-\gamma\,(T_a-T_{wb})$ | 乾湿計の式 | 熱電対 CH9 が湿球温度計になった |
+| $\gamma=\dfrac{c_p\,p}{0.622\,L}\approx0.067$ kPa/K | 乾湿計定数 | $\Delta/\gamma$ ＝ 1.7〜3.2 |
+| $T_{wb}=f(T_a,\varphi)$（Stull の近似式。式は表の下） | 気温と相対湿度だけから湿球温度を出す。誤差 $-1$〜$+0.65$ ℃ | 研究で湿球温度を計算した式 |
+| 蒸発の速さ $=h_m\left[x_s(T_w)-x_a\right]$ | 湿り気の差が水蒸気を押し出す。$h_m$ は物質伝達率 | 濡れた面の熱収支 |
+| ルイスの関係 $h_m=\dfrac{h_c}{c_p}$ | 熱と水蒸気は同じ空気の動きで運ばれる | 蒸発の項を $h_c$ で書く |
+| $\mathrm{Le}=\dfrac{\text{熱拡散率}}{\text{水蒸気の拡散係数}}\approx0.9$、$\dfrac{h_c}{h_mc_p}=\mathrm{Le}^{2/3}\approx0.93$ | チルトン・コルバーンの類推。1とみなした誤差は1割未満 | 仮定の確認 |
+
+: 湿球温度と物質伝達 {tbl-colwidths="[42,36,22]"}
+
+**Stull の近似式**（$T_a$ は℃、$\varphi$ は％で入れ、arctan はラジアンで計算する）：
+
+$$
+\begin{aligned}
+T_{wb}={}&T_a\arctan\left[0.151977\,(\varphi+8.313659)^{1/2}\right]+\arctan(T_a+\varphi)-\arctan(\varphi-1.676331)\\
+&+0.00391838\,\varphi^{3/2}\arctan(0.023101\,\varphi)-4.686035
+\end{aligned}
+$$
+
+## 暑さ指数（WBGT）
+
+| 公式 | 意味・ポイント | 研究での出番 |
+|:-----------------|:-----------------|:-------------|
+| 屋外 $\mathrm{WBGT}=0.7\,T_{nwb}+0.2\,T_g+0.1\,T_a$ | $T_{nwb}$ 自然湿球温度、$T_g$ 黒球温度。湿球の重みが最大 | 研究の意義（湿球温度が効く） |
+| 屋内 $\mathrm{WBGT}=0.7\,T_{nwb}+0.3\,T_g$ | 日射がない場合 | — |
+| 「暑熱な場所」：WBGT 28以上 または 気温31 ℃以上 | 2025年6月施行の改正労働安全衛生規則 | 実験日の条件 |
+
+: 暑さ指数 {tbl-colwidths="[42,36,22]"}
+
+# 人体の熱の公式（応用：スライド2枚目） {#sec-human}
+
+ここは、研究の式を人に当てはめるときに使う公式です。**卒論には出てこない**内容で、値は温熱生理の標準的な文献（Gagge らの二層モデル、ASHRAE Handbook、ISO 7933・8996）によります。
+
+| 公式 | 意味・ポイント | 研究との関係 |
+|:-----------------|:-----------------|:-------------|
+| $M-W=(C+R)+E_{sk}+(C_{res}+E_{res})+S$ | 人の熱収支。$M$ 代謝、$W$ 仕事、$S$ 蓄熱 | 装置は $T_{in}$ 一定、人は $M$ がほぼ一定 |
+| 1 met ＝ 58.2 W/m²（座って安静）。中程度の作業 130〜200 W/m² | 代謝量の単位 | $q$ の大きさの比較 |
+| 1 clo ＝ 0.155 m²K/W | 服の熱抵抗の単位 | $R_{cl}$ 0.04〜0.07 ≒ 0.3〜0.45 clo |
+| $A_D=0.202\,m^{0.425}H^{0.725}$［m²、$m$ は kg、$H$ は m］ | デュボアの体表面積（70 kg・1.7 mで約1.8 m²） | 面積あたりへの換算 |
+| $q_{cr\to sk}=\left(K+c_{bl}\dot m_{bl}\right)(T_{cr}-T_{sk})$、$K=5.28$ W/(m²K) | 深部から皮膚へ。血流が増えるほど通りやすい | 装置の $R_{in}$ にあたる |
+| $S=\dfrac{m\,c_b}{A_D}\dfrac{dT_b}{dt}$、$c_b\approx3.5$ kJ/(kg K) | 体の蓄熱。全身で約 $1.4\times10^{5}$ J/(m²K) | 装置の $C$ の30〜70倍 |
+| $C+R=\dfrac{T_{sk}-T_o}{R_{cl}+1/(h_c+h_r)}$ | 乾いた服を通る熱。$T_o$ は作用温度 | 濡れた服では $h(T_{sk}-T_{wb})$ |
+| $E_{sk}=w_{sk}\dfrac{p_{sat}(T_{sk})-p_a}{R_{e,cl}+1/(LR\,h_c)}$、$LR\approx16.5$ K/kPa | 汗の蒸発。$w_{sk}$ は皮膚のぬれ率 | ルイスの関係の人体版 |
+| $E_{req}=M-W-(C+R)-(C_{res}+E_{res})$、$w_{req}=\dfrac{E_{req}}{E_{max}}$ | 熱をためないのに必要な蒸発と、そのためのぬれ率 | ミストで $E_{req}$ が減る |
+
+: 人体の熱 {tbl-colwidths="[42,36,22]"}
+
+# 研究の式と、必要な公式の対応表 {#sec-map}
+
+研究の主な式を、出てくる順に並べました。右の列の公式が分かれば、その式は読めます。
+
+| 研究の式 | 使う公式（章・節） |
+|:--------------------------|:--------------------------|
+| $q=V/S$（熱流束の換算） | 単位（3.1） |
+| $p_{sat}$、$x_a$、$T_{wb}$（Stull） | 指数関数（1.1）、湿度比・分圧（4.1・4.2）、arctan（1.7） |
+| $c_p\Delta T_a+L\Delta x=0$（ミストで $T_{wb}$ は不変） | エンタルピー（4.2） |
+| $q=h_c(T_w-T_a)+\dfrac{h_cL}{c_p}\left[x_s(T_w)-x_a\right]$ | 対流（3.2）、物質伝達とルイスの関係（4.3）、定常の熱収支（3.3） |
+| $q=h_c(T_w-T_{wb})+\dfrac{h_cL}{c_p}\left[x_s(T_w)-x_s(T_{wb})\right]$ | 湿球温度の定義（4.3）、引き算で項を消す（1.2） |
+| $q\approx h_{wet}(T_w-T_{wb})$、$h_{wet}=h_c\left(1+\dfrac{\Delta}{\gamma}\right)$ | 一次近似（1.4）、$\Delta$ の微分（1.3・4.1）、乾湿計定数（4.3） |
+| $q=h_c\left(1+w\dfrac{\Delta}{\gamma}\right)(T_w-T_{wb})-h_c(1-w)(T_a-T_{wb})$ | 面積の割合で重みづけ（1.7）、式の変形（1.2） |
+| $q=h(T_s-T_{wb})$、$h=\dfrac{1}{R_{cl}+1/h_{wet}}$ | 伝導と熱抵抗（3.2）、直列の合成・代入（3.3・1.2） |
+| $q=\dfrac{T_{in}-T_{wb}}{R_{in}+1/h}$ | 直列の合成（3.3） |
+| $q=h(T_s-T_{wb})-\dfrac{h}{h_{wet}}\alpha G$ | 日射の吸収（3.2）、分流（3.3） |
+| $C\dfrac{dT_s}{dt}=\dfrac{T_{in}-T_s}{R_{in}}-q$ | 非定常の熱収支・集中定数（3.3）、微分と中心差分（1.3） |
+| $T_s-T_\infty\propto e^{-t/\tau}$、$\tau=R_{in}C$ | 1階の微分方程式とその解（1.6）、指数関数（1.1） |
+| $\Delta q\approx\dfrac{\theta}{R_{in}}+C\dfrac{d\theta}{dt}$（経験式の正体） | 引き算で $T_{in}$ を消す（1.2）、微分の線形性（1.3） |
+| $R_{in}=-\dfrac{\Delta T_s}{\Delta q}$（室内の段差） | 段差の応答（3.3） |
+| $q=a+\dfrac{T_{in}-T_s}{R_{in}}-C\dfrac{dT_s}{dt}$ の当てはめ | 重回帰（2.2） |
+| 水分モデル（$w=1-e^{-m/m_w}$、$\dfrac{dm}{dt}=Ds-E$、外面の釣り合い） | 指数関数（1.1）、オイラー法・ニュートン法（1.6）、放射の直線近似（3.2）、ルイスの関係（4.3） |
+| $\hat h=\dfrac{\sum\omega uq}{\sum\omega u^{2}}$、$R^{2}$、RMSE | 最小二乗（2.2）、当てはまりの指標（2.3） |
+| 1日抜き交差検証・ブートストラップ・並べ替え検定・モンテカルロ | 検定と再標本化（2.5）、パーセンタイル（2.1） |
+| 残存率 $r(t)=\dfrac{q(t)-q_0}{q_{end}-q_0}$、追加放熱量 $E=\int(q-q_0)\,dt$ | 比（1.2）、積分と台形則（1.5） |
+| 日射と残存率の関係（順位相関） | スピアマンの順位相関（2.4）、$p$ 値（2.5） |
+| $\mathrm{WBGT}=0.7T_{nwb}+0.2T_g+0.1T_a$ | 暑さ指数（4.4） |
+
+: 研究の式と必要な公式 {tbl-colwidths="[52,48]"}
+
+# 定数と物性値 {#sec-const}
+
+| 記号 | 値 | 意味 |
+|:------|:------------------|:-------------------------|
+| $c_p$ | 1,006 J/(kg K) | 空気の定圧比熱 |
+| $L$ | $2.45\times10^{6}$ J/kg（20 ℃。0 ℃で2.50、30 ℃で2.43） | 水の蒸発潜熱 |
+| $c$（水） | 4,190 J/(kg K) | 水の比熱 |
+| $p$ | 101.325 kPa | 標準の大気圧 |
+| $\gamma$ | 約0.067 kPa/K | 乾湿計定数 $c_pp/(0.622L)$ |
+| $M_v/M_d$ | 0.622 | 水蒸気と乾いた空気の分子量の比 |
+| $R_v$ | 461.5 J/(kg K) | 水蒸気の気体定数 |
+| $\sigma$ | $5.67\times10^{-8}$ W/(m²K$^{4}$) | ステファン・ボルツマン定数 |
+| $\varepsilon$ | 約0.9 | 布・皮膚の放射率 |
+| $h_r$ | 約5.5〜6 W/(m²K) | 放射熱伝達率（約27 ℃） |
+| $k_{air}$ | 約0.026 W/(m K) | 静止した空気の熱伝導率 |
+| $k$（プラスチック・シリコン） | 約0.1〜0.2 W/(m K) | 容器壁・シリコン布の目安 |
+| $\mathrm{Le}$ | 約0.9 | 空気中の水蒸気のルイス数 |
+| $\Delta/\gamma$ | 1.7（16 ℃）〜3.2（27 ℃） | 実験日の湿球温度での値 |
+| $LR$ | 約16.5 K/kPa | ルイス比（人体の汗の蒸発） |
+| $K$ | 5.28 W/(m²K) | 深部〜皮膚の組織の伝導（二層モデル） |
+| $c_{bl}$ | 約4,190 J/(kg K) | 血液の比熱 |
+| 1 met | 58.2 W/m² | 代謝量の単位 |
+| 1 clo | 0.155 m²K/W | 服の熱抵抗の単位 |
+| 0 ℃ | 273.15 K | 絶対温度への換算 |
+
+: 定数と物性値 {tbl-colwidths="[18,40,42]"}
+
+研究の装置で求めた値（$R_{in}$ 0.02〜0.05 m²K/W、$C$ 1,900〜4,500 J/(m²K)、$\tau$ 65〜110 s、$R_{cl}$ 0.04〜0.07 m²K/W、前側の $h\approx13$ W/(m²K)）は、物性値ではなく、この装置と実験条件で決まる値です。
+
+::: {.callout-warning title="出典"}
+研究の式・値：卒論v.2と、基礎ノート（わかりやすい版・式と物理の詳しい解説）。人体の値（第5章）：Gagge らの二層モデル（$K=5.28$ W/(m²K)）、ASHRAE Handbook Fundamentals、ISO 7933・ISO 8996。WBGT の基準：改正労働安全衛生規則（2025年6月施行）。
+:::

@@ -1,0 +1,183 @@
+
+# 装置の遅れ：熱流束はすぐ、温度はゆっくり {#sec-device}
+
+::: {.callout-note title="この章で答える問い（論文 2-4節・付録A-5）"}
+- 噴霧を始めると、熱流束はすぐ変わるのに、温度はなぜ遅れて変わるのか。
+- 容器側の熱抵抗 $R_{in}$ と熱容量 $C$ は、何を表しているのか。
+- 噴霧中のセンサー温度を使わずに、熱流束を表せるか。
+
+**先に結論**：センサーの内側（容器壁・シリコン布・センサー）は熱をためる器 $C$ をもつ。外側が急に熱を逃がしやすくなると、$q$ はすぐ増えるが、増えた分はまず器にためていた熱でまかなわれ、温度 $T_s$ は時定数 $\tau=R_{in}C$（65〜110秒）で遅れて下がる。この関係は外側で何が起きても成り立つので、$R_{in}$ と $C$ はミストではなく**装置の性質**である。
+:::
+
+## 熱容量を1点にまとめる
+
+容器壁やシリコン布は薄く、中の温度差は小さいので、その熱容量を1点（センサーの位置）にまとめて考えます（集中定数、@fig-node の左）。このとき、センサーは熱抵抗 $R_{in}$ を通して容器側の温度 $T_{in}$ とつながり、外側へ熱流束 $q$ を出しています。
+
+::: {#fig-node}
+```{=latex}
+\centering
+\begin{minipage}[c]{0.40\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth]
+\draw[line width=.8pt] (0,0) -- (3.2,0);
+\draw[line width=.8pt, fill=white] (0.95,-0.2) rectangle (2.15,0.2);
+\node[anchor=south] at (1.55,0.22) {$R_{in}$};
+\fill[mamber] (0,0) circle (2.6pt);
+\node[anchor=south, text=mamber, align=center] at (0,0.32) {容器側\\$T_{in}$};
+\fill[mteal] (3.2,0) circle (2.6pt);
+\node[anchor=south, text=mteal, align=center] at (3.2,0.32) {センサー面\\$T_s$};
+\draw[->, line width=1.1pt, color=mteal] (3.3,0) -- (4.5,0) node[anchor=west] {$q$};
+\draw[line width=.8pt] (3.2,0) -- (3.2,-0.8);
+\draw[line width=1.5pt] (2.85,-0.8) -- (3.55,-0.8);
+\draw[line width=1.5pt] (2.85,-0.95) -- (3.55,-0.95);
+\draw[line width=.8pt] (3.2,-0.95) -- (3.2,-1.2);
+\draw (2.95,-1.2) -- (3.45,-1.2);
+\draw (3.03,-1.3) -- (3.37,-1.3);
+\draw (3.11,-1.4) -- (3.29,-1.4);
+\node[anchor=west, font=\footnotesize] at (3.62,-0.88) {熱容量 $C$};
+\draw[->, color=mamber, line width=1pt] (0.25,-0.55) -- (2.4,-0.55);
+\node[anchor=north, font=\footnotesize, text=mamber] at (1.25,-0.62) {$\dfrac{T_{in}-T_s}{R_{in}}$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=8.6cm, height=5.2cm, xmin=0, xmax=420, ymin=0, ymax=105,
+  xlabel={時間 $t$ [秒]}, ylabel={変化の進み具合 [\%]},
+  legend style={at={(0.97,0.03)}, anchor=south east}]
+\addplot[domain=0:420, samples=100, line width=1.3pt, color=mteal] {100*(1-exp(-x/65))};
+\addlegendentry{$\tau=65$ 秒}
+\addplot[domain=0:420, samples=100, line width=1.3pt, dashed, color=mblue] {100*(1-exp(-x/110))};
+\addlegendentry{$\tau=110$ 秒}
+\addplot[domain=0:420, samples=2, densely dotted, color=minksub, forget plot] {63.2};
+\addplot[domain=0:420, samples=2, densely dotted, color=minksub, forget plot] {95.0};
+\addplot[only marks, mark=*, mark size=1.8pt, color=mteal, forget plot] coordinates {(65,63.2) (195,95.0)};
+\addplot[only marks, mark=*, mark size=1.8pt, color=mblue, forget plot] coordinates {(110,63.2) (330,95.0)};
+\node[font=\scriptsize, anchor=south west] at (axis cs:4,63.6) {63\,\%（$t=\tau$）};
+\node[font=\scriptsize, anchor=south west] at (axis cs:4,95.4) {95\,\%（$t=3\tau$）};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+```
+
+左：センサーのまわりの熱容量を1点にまとめたモデル。右：ステップ応答 (A.14)。時定数が装置の推定範囲の両端の場合で、ほぼ落ち着く（95 ％）までに3〜5分ほどかかる。
+:::
+
+## センサーの位置の熱収支から、装置の式へ {#sec-a15}
+
+1つの温度 $T$ で代表できる層の熱収支は、「たまる熱の増え方 ＝ 入る熱 − 出る熱」（§2.3）です。
+
+$$
+C\,\frac{dT}{dt}=q_i-q_e\tag{A.13}
+$$
+
+センサーの位置では、入る熱は温水側からの $(T_{in}-T_s)/R_{in}$、出る熱はセンサーが測る $q$ です。
+
+$$
+C\,\frac{dT_s}{dt}=\frac{T_{in}-T_s}{R_{in}}-q\tag{A.15}
+$$
+
+$q$ について解くと、論文の装置の式になります。
+
+$$
+q=\frac{T_{in}-T_s}{R_{in}}-C\,\frac{dT_s}{dt}\tag{2.3}
+$$
+
+右辺の第1項は温水から流れ込む熱、第2項は容器壁やシリコン布が吐き出す熱です。$T_s$ が下がっている間（$dT_s/dt<0$）は、第2項が正になり、その分だけ熱流束が上乗せされます。
+
+::: {.callout-important title="山場：式 (2.3) は外側によらない"}
+式 (2.3) は、センサーの**内側**だけの熱収支です。外側でミストが当たっていても、乾いていても、日が照っていても成り立ちます。だから、この式をデータに当てはめて求めた $R_{in}$ と $C$ は、ミストや服ではなく**装置の性質**を表します（§8.13）。論文は、内側の式 (2.3) と外側の式 (2.2) を分けて考えることで、ミストの効果を装置の性質から切り離しました（論文 5-4節、§9.6）。
+:::
+
+::: {.callout-caution title="直感でつかむ：家計簿で読む"}
+センサー面を「財布」、熱を「お金」とします。温水からの仕送り $(T_{in}-T_s)/R_{in}$ は、財布の中身（$T_s$）が減るほど増えます。噴霧で支出 $q$ が急に増えると、仕送りはすぐには追いつかず、差額は貯金の取り崩し（$-C\,dT_s/dt$）でまかなわれます。貯金が減って $T_s$ が下がると仕送りが増え、やがて仕送りだけで支出をまかなえるようになって落ち着きます。
+:::
+
+## \focus 微分方程式を「次の瞬間の決め方」として読む {#sec-euler}
+
+層が熱抵抗 $R$ を通して一定の温度 $T_o$ とつながっている場合、(A.13) は $C\,dT/dt=(T_o-T)/R$ です。差 $y=T-T_o$ で書くと、
+
+$$
+\frac{dy}{dt}=-\frac{y}{\tau},\qquad\tau=RC
+$$
+
+「差が縮む速さは、いまの差に比例する」という意味です。短い時間 $\Delta t$ の間は速さが変わらないとみなすと、いまの差から次の差を決められます（オイラー法）。
+
+$$
+y_{\text{次}}=y_{\text{今}}+\Delta t\cdot\left(-\frac{y_{\text{今}}}{\tau}\right)=\left(1-\frac{\Delta t}{\tau}\right)y_{\text{今}}
+$$
+
+| 経過時間 | 0秒 | 10秒 | 30秒 | 90秒（$=\tau$） |
+|------------------------------|---:|---:|---:|---:|
+| 10秒ごとに0.889倍（$\tau=90$、$\Delta t=10$） | 1 | 0.889 | 0.703 | 0.346 |
+| 正確な値 $e^{-t/\tau}$ | 1 | 0.895 | 0.717 | 0.368 |
+
+: オイラー法と正確な解（説明用の値） {#tbl-euler tbl-colwidths="[40,15,15,15,15]"}
+
+「毎回、そのときの残りの一定割合が減る」くり返しなので、差は指数関数的に減ります。$\Delta t$ を小さくした極限が正確な解です。
+
+$$
+T(t)=T_o+\{T(0)-T_o\}\,e^{-t/\tau},\qquad\tau=RC\tag{A.14}
+$$
+
+（検算：$dT/dt=-\{T(0)-T_o\}e^{-t/\tau}/\tau=-(T-T_o)/\tau$ で、元の式を満たす。）時間 $\tau$ で変化の約63 ％、$3\tau$ で約95 ％まで進みます（@tbl-tau）。
+
+**$\tau=RC$ はなぜ時間なのか。** 単位は m²K/W × J/(m²K) ＝ J/W ＝ s。「器の大きさ（J/K）を、通しやすさ（W/K）で割ったもの」で、器を満たす（空にする）のにかかる時間の目安です。器が大きいほど、また通しにくいほど、ゆっくり変わります。
+
+## 噴霧の開始と停止で何が起きるか {#sec-sprayresp}
+
+式 (2.3) と、外側の式（噴霧中は湿球温度の式、噴霧前後は乾いた式）を組み合わせて、5分噴霧したときの応答を計算しました（@fig-spray）。値は §3.2 の例とほぼ同じ説明用の条件です。
+
+::: {#fig-spray}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=top, width=13.5cm, height=5.6cm, xmin=-60, xmax=600, ymin=0, ymax=185,
+  ylabel={熱流束 [W/m$^2$]}, xticklabels={}, legend style={at={(0.99,0.97)}, anchor=north east, font=\scriptsize}]
+\fill[cblue!8] (axis cs:0,0) rectangle (axis cs:300,185);
+\node[font=\scriptsize, text=mblue, anchor=north] at (axis cs:150,183) {噴霧中（5分）};
+\addplot[name path=qq, line width=1.4pt, color=cteal] coordinates {@@Q@@};
+\addlegendentry{センサーが測る $q$（外側で決まる）}
+\addplot[name path=qi, line width=1.2pt, dashed, color=camber] coordinates {@@QIN@@};
+\addlegendentry{温水から入る $(T_{in}-T_s)/R_{in}$}
+\addplot[cteal!25, forget plot] fill between[of=qq and qi, soft clip={domain=0:299}];
+\addplot[crose!20, forget plot] fill between[of=qq and qi, soft clip={domain=300:600}];
+\draw[dotted, color=minksub] (axis cs:-60,25.4) -- (axis cs:600,25.4);
+\node[font=\scriptsize, anchor=south west] at (axis cs:-58,26) {噴霧前 $q_0$};
+\node[font=\scriptsize, align=center] at (axis cs:95,110) {差＝器が吐き出す熱\\$-C\,dT_s/dt$};
+\node[font=\scriptsize, align=left, anchor=west] at (axis cs:330,105) {停止後：器が熱を取り戻すので\\$q$ は噴霧前の値を下から追う};
+\end{axis}
+\begin{axis}[mstyle, at={(top.south west)}, anchor=north west, yshift=-0.25cm, width=13.5cm, height=3.6cm, xmin=-60, xmax=600, ymin=31.6, ymax=35.6,
+  xlabel={噴霧開始からの時間 [秒]}, ylabel={$T_s$ [℃]}]
+\fill[cblue!8] (axis cs:0,31.6) rectangle (axis cs:300,35.6);
+\addplot[line width=1.4pt, color=mteal] coordinates {@@TS@@};
+\node[font=\scriptsize, anchor=north east] at (axis cs:295,33.6) {温度は遅れて下がる};
+\end{axis}
+\end{tikzpicture}
+```
+
+5分噴霧したときの装置の応答（説明用の計算：$R_{in}=0.030$、$C=3000$、$T_{in}=36$ ℃。噴霧中は $q=13(T_s-22)$、前後は $q=6(T_s-31)$。1秒刻みで (2.3) を解いた）。上：熱流束。緑の部分は器が吐き出した熱、赤の部分は停止後に器が取り戻した熱。下：センサー面温度。
+:::
+
+図から読み取ってほしいことは3つです。
+
+1. **熱流束はすぐ、温度はゆっくり。** 服は薄く熱容量が小さいので、外側が変わると $q$ はすぐ変わります。$T_s$ は器 $C$ のために遅れて下がります（論文 4-1節(1) の実測と同じ形）。
+2. **差は器の熱。** 噴霧直後の $q$ の増加は、まず器にためていた熱でまかなわれ、温水からの熱はそれを追いかけて増えます。
+3. **装置だけなら、停止後の超過分は負になる。** 停止の瞬間、$T_s$ は下がったままなので、外側の乾いた式の $q$ は噴霧前より小さくなります。装置の熱容量だけでは、論文 4-4節で観測された「停止後もしばらく噴霧前より大きい熱流束」は説明できません（§8.8）。
+
+## 内側と外側をつなぐ式 {#sec-a16}
+
+噴霧中に $T_s$ がほぼ一定になれば、(2.3) の第2項は消えて $q=(T_{in}-T_s)/R_{in}$ です。これと湿球温度の式 (2.2) から $T_s$ を消します。
+
+$$
+\begin{aligned}
+T_{in}-T_s&=q\,R_{in},\qquad T_s-T_{wb}=q/h &&\text{内側と外側}\\
+T_{in}-T_{wb}&=q\,(R_{in}+1/h) &&\text{足して }T_s\text{ を消した}
+\end{aligned}
+$$
+
+$$
+q=\frac{T_{in}-T_{wb}}{R_{in}+1/h}\tag{A.16}
+$$
+
+この式は、噴霧中のセンサー温度を使わずに、容器側の温度と外気の湿球温度だけで熱流束を表します。たとえば $T_{in}=35.5$ ℃、$T_{wb}=22$ ℃、$R_{in}=0.024$、$h=12.9$ なら $q=13.5/(0.024+0.078)\approx133$ W/m²（説明用）。論文では、この形で前側の熱流束を予測し、逆算した $R_{in}$ が装置の値に近いことを確かめました（論文 C-3節、§11.3）。

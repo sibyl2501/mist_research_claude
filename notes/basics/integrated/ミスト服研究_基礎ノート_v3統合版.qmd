@@ -1,0 +1,2856 @@
+---
+title: "ミスト服研究の基礎ノート（卒業論文 v.3.3 対応・統合版）"
+subtitle: "論文の流れに沿って、式と物理・模式図・データの読み方・確かさを1冊で理解する"
+date: 2026-12-07
+date-format: "YYYY年M月D日"
+lang: ja
+number-sections: true
+crossref:
+  eq-prefix: "式"
+  tbl-prefix: "表"
+  fig-prefix: "図"
+format:
+  pdf:
+    pdf-engine: lualatex
+    latex-auto-install: false
+    documentclass: scrartcl
+    classoption: ["parskip=half"]
+    papersize: a4
+    fontsize: 10pt
+    linestretch: 1.22
+    geometry:
+      - top=17mm
+      - bottom=19mm
+      - left=18mm
+      - right=18mm
+    toc: false
+    colorlinks: true
+    linkcolor: "mteal"
+    urlcolor: "mteal"
+    callout-icon: false
+    tbl-cap-location: top
+    fig-pos: "htbp"
+    include-in-header:
+      - text: |
+          \usepackage{luatexja-fontspec}
+          \setmainfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setsansfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setmainjfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setsansjfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \usepackage{xcolor}
+          \definecolor{mteal}{HTML}{006A60}
+          \definecolor{mblue}{HTML}{295F8B}
+          \definecolor{mamber}{HTML}{9A560F}
+          \definecolor{mink}{HTML}{172B36}
+          \definecolor{minksub}{HTML}{50626B}
+          \definecolor{mtint}{HTML}{EDF7F3}
+          \definecolor{mline}{HTML}{CDDBD9}
+          \AtBeginDocument{%
+            \definecolor{quarto-callout-note-color}{HTML}{006A60}%
+            \definecolor{quarto-callout-note-color-frame}{HTML}{006A60}%
+            \definecolor{quarto-callout-tip-color}{HTML}{295F8B}%
+            \definecolor{quarto-callout-tip-color-frame}{HTML}{295F8B}%
+            \definecolor{quarto-callout-warning-color}{HTML}{9A560F}%
+            \definecolor{quarto-callout-warning-color-frame}{HTML}{9A560F}%
+            \definecolor{quarto-callout-important-color}{HTML}{8A3B2E}%
+            \definecolor{quarto-callout-important-color-frame}{HTML}{8A3B2E}%
+            \definecolor{quarto-callout-caution-color}{HTML}{5B4B8A}%
+            \definecolor{quarto-callout-caution-color-frame}{HTML}{5B4B8A}%
+          }
+          \addtokomafont{disposition}{\sffamily\bfseries}
+          \addtokomafont{section}{\color{mteal}}
+          \addtokomafont{subsection}{\color{mink}}
+          \addtokomafont{subsubsection}{\color{mink}}
+          \addtokomafont{title}{\color{mink}}
+          \setkomafont{subtitle}{\normalsize\sffamily\color{minksub}}
+          \addtokomafont{caption}{\small}
+          \addtokomafont{captionlabel}{\bfseries}
+          \usepackage{etoolbox}
+          \AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.25}}
+          \usepackage{float}
+          \usepackage{multicol}
+          \usepackage{tikz}
+          \usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning,calc,decorations.pathmorphing,patterns}
+          \usepackage{pgfplots}
+          \pgfplotsset{compat=1.18}
+          \usepgfplotslibrary{fillbetween}
+          \definecolor{cteal}{HTML}{00927F}
+          \definecolor{camber}{HTML}{C2650E}
+          \definecolor{cblue}{HTML}{2F6DB5}
+          \definecolor{crose}{HTML}{B03A5B}
+          \pgfplotsset{mstyle/.style={axis lines=left, tick label style={font=\footnotesize}, label style={font=\small}, grid=major, grid style={line width=.2pt, draw=gray!25}, legend style={font=\footnotesize, draw=none, fill=white, fill opacity=0.85, text opacity=1}, legend cell align=left}}
+          \raggedbottom
+          \DeclareRobustCommand{\focusbadge}{\colorbox{mamber}{\textcolor{white}{\footnotesize\sffamily\bfseries\,重点\,}}\enspace}
+          \newcommand{\focus}{\texorpdfstring{\focusbadge}{【重点】}}
+          \makeatletter\@secpenalty=0\makeatother
+          \makeatletter\newdimen\LTfix@colroom\newcount\LTfix@page
+          \AtBeginEnvironment{longtable}{\global\LTfix@colroom\@colroom\global\LTfix@page\c@page}
+          \AfterEndEnvironment{longtable}{\ifnum\c@page=\LTfix@page\global\@colroom\LTfix@colroom\fi}\makeatother
+          \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+          \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+---
+
+```{=latex}
+\begingroup\small
+\setcounter{tocdepth}{2}
+\begin{multicols}{2}
+\tableofcontents
+\end{multicols}
+\endgroup
+```
+
+# はじめに {.unnumbered}
+
+このノートは、卒業論文 v.3.3（以下「**論文**」）を理解するための1冊です。これまでの3つの資料を、論文 v.3 の内容に合わせて直して1つにまとめ、その後の v.3.1〜v.3.3（2026-12-07）の変更も反映しました。
+
+| これまでの資料 | 主な中身 | このノートでの扱い |
+|------------------|----------------------|------------------------------|
+| 基礎ノート　式と物理の詳しい解説 | 式の導出、熱と湿り空気の物理、統計の道具 | 第2〜6章の土台。論文の付録Aの順に組み直し、記号を v.3 にそろえた |
+| 模式図と数式の対応（スライド） | 層ごとの式と、それを直列につないだ研究の式 | 第1章の全体の地図（@fig-map）と @tbl-map にまとめた |
+| 基礎ノート　わかりやすい版 | 研究の要点、言葉の表、装置とデータ処理、想定問答 | 第1章・第7章・第8章・第13章に入れ、v.3 の結果と表現に合わせた |
+
+: これまでの3つの資料と、このノートでの扱い {#tbl-sources tbl-colwidths="[28,32,40]"}
+
+重なっていた説明（湿球温度の考え方、熱抵抗の足し算、装置の遅れ、1日抜きの交差検証など）は、いちばん詳しい説明を1か所に残し、ほかの場所からはそこを指すようにしました。v.3 で論文から外れた内容（服の水の量を状態に持つモデル、放射の一次近似の詳しい扱い、ビオ数など）は載せていません。
+
+## 読み方 {.unnumbered}
+
+- **まず全体をつかむ**：第1章 → 第8章（結果）→ 第12章（結論と限界）→ 第13章（想定問答）。
+- **式と物理を根本から理解する**：第2章 → 第3〜6章（論文の第2章と付録Aにあたる）。
+- **確かさを説明できるようにする**：第7章の最後の2節 → 第10章 → 第11章。
+
+| 論文 | 内容 | このノート |
+|------------|------------------------------|------------------|
+| 要旨・第1章 | 背景・未解明の点・目的 | 第1章 |
+| 記号表・用語 | 記号と言葉の決まり | 第2章 |
+| 第2章・付録A | 理論と式の導出 | 第3章（2-1、A-1）、第4章（2-2、A-2・A-3）、第5章（2-2(3)・2-3、A-4）、第6章（2-4、A-5） |
+| 第3章 | 実験と解析の方法 | 第7章 |
+| 第4章 | 結果 | 第8章 |
+| 第5章 | 考察 | 第9章 |
+| 付録B・付録C | 結果の確かさ・補助の解析 | 第10章・第11章 |
+| 第6章 | 結論と課題 | 第12章 |
+| 付録D | 時計の照合・全測定日の記録 | 第7章（時計の照合だけ） |
+
+: 論文の章と、このノートの章の対応 {#tbl-chapters tbl-colwidths="[18,32,50]"}
+
+## このノートの決まり {.unnumbered}
+
+- 右端に **(2.2)** や **(A.11)** のように番号が付いた式は、論文と同じ番号の式です。番号のない式は、説明のためにこのノートで足した式です。
+- 「論文 2-3節」「論文 表4.3」は論文の節・表を、「§5.7」はこのノートの節を指します。
+- 囲みの色で役割を分けました。**緑**＝この章で答える問いと先に結論、**青**＝数値で確かめる、**紫**＝直感でつかむ、**茶**＝注意、**赤茶**＝山場。見出しの \focusbadge{}は、つまずきやすいので特に丁寧に読んでほしい所です。
+- 実験データでない数値（説明のために置いた値や、このノートで式から計算した値）は、その都度「説明用」と書きました。
+
+::: {.callout-warning title="v.2 から v.3 で変わった所（このノートの読み方に関わるもの）"}
+- **記号**：飽和水蒸気圧曲線の傾きは $\Delta$ ではなく $s$、蒸発による倍率は $\Delta/\gamma$ ではなく $\varepsilon=s/\gamma$、濡れた面の熱伝達率は $h_{wet}$ ではなく $h_c(1+\varepsilon)$ と書く。$\Delta$ は「差」（$\Delta q$ など）にだけ使う。
+- **言い方**：素材の対応（A＝ポリエステル、B＝綿）は「推定」、9/26 の外れは「服に残った水の影響の**可能性**」、ミストを浴びた空気の気温を基準にした式とは「区別できない」、湿球温度の効果は「主に日ごとの違いから求めた」。
+- **理論との関係**：理論は「蒸し暑い日ほど $h$ が大きい」と予想するが、実測は逆向きだった（§8.5）。
+- **外した内容**：服の水の量を状態に持つモデル（旧第6章・旧付録B）は論文から外れたので、このノートにも載せていない。
+:::
+
+::: {.callout-warning title="v.3 から v.3.3 で変わった所"}
+- **気象庁のデータの参照先（v.3.2）**：風速・気温・相対湿度は、実験地点に最も近い**堺**（アメダス、約4.5 km）の値に替えた。堺では全天日射量を観測していないので、全天日射量と日照時間は**大阪**（大阪管区気象台、約10 km）のまま。v.3 の「大阪は数 km 離れている」は、実際には約10 km だった。
+- **それで変わった数値**：外気計と気象庁の湿球温度の差は平均0.46 → **0.32 K**（標準偏差0.75 → 0.66 K。§4.3）。噴霧中の風速の日平均は2.0〜4.2 → **1.3〜2.7 m/s**（§7.3）。回ごとの $h$ と風速の順位相関は $-0.37$ → **$-0.16$** で、はっきりした関係ではなくなった（§11.4）。9/26 は8日の中で最も風の弱い日ではなくなった（§8.12）。432通りの解析で、湿球温度の式が切片つきの気温の式より高い割合は97.7 → **94.7 ％**（§10.4）。**$h$ の値と主な結論は変わらない。**
+- **4-3節の書き方（v.3.3）**：8月に $h$ を下げた別の要因の例から「強い風でミストが流れた」を外し、「強い日射など」とした。付録C-4 と合わせるため（§8.5）。
+- **装置の記録（v.3.1）**：7/16 の設置時の写真と実験当時の集計表から、容器 B の向きか配線が、8/1 と 8/18 の間に変わった可能性が出てきた（§7.1）。熱画像の撮影日は確定できなくなった（論文 図3.2）。
+:::
+
+# 研究の全体像 {#sec-overview}
+
+::: {.callout-note title="この章で答える問い"}
+- この研究は何を問い、何を測ったのか。
+- 何が分かり、何がまだ言えないのか。
+- 研究の式は、装置のどの場所の、どの物理から組み上がっているのか。
+:::
+
+## 何を調べたか
+
+屋外作業の暑さ対策として、ミストファンが広く使われています。ミストの効果は「気温が何度下がったか」で語られることが多いのですが、**服がミストで濡れたとき、体から逃げる熱がどれだけ増えるか、それが外気のどの条件で決まるか**は、あまり調べられていません（論文 1-3節）。
+
+乾いた服なら、体から逃げる熱は「服の内側の温度 $T_s$ と気温 $T_a$ の差」に比例すると考えられます。濡れた服で、$T_a$ の代わりに何を使えばよいか。これがこの研究の中心の問いです（@fig-question）。
+
+::: {#fig-question}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=0.78cm,y=1cm,>=Stealth,font=\small]
+\fill[mtint] (18.6,-1.15) rectangle (36.6,3.45);
+\draw[->,line width=.8pt,color=mink] (19,0) -- (36.3,0) node[anchor=west,font=\footnotesize]{℃};
+\foreach \t in {20,22,...,36} {\draw[color=mink] (\t,0.07)--(\t,-0.07) node[anchor=north,font=\scriptsize]{\t};}
+\fill[mblue] (21.9,0) circle (3.2pt);
+\node[anchor=north,text=mblue,align=center,font=\footnotesize] at (21.9,-0.42) {外気の湿球温度\\$T_{wb}=21.9$};
+\fill[cblue!55] (24,0) circle (2.6pt);
+\node[anchor=north,text=cblue,align=center,font=\footnotesize] at (25.4,-0.42) {ミストを浴びた\\空気 約24};
+\fill[mteal] (30,0) circle (3.2pt);
+\node[anchor=north,text=mteal,align=center,font=\footnotesize] at (29.6,-0.42) {服の内側 $T_s$\\（説明用 30）};
+\fill[camber] (31,0) circle (3.2pt);
+\node[anchor=north,text=camber,align=center,font=\footnotesize] at (32.4,-0.42) {外気の気温\\$T_a$ 約31};
+% 気温の式
+\node[anchor=west,font=\footnotesize\bfseries,text=crose] at (18.8,2.85) {気温の式 $q=h_d(T_s-T_a)$};
+\draw[->,line width=2pt,color=crose] (31,2.35) -- (30.1,2.35);
+\node[anchor=west,font=\footnotesize,text=crose] at (31.2,2.35) {$T_s<T_a$ なので $q<0$：熱は入ってくるはず};
+\draw[dotted,color=crose] (31,0.1) -- (31,2.35);
+% 湿球温度の式
+\node[anchor=west,font=\footnotesize\bfseries,text=mteal] at (18.8,1.6) {湿球温度の式 $q=h(T_s-T_{wb})$};
+\draw[->,line width=2pt,color=mteal] (30,1.1) -- (22.0,1.1);
+\node[anchor=north,font=\footnotesize,text=mteal] at (26,1.0) {$T_s>T_{wb}$ なので $q>0$：熱は外へ};
+\draw[dotted,color=mteal] (30,0.1) -- (30,2.35);
+\draw[dotted,color=mblue] (21.9,0.1) -- (21.9,1.1);
+\node[anchor=north east,align=right,font=\scriptsize,text=mink] at (36.5,3.4) {実測（前側132系列）：41系列で $T_s<T_a$。\\それでも熱流束は平均125 W/m$^2$ で外向き};
+\end{tikzpicture}
+```
+
+研究の問いを温度の数直線で見る。値は9/19 第4回のもの（論文 4-1節。$T_s$ だけ説明用）。服の内側が気温より冷たいとき、2つの式は熱の向きについて逆の予測をする。実測は湿球温度の式の向きだった（§8.4）。
+:::
+
+**測ったもの。** 約37 ℃の温水を循環させた容器を人の体の代わりにし、その表面に熱流束センサーと作業服素材を重ねた模擬装置を屋外に置きました（論文 3-1節）。容器はA・Bの2つで、それぞれ前（ファン側）に2点、後ろに2点、合わせて8位置（P1〜P8）で、服の内側の**熱流束 $q$** と**温度 $T_s$** を1秒ごとに記録しました。ミストファンで5分または10分噴霧し、**7日・33回**（264系列）を解析しました。ほかに、ミストを使わない室内の基準測定を2日行いました。
+
+**比べた2つの式**（論文 2-3節）
+
+$$
+q=h_d\,(T_s-T_a)\quad\text{（気温の式）}\qquad\qquad q=h\,(T_s-T_{wb})\quad\text{（湿球温度の式）}
+$$
+
+## 分かったこと・まだ言えないこと {#sec-findings}
+
+論文の結論6つを、根拠の数字と「まだ言えないこと」と一緒に並べます（論文 6-1節）。
+
+| | 分かったこと | 根拠の数字 | まだ言えないこと |
+|:--:|------------------------|------------------------|------------------------|
+| 1 | ミストで服の内側の熱流束が大きく増えた | 前側の増加 $\Delta q$ は中央値約93 W/m²、後側の約5倍。容器Aだけでも約4.7倍 | 容器Bの前後は「応答が大きい側」で決めた |
+| 2 | ミストを浴びた空気は、外気と同じ湿球温度を保った | 気温は中央値6.5 K下がっても、湿球温度の差は平均 +0.29 K。濡れた熱電対は湿球温度付近まで下がった | 湿球温度の不確かさは約1 K |
+| 3 | よく当たる位置では、湿球温度の式が気温の式より別の日をよく予測した | $h\approx13$ W/(m²K)、日ごとに10.8〜13.6。1日抜きで7日すべて湿球温度の式が勝ち | ミスト内の気温の式とは区別できない。情報は7日分の日ごとの違いだけ |
+| 4 | 曇りの9/26では、式が実測を大きく下回った | 実測156 W/m² に対し予測約95。1回目は合い、2回目以降は噴霧前の値が上昇 | 服に残った水は「可能性」。水の量は未測定 |
+| 5 | 噴霧を止めた後も冷却が続いた | 停止後10分の追加放熱は噴霧中の約半分（中央値0.52） | 8月のA・Bの差は、素材の効果とは決められない |
+| 6 | 測定値に含まれる装置の性質を分けて評価できた | $R_{in}$ 約0.02〜0.05 m²K/W、$C$ 約1,900〜4,500 J/(m²K)、時定数65〜110秒 | 容器壁の材質と厚さは要確認 |
+
+: 論文の結論と、その根拠・限界 {#tbl-findings tbl-colwidths="[4,28,36,32]"}
+
+**一言でまとめると**：この実験の条件では、ミストで濡れた服を通る熱流束は、外気温より外気の湿球温度を基準にして見積もる方がよい。そう考えると、蒸し暑い日（湿球温度が高い日）ほどミストの効果は小さくなる（§9.2）。
+
+## 全体の地図：場所ごとの式と、研究の式 {#sec-map}
+
+研究の式は、温水から外気までの熱の通り道を、層ごとの式でつなぐと出てきます。@fig-map は通り道を電気回路にたとえた地図、@tbl-map はその場所で成り立つ式の一覧です。
+
+::: {#fig-map}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\scriptsize]
+\def\H{2.9}
+\fill[mamber!16] (0,0) rectangle (1.6,\H);
+\fill[gray!16] (1.6,0) rectangle (3.9,\H);
+\fill[mteal!16] (3.9,0) rectangle (5.3,\H);
+\fill[cblue!8] (5.3,0) rectangle (7.7,\H);
+\fill[cblue!24] (7.7,0) rectangle (9.3,\H);
+\fill[cblue!13] (9.3,0) rectangle (11.2,\H);
+\fill[cblue!5] (11.2,0) rectangle (14.6,\H);
+\fill[gray!7] (14.6,0) rectangle (17.2,\H);
+\foreach \x/\t in {0.8/温水, 2.75/①\,容器壁・\\シリコン布, 4.6/②\,セン\\サー面, 6.5/③\,作業服\\＋空気層, 8.5/④\,濡れた\\外面, 10.25/⑤\,境界層, 12.9/⑥\,ミストの層, 15.9/⑦\,外気}{
+  \node[anchor=north,font=\scriptsize\bfseries,align=center] at (\x,\H-0.05) {\t};}
+\node[align=center] at (0.8,1.6) {$T_{in}$\\約35〜36 ℃};
+\node[align=center] at (2.75,1.6) {熱抵抗 $R_{in}$\\熱容量 $C$};
+\node[align=center] at (4.6,1.6) {$T_s$、$q$\\（測る）};
+\node[align=center] at (6.5,1.6) {熱抵抗 $R_{cl}$\\（伝導）};
+\node[align=center] at (8.5,1.6) {$T_w$\\対流＋蒸発};
+\node[align=center] at (10.25,1.65) {$h_c$、$\delta$\\熱と水蒸気が\\分子の動きで通る};
+\node[align=center] at (12.9,1.75) {気温↓・湿度↑\\湿球温度は一定};
+\node[align=center] at (15.9,1.75) {$T_a$、$\varphi$ から\\$T_{wb}$ を計算};
+% circuit
+\draw[line width=.8pt,color=mink] (0.8,0.55) -- (16.3,0.55);
+\draw[line width=.8pt,fill=white] (2.25,0.4) rectangle (3.25,0.7); \node[anchor=south] at (2.75,0.72) {};
+\node at (2.75,0.55) {$R_{in}$};
+\draw[line width=.8pt,fill=white] (6.0,0.4) rectangle (7.0,0.7); \node at (6.5,0.55) {$R_{cl}$};
+\draw[line width=.8pt,fill=white] (9.0,0.38) rectangle (11.5,0.72); \node at (10.25,0.55) {$1/\{h_c(1+\varepsilon)\}$};
+\fill[mamber] (0.8,0.55) circle (2.4pt);
+\fill[mteal] (4.6,0.55) circle (2.4pt);
+\fill[mblue] (8.5,0.55) circle (2.4pt);
+\fill[mblue] (16.3,0.55) circle (2.4pt);
+\node[anchor=north] at (0.8,0.45) {$T_{in}$};
+\node[anchor=north] at (8.5,0.45) {$T_w$};
+\node[anchor=north] at (16.3,0.45) {$T_{wb}$};
+\draw[line width=.8pt] (4.6,0.55) -- (4.6,0.3);
+\draw[line width=1.3pt] (4.35,0.3) -- (4.85,0.3);
+\draw[line width=1.3pt] (4.35,0.2) -- (4.85,0.2);
+\node[anchor=west] at (4.88,0.25) {$C$};
+\node[anchor=east] at (4.55,0.45) {$T_s$};
+\node[align=center,text=minksub] at (13.4,0.25) {ミストの層の中でも外でも\\湿球温度は同じ $T_{wb}$};
+% arrows
+\draw[->,line width=1.1pt,color=mteal] (0.3,\H+0.25) -- (7.2,\H+0.25);
+\node[anchor=west,text=mteal,font=\scriptsize\bfseries] at (7.3,\H+0.25) {熱流束 $q$（容器側→外を正）};
+\draw[<-,line width=1.1pt,color=mblue] (11.6,\H+0.25) -- (17.0,\H+0.25);
+\node[anchor=south,text=mblue,font=\scriptsize\bfseries] at (14.3,\H+0.28) {ファンの風とミスト（1.5〜2.5 m）};
+% braces
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},line width=.7pt,color=mamber] (0,-0.12) -- (5.3,-0.12);
+\node[anchor=north,align=center,font=\scriptsize] at (2.65,-0.32) {\textbf{装置の式（内側）}\\$q=\dfrac{T_{in}-T_s}{R_{in}}-C\dfrac{dT_s}{dt}$\quad(2.3)};
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},line width=.7pt,color=mteal] (4.6,-1.55) -- (16.3,-1.55);
+\node[anchor=north,align=center,font=\scriptsize] at (10.45,-1.75) {\textbf{湿球温度の式（外側）}\quad $q=h\,(T_s-T_{wb})$,\quad $h=\dfrac{1}{R_{cl}+1/\{h_c(1+\varepsilon)\}}$\quad(2.2)};
+\draw[decorate,decoration={brace,amplitude=5pt},line width=.7pt,color=minksub] (16.3,-2.75) -- (0.8,-2.75);
+\node[anchor=north,font=\scriptsize] at (8.55,-2.95) {\textbf{内側と外側をつなぐ}（噴霧中に $T_s$ がほぼ一定のとき）\quad $q=\dfrac{T_{in}-T_{wb}}{R_{in}+1/h}$\quad(A.16)};
+\end{tikzpicture}
+```
+
+全体の地図。温度の差を電圧、熱流束を電流、熱抵抗を電気抵抗、熱容量をコンデンサーにたとえた。①〜⑦は @tbl-map の場所の番号。層の厚さは誇張してある。
+:::
+
+| 場所 | そこで成り立つ式 | 論文 | このノート |
+|------------|------------------------------------|----------|----------|
+| ① 容器壁・シリコン布 | 熱容量 $C$ にたまる熱：$C\,dT_s/dt=(T_{in}-T_s)/R_{in}-q$ | (A.15)→(2.3) | §6.2 |
+| ② センサー面 | 電圧を感度で割って $q$。噴霧前の値 $q_0$、増加 $\Delta q=q-q_0$ | 3-2節、3-4節 | §7.3 |
+| ③ 作業服＋空気層 | 伝導：$q=(T_s-T_w)/R_{cl}$、$R=d/k$ | (A.1)(A.2) | §3.2 |
+| ④ 濡れた外面 | 熱収支：$q=h_c(T_w-T_a)+\dfrac{h_cL}{c_p}\{x_s(T_w)-x_a\}$ → $q=h_c(1+\varepsilon)(T_w-T_{wb})$ | (A.9)〜(A.12) | §5.3〜§5.6 |
+| ⑤ 境界層 | 熱も水蒸気も同じ層を通る（ルイスの関係）。$h_c\approx k_{air}/\delta$ | A-4節 | §3.3、§5.2 |
+| ⑥ ミストの層 | 蒸発してもエンタルピー一定：$c_p\Delta T_a+L\Delta x=0$ → 湿球温度は変わらない | (A.8) | §4.4 |
+| ⑦ 外気 | 湿球温度の定義：$c_p(T_a-T_{wb})=L\{x_s(T_{wb})-x_a\}$、計算は Stull の式 | (A.4)〜(A.7) | §4.1〜§4.3 |
+| 直列につなぐ | $T_s-T_{wb}=q\bigl[R_{cl}+1/\{h_c(1+\varepsilon)\}\bigr]$ → 研究の式 | (2.2) | §5.7 |
+| 解析の式 | 原点を通る最小二乗で $h$、1日抜きで RMSE と $R^2$ | (3.1) | §7.8、§7.9 |
+
+: 場所ごとの式と、論文・このノートの対応 {#tbl-map tbl-colwidths="[17,47,15,21]"}
+
+::: {.callout-caution title="直感でつかむ：研究の式を読むための3つの鍵"}
+1. **「差」×「通しやすさ」＝流れ。** 熱は温度の差に押されて流れ、流れやすさは $h$（＝熱抵抗の逆数）。層を順に通るなら熱抵抗は足し算（§3.2）。
+2. **たまる量と流れ。** 「たまる熱の増え方 ＝ 入る熱 − 出る熱」。熱容量のある所では温度が遅れて変わる（§2.3、第6章）。
+3. **温度と湿り気の両替。** 蒸発は「湿り気の差」が押し出す熱。両替レート $\gamma$ で温度の差に直すと、出口が $1+\varepsilon$ 倍に広がった対流と同じ形になり、基準の温度が湿球温度に移る（§4.5、第5章）。
+:::
+
+# 記号・言葉・数学の道具 {#sec-tools}
+
+この章は辞書として使います。\focusbadge{}の付いた3つの節（§2.3、§2.4、§2.6）は、ほかの章の土台なので最初に読んでください。
+
+## 記号
+
+論文の記号表（論文 表1）の15個に、付録とこのノートで使う記号を足しました。温度の「差」は K（ケルビン）で書きます。1 K の差は 1 ℃ の差と同じです。
+
+| 記号 | 意味 | 単位 | 補足 |
+|--------|----------------------------|--------|------------------------------|
+| $q$ | 熱流束（センサー面を体側から外へ通る向きを正） | W/m² | 1 m² を毎秒通る熱 |
+| $q_0$ | 噴霧前の熱流束（基準区間の中央値） | W/m² | 基準区間は噴霧開始の180〜31秒前 |
+| $\Delta q$ | 噴霧による熱流束の増加（噴霧中の平均 − $q_0$） | W/m² | $\Delta$ はこのノートでは「差」にだけ使う |
+| $T_s$ | センサー面の温度（服の内側。皮膚温にあたる） | ℃ | 服の外面の温度ではない |
+| $T_{in}$ | 容器側の温度（容器の内側の、温水に接する部分） | ℃ | GL820 の CH1〜8 |
+| $T_a$、$T_{wb}$ | 外気の気温、外気の湿球温度 | ℃ | 湿球温度は Stull の式で計算 |
+| $h$ | 湿球温度の式 $q=h(T_s-T_{wb})$ の係数 | W/(m²K) | 前側で約13 |
+| $h_d$ | 気温の式 $q=h_d(T_s-T_a)$ の係数 | W/(m²K) | |
+| $h_c$ | 服の表面と空気の間の対流熱伝達率 | W/(m²K) | 風が強いほど大きい |
+| $\varepsilon$ | 蒸発による熱伝達の増え方（$s/\gamma$） | − | 濡れた面では熱伝達が $1+\varepsilon$ 倍。1.7〜3.2 |
+| $R_{cl}$、$R_{in}$ | 服の熱抵抗、容器側の熱抵抗 | m²K/W | $R_{in}$ は温水〜センサー面 |
+| $C$、$\tau$ | センサーの内側の層の熱容量、時定数 $R_{in}C$ | J/(m²K)、s | |
+
+: 論文の記号表の記号 {#tbl-sym-main tbl-colwidths="[12,44,12,32]"}
+
+| 記号 | 意味 | 単位 | 出てくる所 |
+|--------|----------------------------|--------|------------------------------|
+| $T_w$ | 濡れた面（服の外面）の温度。測っていない | ℃ | (A.9)〜(A.12) |
+| $T_i$、$T_o$ | 層の体側の面と外側の面の温度。$T_o$ は外側の基準の温度にも使う | ℃ | (A.2)(A.3)(A.14) |
+| $R_o$ | センサーより外側の熱抵抗 | m²K/W | (A.3) |
+| $k$、$d$ | 熱伝導率、層の厚さ | W/(m K)、m | (A.1)(A.2) |
+| $p$、$p_v$、$p_{sat}(T)$ | 大気圧（101.325）、水蒸気圧、飽和水蒸気圧 | kPa | (A.4)(A.5) |
+| $\varphi$ | 相対湿度。(A.5) では0〜1、Stull の式 (A.7) では％のまま | − | (A.5)(A.7) |
+| $x$、$x_a$、$x_s(T)$ | 絶対湿度（乾き空気1 kg あたりの水蒸気の kg）、外気の値、温度 $T$ での飽和値 | kg/kg | (A.5)(A.6) |
+| $s$ | 飽和水蒸気圧曲線の傾き $dp_{sat}/dT$ | kPa/K | (A.11) |
+| $\gamma$ | 乾湿計定数 $c_pp/(0.622L)\approx0.067$ | kPa/K | (A.11) |
+| $c_p$、$L$ | 空気の定圧比熱 1,006、水の蒸発潜熱 $2.45\times10^6$ | J/(kg K)、J/kg | (A.6)(A.9) |
+| $w$ | 濡れた面積の割合（0〜1） | − | (A.12) |
+| $\theta$、$v$ | 温度の低下 $T_{s0}-T_s$、冷却の速さ $-dT_s/dt$ | K、K/min | (C.4) |
+| $T_{s0}$ | 噴霧前のセンサー面温度 | ℃ | (C.1) |
+| $G$、$c$ | 気象庁の全天日射量、日射が熱流束を減らす割合 | W/m²、− | (C.3) |
+| $\beta$ | 噴霧前の熱流束 $q_0$ の係数 | − | 論文 C-5節 |
+| $\omega_i$、$u_i$ | 最小二乗の重み、説明に使う温度差 | −、K | §7.9 |
+
+: 付録とこのノートで使う記号 {#tbl-sym-sub tbl-colwidths="[16,46,14,24]"}
+
+::: {.callout-warning title="取り違えやすい記号"}
+- $\varepsilon$ は**蒸発による倍率**。放射の教科書では放射率を $\varepsilon$ と書くが、このノートでは放射率を $e$ と書く。
+- $\Delta$ は**差**だけ（$\Delta q$、$\Delta T_a$、$\Delta x$）。v.2 の「飽和曲線の傾き $\Delta$」は $s$ になった。
+- $T_o$ は「外側の基準の温度」。乾いた服なら $T_a$、濡れた服なら $T_{wb}$ が入る（§3.2）。
+:::
+
+## 言葉
+
+論文の用語（論文 記号表の後）と、物理・統計の言葉をまとめます。
+
+| 言葉 | 意味 |
+|--------------|----------------------------------------------------|
+| 容器 A・B | 左右に並べた2つの容器。A にポリエステル、B に綿を付けたと**推定**（§7.1） |
+| 前側・後側 | ファンに向いた面が前側（よく当たる）、その反対が後側。P1・P2＝A前、P3・P4＝A後、P5・P6＝B後、P7・P8＝B前 |
+| 系列 | 1回の噴霧の、1つの位置の記録。33回 × 8位置 ＝ 264系列 |
+| 基準区間・超過分・残存率 | 噴霧開始180〜31秒前／$q-q_0$／停止後の超過分が停止直前の何割残っているか |
+| 外気計・ミスト内の計 | 外気の代表とした温湿度計と、ミストを浴びていた温湿度計（§7.7） |
+| 熱抵抗・熱伝達率 | 熱の通しにくさ（m²K/W）と、表面と空気の間の通しやすさ（W/(m²K)）。逆数どうし |
+| 顕熱・潜熱 | 温度を変える熱と、水が蒸発するとき水蒸気と一緒に運ばれる熱 |
+| 熱容量 | 1 m² あたり、温度を 1 K 変えるのに要る熱。「熱をためる器の大きさ」 |
+| 定常・集中定数 | 時間がたっても変わらない状態／厚みのある物の温度を1つの温度で代表させる考え方 |
+| 時定数 | 変化全体の約63％まで進むのにかかる時間（§2.6） |
+| 境界層 | 表面のすぐそばの、空気がほとんど動かない薄い層（§3.3） |
+| 飽和・飽差 | 含める限りの水蒸気を含んだ状態／その空気がまだ受け入れられる水蒸気圧の余裕 |
+| 湿球温度 | 空気に水を蒸発させて飽和させたとき、空気が行き着く温度（§4.3） |
+| エンタルピー | 空気がもつ顕熱と潜熱の合計 |
+| ルイス数 | 空気の中で熱が広がる速さと水蒸気が広がる速さの比。ほぼ1（§5.2） |
+| 交差検証（1日抜き） | 1日を除いた残りの日で係数を決め、除いた日を予測する（§7.8） |
+| RMSE・決定係数 $R^2$ | 予測のずれの典型的な大きさ／平均値を答える予測と比べた当たり具合（§7.9） |
+| モンテカルロ計算・ブートストラップ | 誤差を乱数で与えて計算をくり返す／データを重複を許して選び直す（第10章） |
+| 順位相関 | 値を順位に置き換えて求めた相関。一方向の関係なら直線でなくても捉える |
+
+: 言葉の一覧 {#tbl-terms tbl-colwidths="[24,76]"}
+
+## \focus 根本から：「たまる量」と「流れ」を分ける {#sec-stockflow}
+
+この研究の式の多くは、**たまる量**と、**それを増やしたり減らしたりする流れ**の関係です。
+
+| | たまる量（ストック） | 流れ（フロー） |
+|----------|------------------------------|------------------------------|
+| お金 | 貯金の残高［円］ | 収入・支出［円/月］ |
+| 熱 | たまっている熱［J/m²］ | 熱流束 $q$［W/m² ＝ J/(m²s)］ |
+| 空気の熱 | エンタルピー［J/kg］ | ミストの蒸発では、外との出入りなし |
+| 追加の放熱 | 追加の放熱量［kJ/m²］ | 超過分 $q-q_0$［W/m²］ |
+
+: たまる量と流れ {#tbl-stockflow tbl-colwidths="[16,42,42]"}
+
+決まりごとは3つです。
+
+1. **たまる量の増える速さ ＝ 入る流れ − 出る流れ。** 式では $\dfrac{d(\text{たまる量})}{dt}=\text{入る}-\text{出る}$。熱なら $C\,dT_s/dt=q_{\text{入}}-q$（(A.13)(A.15)）。**微分は流れの差し引きの結果**です。
+2. **流れを時間で足し合わせると、たまる量の変化になる。** 熱流束（W/m²）を秒で積分すると熱の量（J/m²）。論文の「追加の放熱量」は超過分を時間で積分した量です（論文 表3.5）。
+3. **入る ＝ 出る なら、たまる量は変わらない（定常）。** 服の外面はほとんど熱をためないので、第5章の式はすべて「釣り合い」の式です。
+
+**温度は「熱の量」ではなく「熱の濃さ」。** 温度の変化は「入った熱 ÷ 器の大きさ」（$\Delta T=Q/C$）です。同じ熱を入れても、器（熱容量 $C$）が大きいと温度はあまり変わりません。装置の温度が熱流束より遅れて変わるのはこのためです（第6章）。
+
+::: {.callout-caution title="直感でつかむ：J（ジュール）と W（ワット）を取り違えない"}
+J は熱の**量**、W ＝ J/s は熱の**流れの速さ**です（電気の kWh と W の関係と同じ）。$q$［W/m²］は流れ、$C$［J/(m²K)］や追加の放熱量［kJ/m²］は量の側です。式の各項の単位が流れどうしでそろっているかを確かめると、意味を取り違えにくくなります。たとえば $C\,dT_s/dt$ は J/(m²K) × K/s ＝ W/m² で、熱流束と同じ単位です。
+:::
+
+## \focus 根本から：単位を「〜あたり」と読む {#sec-units}
+
+係数のほとんどは「何かの差 1 あたり、どれだけ流れるか」です。単位の「/」を「あたり」と読むと、意味がそのまま分かります。
+
+| 記号 | 単位 | 「〜あたり」で読むと |
+|--------|----------------|------------------------------------|
+| $h$、$h_c$、$h_d$ | W/(m²K) | 温度差 1 K あたり、1 m² から毎秒何 J 流れるか（**通しやすさ**） |
+| $R$ | m²K/W | 1 m² あたり 1 W 流すのに、何 K の温度差が要るか（**通しにくさ**） |
+| $C$ | J/(m²K) | 1 m² あたり、温度を 1 K 変えるのに何 J 要るか（**器の大きさ**） |
+| $\tau=R_{in}C$ | m²K/W × J/(m²K) ＝ s | 時間。器の大きさ × 通しにくさ |
+| $s$ | kPa/K | 温度 1 K あたり、飽和水蒸気圧が何 kPa 増えるか（**曲線の傾き**） |
+| $\gamma$ | kPa/K | 蒸発で空気が 1 K 冷えるあたり、水蒸気圧が何 kPa 上がるか（**両替レート**、§4.5） |
+| $c_p$、$L$ | J/(kg K)、J/kg | 空気 1 kg を 1 K 温める熱、水 1 kg を蒸発させる熱 |
+
+: 単位を「〜あたり」で読む {#tbl-units tbl-colwidths="[16,26,58]"}
+
+**同じ単位どうしの割り算は「倍率」。** $s$ と $\gamma$ はどちらも kPa/K なので、$\varepsilon=s/\gamma$ は単位のない数で、「蒸発の出口が、対流の出口の何倍か」を表します（§4.5）。
+
+## 数学の道具
+
+**微分は変化の速さ。** $dT_s/dt$ は「センサー面温度が1秒あたり何 K 変わるか」（K/s）。30秒で0.5 K 下がれば約 $-0.017$ K/s ＝ $-1$ K/min です。データからは、前後の値の差を時間で割って求めます（中心差分）。
+
+**一次近似。** 曲線 $f$ の近い2点では $f(b)-f(a)\approx f'(c)\,(b-a)$（$c$ は $a$ と $b$ の間）。§5.5 で飽和水蒸気圧の曲線に使います。
+
+**Σ は足し合わせ、∂ は偏微分。** $\sum_i\omega_iq_i=\omega_1q_1+\omega_2q_2+\cdots$。偏微分は、ほかの文字を定数とみなして1つの文字だけで微分すること（§7.9 の切片つきの最小二乗）。
+
+**指数関数 $e^{-x}$。** $e\approx2.718$。$x$ が1増えるごとに約0.368倍になり、0に近づきます。$e^{-t/\tau}$ を $t$ で微分すると、自分の $-1/\tau$ 倍になります：$\dfrac{d}{dt}e^{-t/\tau}=-\dfrac{1}{\tau}e^{-t/\tau}$。
+
+| $x$ | 0 | 0.5 | 0.69 | 1 | 2 | 3 | 5 |
+|----|---:|---:|---:|---:|---:|---:|---:|
+| $e^{-x}$（残っている割合） | 1 | 0.607 | 0.50 | 0.368 | 0.135 | 0.050 | 0.007 |
+| $1-e^{-x}$（進んだ割合） | 0 | 0.393 | 0.50 | 0.632 | 0.865 | 0.950 | 0.993 |
+
+: 指数関数の値 {#tbl-exp tbl-colwidths="[30,10,10,10,10,10,10,10]"}
+
+## \focus 指数と対数の「意味」 {#sec-expmeaning}
+
+計算の規則より、「その数が何を表しているか」をつかむことが大事です。
+
+**① $e^{-t/\tau}$ は「同じ時間ごとに、同じ割合で減る」。** 10秒ごとに残りの差が0.89倍になる減り方を続けると、差は 1 → 0.89 → 0.79 → 0.70 → … と減ります。「毎回、そのときの残りの一定割合が減る」減り方は、いつも指数関数になります（§6.3）。
+
+**② 時定数 $\tau$ は「最初の勢いのまま進んだら、差がなくなる時間」。** $t=0$ での接線は、ちょうど $t=\tau$ で0に届きます（@fig-tau-meaning）。実際は勢いが落ちるので、$t=\tau$ では63％まで。
+
+**③ 半減の時間は $\tau\ln2\approx0.69\,\tau$。** $e^{-t/\tau}=\tfrac12$ の両辺の対数をとると $-t/\tau=-\ln2$。対数は「何倍になったか」から「指数（ここでは時間）」を逆算する道具です。
+
+**④ 指数関数の下の面積は「高さ × 時定数」。** $\int_0^\infty e^{-t/\tau}dt=\tau$。超過分が $\Delta q_0$ から時定数 $\tau$ で減るなら、追加で逃げる熱の合計は $\Delta q_0\,\tau$ です（100 W/m²、90秒なら 9 kJ/m²）。論文の「停止後の残存率を時間で積分すると約2.3分ぶん」（§9.4）は、この考え方の応用です。
+
+| 時定数 $\tau$ | 半分（50％） | 63％ | 95％（$3\tau$） |
+|---:|---:|---:|---:|
+| 65秒 | 45秒 | 65秒 | 195秒（約3分） |
+| 90秒 | 62秒 | 90秒 | 270秒（4.5分） |
+| 110秒 | 76秒 | 110秒 | 330秒（5.5分） |
+
+: 装置の時定数の範囲での目安（$1-e^{-t/\tau}$ から計算） {#tbl-tau tbl-colwidths="[25,25,25,25]"}
+
+::: {#fig-tau-meaning}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11.5cm, height=5.4cm, xmin=0, xmax=5, ymin=0, ymax=1.12,
+  xlabel={時間 $t/\tau$（時間を時定数で割ったもの）}, ylabel={残っている差の割合},
+  xtick={0,0.693,1,2,3,4,5}, xticklabels={0,0.69,1,2,3,4,5},
+  legend style={at={(0.99,0.99)}, anchor=north east, font=\scriptsize}]
+\addplot[domain=0:5, samples=100, draw=none, fill=cteal!14, forget plot] {exp(-x)} \closedcycle;
+\addplot[domain=0:5, samples=100, line width=1.3pt, color=cteal] {exp(-x)};
+\addlegendentry{$e^{-t/\tau}$}
+\addplot[domain=0:1, samples=2, dashed, line width=1.1pt, color=camber] {1-x};
+\addlegendentry{$t=0$ での接線（最初の勢い）}
+\addplot[densely dotted, line width=1pt, color=cblue] coordinates {(0,1) (1,1) (1,0)};
+\addlegendentry{高さ1・幅 $\tau$ の長方形（面積は色の部分と同じ）}
+\addplot[only marks, mark=*, mark size=2.2pt, color=mink, forget plot] coordinates {(1,0.368) (0.693,0.5) (3,0.05)};
+\node[font=\scriptsize, anchor=south west] at (axis cs:1.1,0.39) {$t=\tau$ で 0.368（63\,\% 進んだ）};
+\draw[thin, gray] (axis cs:0.72,0.51) -- (axis cs:1.58,0.57);
+\node[font=\scriptsize, anchor=west] at (axis cs:1.6,0.57) {$t=0.69\tau$ で半分};
+\node[font=\scriptsize, anchor=south west] at (axis cs:3.05,0.06) {$t=3\tau$ で 0.05（95\,\%）};
+\end{axis}
+\end{tikzpicture}
+```
+
+指数関数 $e^{-t/\tau}$ の読み方。最初の勢い（接線）のまま進むと $t=\tau$ で差がなくなるが、実際には勢いが落ちるので63 ％まで。色を付けた曲線の下の面積は、点線の長方形（高さ1・幅 $\tau$）の面積と等しい。
+:::
+
+# 熱の伝わり方と熱抵抗 {#sec-heat}
+
+::: {.callout-note title="この章で答える問い（論文 2-1節・付録A-1）"}
+- 熱はどんな道筋で移るのか。なぜ式はどれも「差 × 通しやすさ」の形になるのか。
+- 服の**内側**で測った熱流束と温度から、服の**外側**の変化がなぜ分かるのか。
+
+**先に結論**：伝導・対流・放射は「温度の差」が熱を押し出し、どれも熱抵抗として回路に入れられる。蒸発だけは「湿り気の差」が押し出すので、そのままでは回路に入らない（第5章で温度の差に直す）。センサーの位置で回路を内側と外側に分けると、外側が熱を逃がしやすくなったとき「$q$ が増え、$T_s$ が下がる」ことが式 (A.3) から分かる。
+:::
+
+## 熱流束と熱抵抗
+
+熱流束 $q$ は、1 m² の面を1秒間に通る熱の量（W/m²）です。この研究では、センサー面を**容器側（体側）から外へ向かう向きを正**とします。熱は温度の高い方から低い方へ流れるので、容器側（約36 ℃）から外へ流れるのが普通の向きです。
+
+熱の流れは、電気回路と同じ形で書けます（@tbl-ohm）。この対応を使うと、層を順に通る熱を「抵抗の直列」として扱えます。
+
+| 電気 | 熱 | このノートの記号 |
+|----------------|----------------|------------------------------|
+| 電圧（電位の差） | 温度の差 | $T_{in}-T_s$、$T_s-T_{wb}$ など |
+| 電流 | 熱流束 | $q$ |
+| 電気抵抗 | 熱抵抗 | $R_{in}$、$R_{cl}$、$1/h_c$ |
+| コンデンサー | 熱容量 | $C$（第6章） |
+
+: 電気回路と熱の対応 {#tbl-ohm tbl-colwidths="[28,28,44]"}
+
+## 伝導：フーリエの法則から熱抵抗へ {#sec-conduction}
+
+固体や静止した空気の中を伝わる熱は、温度の勾配（1 m あたりの温度の変わり方）に比例します（フーリエの法則）。
+
+$$
+q=-k\,\frac{dT}{dx}\tag{A.1}
+$$
+
+$k$ は熱伝導率（W/(m K)）、マイナスは「温度が下がる向きに熱が流れる」ことを表します。厚さ $d$ の平らな層を、熱が定常に通る場合を1行ずつ追います。
+
+$$
+\begin{aligned}
+&\text{層の中で熱が生まれず、たまりもしない} &&\Rightarrow\ q\ \text{はどの深さでも同じ}\\
+&q=-k\,dT/dx\ \text{が一定} &&\Rightarrow\ dT/dx\ \text{が一定（温度は直線で変わる）}\\
+&dT/dx=-(T_i-T_o)/d &&\text{体側の面 }T_i\text{ から外側の面 }T_o\text{ まで直線}
+\end{aligned}
+$$
+
+$$
+q=\frac{T_i-T_o}{R},\qquad R=\frac{d}{k}\tag{A.2}
+$$
+
+$R$ が1 m² あたりの熱抵抗（m²K/W）です。**熱が何枚かの層を順に通るとき**、定常ではどの層も同じ $q$ が通り、各層の温度差は $qR_i$ です。全体の温度差は各層の温度差の和なので、全体の熱抵抗は $\sum_iR_i$（足し算）になります。建築の壁の熱貫流と同じ考え方です。
+
+| 層・量 | 熱抵抗［m²K/W］ | 出典・計算 |
+|------------------------------|----------:|------------------------------|
+| 厚さ2 mm のプラスチック壁（$k=0.15$） | 0.013 | 論文 4-6節(2) |
+| 厚さ1 mm の静止した空気（$k=0.026$） | 0.038 | $0.001/0.026$（説明用） |
+| 容器側 $R_{in}$（屋外データ／室内の段差） | 0.019〜0.037／0.024〜0.048 | 論文 表4.5、4-6節(2) |
+| 服 $R_{cl}$（作業服素材とその内側の空気層） | 0.04〜0.07 | 論文 5-2節の見積もり |
+| 参考：衣服の熱抵抗の単位 1 clo | 0.155 | 論文 5-2節 |
+
+: 熱抵抗の大きさの目安 {#tbl-rvalues tbl-colwidths="[44,26,30]"}
+
+1 mm の静止した空気でも、2 mm のプラスチックの約3倍の熱抵抗があります。服の熱抵抗の大部分は、繊維そのものより、繊維の間や服と体の間に閉じ込められた空気によるものです。
+
+## センサーの位置で回路を2つに分ける {#sec-split}
+
+センサーの位置で、熱の通り道を温水側（熱抵抗 $R_{in}$）と外側（熱抵抗 $R_o$、外側の基準の温度 $T_o$）に分けます。定常では、両側を同じ $q$ が通ります。
+
+$$
+q=\frac{T_{in}-T_s}{R_{in}}=\frac{T_s-T_o}{R_o}\tag{A.3}
+$$
+
+これを $T_s$ について解きます。
+
+$$
+\begin{aligned}
+R_o\,(T_{in}-T_s)&=R_{in}\,(T_s-T_o) &&\text{両辺に }R_{in}R_o\text{ を掛けた}\\
+T_s\,(R_{in}+R_o)&=R_o\,T_{in}+R_{in}\,T_o &&T_s\text{ の項を左に集めた}\\
+T_s&=\frac{R_o\,T_{in}+R_{in}\,T_o}{R_{in}+R_o},\qquad q=\frac{T_{in}-T_o}{R_{in}+R_o} &&q\text{ は全体の温度差 ÷ 全体の熱抵抗}
+\end{aligned}
+$$
+
+**読み方。** 外側が熱を逃がしやすくなる（$R_o$ が小さくなる、または $T_o$ が下がる）と、$q$ は増え、$T_s$ は下がります。ミストを当てると熱流束が増えてセンサー温度が下がるのは、この関係によります。外側に何が入るかで、2つの式が出てきます。
+
+- **乾いた服**：$R_o=R_{cl}+1/h_c$、$T_o=T_a$。これが気温の式です。
+
+$$
+q=h_d\,(T_s-T_a),\qquad h_d=\frac{1}{R_{cl}+1/h_c}\tag{2.1}
+$$
+
+- **濡れた服**：$R_o=R_{cl}+1/\{h_c(1+\varepsilon)\}$、$T_o=T_{wb}$。これが湿球温度の式 (2.2) で、なぜこうなるかが第5章の主題です。
+
+::: {.callout-tip title="数値で確かめる：乾いた服と濡れた服（説明用の値）"}
+$T_{in}=36$ ℃、$R_{in}=0.030$、$R_{cl}=0.05$、$h_c=10$ とします。
+
+- **乾いた服**（$T_a=31$ ℃）：$R_o=0.05+0.10=0.15$。$q=(36-31)/(0.03+0.15)=27.8$ W/m²、$T_s=36-0.03\times27.8=35.2$ ℃。
+- **濡れた服**（$T_{wb}=22$ ℃、$\varepsilon=2.4$）：$R_o=0.05+1/34=0.079$。$q=(36-22)/(0.03+0.079)=128$ W/m²、$T_s=36-0.03\times128=32.2$ ℃。
+
+外側の熱抵抗が約半分になり、基準の温度が9 K 下がったことで、$q$ は約4.6倍になり、$T_s$ は約3 K 下がりました。実験の前側の応答（噴霧前約30 W/m² から100〜200 W/m²、論文 4-1節）と同じ程度の大きさです。
+:::
+
+## 対流と境界層 {#sec-convection}
+
+表面から空気へ風が熱を運ぶのが**対流**です。表面の温度を $T_w$、気温を $T_a$ とすると、$q=h_c\,(T_w-T_a)$ と書きます（ニュートンの冷却の法則）。$h_c$ が対流熱伝達率で、$1/h_c$ は「表面から空気まで」の熱抵抗として、ほかの熱抵抗と直列に足せます。
+
+表面のすぐそばには、空気がほとんど動かない薄い層（**境界層**）があります。熱はこの層を主に分子の動き（伝導）で横切るので、層の厚さを $\delta$ とすると $h_c\approx k_{air}/\delta$ です。風が強いほど境界層は薄くなり、$h_c$ は大きくなります（@fig-boundary）。論文では、ファンの風が当たる面の $h_c$ を10〜25 W/(m²K) 程度と仮定しています（論文 5-2節）。これは境界層の厚さ約1〜2.6 mm に当たります。
+
+::: {#fig-boundary}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=10cm, height=5.2cm, xmin=0, xmax=6, ymin=24, ymax=31,
+  xlabel={表面からの距離 [mm]}, ylabel={空気の温度 [℃]}, clip=false,
+  legend style={at={(0.98,0.97)}, anchor=north east}]
+\addplot[domain=0:6, samples=100, line width=1.3pt, color=cteal] {25+5*exp(-x/2.6)};
+\addlegendentry{弱い風（$\delta=2.6$ mm、$h_c\approx10$）}
+\addplot[domain=0:6, samples=100, line width=1.3pt, color=cblue] {25+5*exp(-x/1.0)};
+\addlegendentry{強い風（$\delta=1.0$ mm、$h_c\approx26$）}
+\addplot[domain=0:2.6, samples=2, dashed, color=minksub] {30-5/2.6*x};
+\addplot[domain=0:1.0, samples=2, dashed, color=minksub] {30-5*x};
+\addplot[only marks, mark=*, mark size=1.8pt, color=mink] coordinates {(2.6,25) (1.0,25)};
+\node[font=\scriptsize, anchor=north] at (axis cs:2.6,24.95) {$\delta=2.6$};
+\node[font=\scriptsize, anchor=north] at (axis cs:1.0,24.95) {$\delta=1.0$};
+\draw[dotted, color=minksub] (axis cs:0,25) -- (axis cs:6,25);
+\node[font=\scriptsize, anchor=north east, text=minksub] at (axis cs:6,24.95) {気温 25 ℃};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.08,30.4) {表面 30 ℃};
+\end{axis}
+\end{tikzpicture}
+```
+
+表面のすぐそばの空気の温度（模式図）。破線は、表面での温度の傾きをまっすぐ延ばした線で、気温に届くまでの距離が境界層の厚さ $\delta$ の目安。傾きが急なほど、表面から空気へ流れる熱 $k_{air}\times$（傾き）は大きい。
+:::
+
+::: {.callout-caution title="直感でつかむ：境界層は「表面にはりついた薄い毛布」"}
+動かない空気は熱をよく遮ります（@tbl-rvalues）。風はこの毛布を薄くはぎ取る働きをします。同じ境界層を、水蒸気も分子の動きで横切ります。そのため、風は熱と水蒸気を**同じ割合で**運びやすくします。これが第5章の「ルイスの関係」の直感的な中身です。
+:::
+
+## 放射と日射（論文では $h$ と誤差に含めた） {#sec-radiation}
+
+表面と周りの物（地面・空・建物）の間では、放射でも熱が移ります。放射率を $e$ とすると $q_{rad}=e\,\sigma\,(T^4-T_r^4)$ で（温度は絶対温度）、温度差が小さければ $q_{rad}\approx h_r\,(T-T_r)$、$h_r=4e\sigma T_m^3\approx5.5$ W/(m²K) と直線で近似できます（$e=0.9$、$T_m=300$ K）。周りの物の温度 $T_r$ は測っていないので、論文では放射を $h$ と誤差に含めて扱いました（論文 2-1節、2-3節の仮定4）。
+
+**日射**は、服の外面に吸収されると外面を温め、体側から外へ出る熱流束を減らします。実験地点では日射を測っていないので、気象庁の全天日射量を参考に、日射の項を足した式 (C.3) を別に調べました（§11.4）。
+
+## 蒸発と潜熱 {#sec-latent}
+
+水が蒸発するとき、水1 kg あたり $L=2.45\times10^6$ J の熱（**蒸発潜熱**）を周りから奪い、水蒸気と一緒に運び去ります。これは非常に大きな値で、水1 g を蒸発させる熱で、水585 g を1 K 温められます（@fig-latent）。
+
+::: {#fig-latent}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\small,scale=0.92]
+\fill[camber] (0,0) rectangle (0.13,-0.13);
+\node[anchor=north, align=center, font=\footnotesize] at (0.08,-0.35) {水 1 g を\\蒸発させる};
+\node[font=\Large] at (1.35,-1.8) {＝};
+\foreach \i in {0,...,584}{
+  \pgfmathtruncatemacro\c{mod(\i,30)}
+  \pgfmathtruncatemacro\r{div(\i,30)}
+  \fill[cteal] (2.3+\c*0.2,-\r*0.2) rectangle ++(0.13,-0.13);
+}
+\node[anchor=north, font=\footnotesize] at (5.25,-4.05) {水 585 g を 1 K 温める（1マス＝1 g）};
+\node[anchor=south, font=\footnotesize\bfseries] at (5.25,0.2) {どちらも同じ熱（約2,450 J）};
+\end{tikzpicture}
+```
+
+蒸発に要る熱の大きさ。左の1マスの水を蒸発させる熱で、右の585マスの水を1 K 温められる（$2450/4.19\approx585$）。
+:::
+
+::: {.callout-tip title="数値で確かめる：熱流束を蒸発の量に直す"}
+1 W/m² の熱を蒸発だけで運ぶには、1 m² あたり毎秒 $1/(2.45\times10^6)$ kg、1時間で約1.47 g の水が蒸発すればよい計算です。前側の増加 $\Delta q\approx93$ W/m² は、1 m² あたり1時間に約137 g（1分に約2.3 g）の蒸発に当たります。ただし、論文は蒸発した水の量を測っていません。服の外側で蒸発した熱のすべてが体側の冷却に使われるわけでもありません（§9.3）。
+:::
+
+## 4つの経路のまとめ {#sec-paths}
+
+::: {#fig-paths}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+\fill[mamber!12] (0,-1.9) rectangle (2.2,2.4);
+\fill[gray!12] (2.3,-1.9) rectangle (4.6,2.4);
+\draw[line width=2pt, color=mink] (2.25,-1.9) -- (2.25,2.4);
+\draw[line width=2.4pt, color=cblue] (4.65,-1.9) -- (4.65,2.4);
+\node[align=center] at (1.1,2.05) {\textbf{容器側}\\（温水）};
+\node[align=center] at (3.45,2.05) {\textbf{服}\\（素材＋空気層）};
+\node[align=center, anchor=north] at (2.25,-1.95) {センサー面\\$T_s$};
+\node[align=center, anchor=north] at (4.65,-1.95) {濡れた外面\\$T_w$};
+\node[anchor=west] at (4.8,2.75) {\textbf{外気}（$T_a$、$x_a$）・\textbf{周りの物}（$T_r$）};
+\draw[->, line width=1.4pt, color=cteal] (0.4,0) -- (4.5,0);
+\node[anchor=south, align=center] at (3.45,0.08) {伝導\\$\dfrac{T_s-T_w}{R_{cl}}$};
+\node[anchor=north] at (1.1,-0.1) {熱流束 $q$};
+\draw[->, line width=1.4pt, color=cteal] (4.8,0.9) -- (7.2,0.9);
+\node[anchor=west] at (7.3,0.9) {対流 $h_c\,(T_w-T_a)$};
+\draw[->, line width=1.4pt, color=cteal, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, post length=4pt}] (4.8,-0.4) -- (7.2,-0.4);
+\node[anchor=west] at (7.3,-0.4) {放射 $h_r\,(T_w-T_r)$（論文では $h$ と誤差に含める）};
+\draw[->, line width=1.4pt, color=camber, dashed] (4.8,1.6) -- (7.2,1.75);
+\node[anchor=west] at (7.3,1.6) {蒸発 $\dfrac{h_cL}{c_p}\,\{x_s(T_w)-x_a\}$};
+\draw[<-, line width=1.4pt, color=cblue, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, pre length=4pt}] (4.8,-1.4) -- (7.2,-1.4);
+\node[anchor=west] at (7.3,-1.4) {日射 $\alpha G$（入ってくる。§11.4）};
+\end{tikzpicture}
+```
+
+濡れた服のまわりの熱の経路（模式図）。矢印は式の値が正のときの向き。伝導・対流・放射は温度の差で、蒸発（破線）だけは湿り気（絶対湿度）の差で熱を押し出す。
+:::
+
+| 経路 | 熱を押し出すもの | 式 | 論文での扱い |
+|----------|----------------|------------------------|------------------------|
+| 伝導（服の中） | 温度の差 | $(T_s-T_w)/R_{cl}$ | (A.2)。熱抵抗 $R_{cl}$ |
+| 対流（外面→空気） | 温度の差 | $h_c(T_w-T_a)$ | (A.9) の第1項。熱抵抗 $1/h_c$ |
+| 放射・日射 | 温度の差・日射 | $h_r(T_w-T_r)$、$\alpha G$ | $h$ と誤差に含める。日射は (C.3) |
+| 蒸発（外面→空気） | **湿り気の差** | $\dfrac{h_cL}{c_p}\{x_s(T_w)-x_a\}$ | (A.9) の第2項。第5章で温度の差に直す |
+
+: 熱の4つの経路 {#tbl-paths tbl-colwidths="[18,18,30,34]"}
+
+# 湿り空気と湿球温度 {#sec-moist}
+
+::: {.callout-note title="この章で答える問い（論文 2-2節(1)(2)・付録A-2・A-3）"}
+- 湿球温度とは何か。外気の気温と湿度から、どう計算したのか。
+- ミストで空気を冷やしても、なぜ湿球温度は変わらないのか。
+- 蒸発による倍率 $\varepsilon=s/\gamma$ は、何を表しているのか。
+
+**先に結論**：湿球温度は「空気に水を蒸発させて飽和させたとき、空気が行き着く温度」。蒸発で空気が失う顕熱と、水蒸気として増える潜熱が等しいので、ミストで冷えた空気も同じ湿球温度を保つ。だから、ミストで空気は湿球温度より下に冷やせない。$\varepsilon$ は、湿り気の差を温度の差に両替したときの「蒸発の出口の広さ」で、実験日には1.7〜3.2だった。
+:::
+
+## 飽和水蒸気圧 {#sec-psat}
+
+空気は、乾き空気と水蒸気の混合物です。大気圧 $p$ は、乾き空気の分圧と水蒸気圧 $p_v$ の和です。温度 $T$ の空気が含める水蒸気には上限があり、そのときの水蒸気圧を**飽和水蒸気圧** $p_{sat}(T)$ と言います。論文では次の近似式を使いました（$T$ は ℃、$p_{sat}$ は kPa）。
+
+$$
+p_{sat}(T)=0.61094\,\exp\!\left(\frac{17.625\,T}{T+243.04}\right)\tag{A.4}
+$$
+
+$p_{sat}$ は温度とともに急に増えます（20 ℃で2.34 kPa、30 ℃で4.24 kPa）。曲線の傾き $s=dp_{sat}/dT$ は、(A.4) を微分すると $s=p_{sat}(T)\cdot\dfrac{17.625\times243.04}{(T+243.04)^2}$ で、20 ℃で約0.14 kPa/K、30 ℃で約0.24 kPa/K です。**温度が高いほど傾きが大きい**ことが、後で「蒸し暑い日ほど $\varepsilon$ が大きい」につながります。
+
+## 相対湿度・絶対湿度・飽差 {#sec-humidity}
+
+$$
+\varphi=\frac{p_v}{p_{sat}(T_a)},\qquad x=0.622\,\frac{p_v}{p-p_v}\tag{A.5}
+$$
+
+相対湿度 $\varphi$ は「上限の何割の水蒸気を含んでいるか」、絶対湿度 $x$ は「乾き空気1 kg あたりの水蒸気の質量」です。0.622は水と乾き空気の分子量の比（$18/29$）です。水が蒸発しても乾き空気の量は変わらないので、「乾き空気1 kg あたり」で数えると、増えた水蒸気をそのまま足し引きできます。**飽差** $p_{sat}(T_a)-p_v$ は、その空気がまだ受け入れられる水蒸気圧の余裕です。
+
+同じ量の水蒸気を含む空気でも、温度が下がると相対湿度は上がります（@fig-rh-wb の左）。**相対湿度だけでは、その空気がどれだけ水を蒸発させられるかは決まりません。** 気温と湿度の両方をまとめた1つの温度が、次の湿球温度です。
+
+::: {.callout-tip title="数値で確かめる：32 ℃・相対湿度40 ％の空気（説明用）"}
+$p_{sat}(32)=4.75$ kPa なので $p_v=0.40\times4.75=1.90$ kPa。絶対湿度は $x=0.622\times1.90/(101.3-1.90)=0.0119$ kg/kg ＝ 11.9 g/kg。飽差は $4.75-1.90=2.85$ kPa。水蒸気の量を変えずに冷やすと、$p_{sat}=1.90$ kPa になる16.7 ℃（露点）で飽和します。
+:::
+
+## 湿球温度 {#sec-wetbulb}
+
+外との熱のやりとりなしに空気へ水を蒸発させると、空気が失う顕熱は、水の蒸発に使われる潜熱と等しくなります。乾き空気1 kg あたりで書くと、
+
+$$
+c_p\,(T_a-T_{wb})=L\,\{x_s(T_{wb})-x_a\}\tag{A.6}
+$$
+
+左辺は「空気が $T_{wb}$ まで冷えるときに出す顕熱」、右辺は「飽和するまでに蒸発した水の潜熱」です。この式を満たす $T_{wb}$ が湿球温度（厳密には断熱飽和温度）です。風を当てた湿球温度計の読みも、空気と水の組み合わせでは、ほぼこの温度になります。(A.6) は $T_{wb}$ について直接は解けないので、試す $T_{wb}$ を動かして両辺が等しくなる所を探します（@fig-rh-wb の右）。
+
+::: {#fig-rh-wb}
+```{=latex}
+\centering
+\begin{minipage}[t]{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=8.2cm, height=5.6cm, xmin=10, xmax=36, ymin=0, ymax=6.4,
+  xlabel={温度 $T$ [℃]}, ylabel={水蒸気圧 [kPa]}, clip=false,
+  legend style={at={(0.03,0.97)}, anchor=north west, font=\scriptsize}]
+\addplot[domain=10:36, samples=80, line width=1.3pt, color=cteal] {0.61094*exp(17.625*x/(x+243.04))};
+\addlegendentry{飽和水蒸気圧 $p_{sat}(T)$}
+\addplot[domain=10:36, samples=2, dashed, line width=1.1pt, color=camber] {1.90};
+\addlegendentry{この空気の $p_v=1.90$ kPa}
+\addplot[only marks, mark=*, mark size=2.1pt, color=mink] coordinates {(32,1.90) (24,1.90) (16.72,1.90)};
+\draw[<->, line width=.8pt, color=mink] (axis cs:32.6,1.95) -- (axis cs:32.6,4.70);
+\node[font=\scriptsize, anchor=west, align=left] at (axis cs:32.8,3.3) {飽差\\2.85};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:32,1.75) {32 ℃\\40 ％};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:24,1.75) {24 ℃に\\冷やすと64 ％};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:16.72,1.75) {露点16.7 ℃\\100 ％};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=8.2cm, height=5.6cm, xmin=18, xmax=25, ymin=4, ymax=22,
+  xlabel={試す湿球温度 $T_{wb}$ [℃]}, ylabel={温度に換算した値 [K]},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize}]
+\addplot[line width=1.3pt, color=cblue] coordinates {(18,14) (25,7)};
+\addlegendentry{左辺 $T_a-T_{wb}$}
+\addplot[line width=1.3pt, dashed, color=cteal] coordinates {(18,2.484) (18.4,3.3) (18.8,4.135) (19.2,4.99) (19.6,5.865) (20,6.759) (20.4,7.675) (20.8,8.612) (21.2,9.57) (21.6,10.55) (22,11.55) (22.4,12.58) (22.8,13.63) (23.2,14.7) (23.6,15.8) (24,16.92) (24.4,18.07) (24.8,19.25) (25,19.84)};
+\addlegendentry{右辺 $\frac{L}{c_p}\{x_s(T_{wb})-x_a\}$}
+\addplot[only marks, mark=*, mark size=2.5pt, color=mink] coordinates {(21.557,10.443)};
+\draw[dotted, color=minksub] (axis cs:21.557,4) -- (axis cs:21.557,10.443);
+\node[font=\scriptsize, anchor=south west] at (axis cs:21.6,4.1) {交点 $T_{wb}\approx21.6$ ℃};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+```
+
+32 ℃・40 ％の空気（説明用）。左：水蒸気の量を変えずに温度だけ下げると、相対湿度は上がる。右：湿球温度を、式 (A.6) の両辺の交点として求める（このノートで計算）。
+:::
+
+実際の解析では、気温 $T_a$［℃］と相対湿度 $\varphi$［％］から湿球温度を直接求める Stull の近似式を使いました（論文 3-5節、付録A-2(3)）。
+
+$$
+\begin{aligned}
+T_{wb}={}&T_a\arctan\!\left[0.151977\,(\varphi+8.313659)^{1/2}\right]+\arctan(T_a+\varphi)-\arctan(\varphi-1.676331)\\
+&+0.00391838\,\varphi^{3/2}\arctan(0.023101\,\varphi)-4.686035
+\end{aligned}\tag{A.7}
+$$
+
+この式は標準的な海面気圧で作られ、相対湿度5〜99 ％・気温 $-20$〜50 ℃で使えます。誤差は $-1$〜+0.65 ℃、平均絶対誤差は0.3 ℃未満とされています。実験日の外気（28.4〜34.9 ℃、23〜56 ％）はこの範囲に入ります。32 ℃・40 ％では Stull の式は22.1 ℃で、(A.6) の交点（21.6 ℃）との差はこの誤差の範囲です。
+
+::: {.callout-warning title="湿球温度の確かさ（論文 3-5節）"}
+- 現地の気圧で (A.6) を厳密に解くと、湿球温度は平均0.38 K 低くなったが、結論は変わらなかった。
+- 気象庁（堺）の気温・湿度から求めた湿球温度と比べると、外気計の方が平均0.32 K 低く（標準偏差0.66 K、33回）、おおむね一致した。
+- これらから、湿球温度の不確かさは**約1 K** と見積もった。前側の $T_s-T_{wb}$（噴霧前で6.2〜17.8 K）に対して1割前後です（論文 表B.1）。
+:::
+
+## ミストで空気が冷えても、湿球温度は変わらない {#sec-mistwb}
+
+ミストの水滴が空気中で蒸発するときも、外との熱のやりとりはほぼありません。気温の変化を $\Delta T_a$、絶対湿度の変化を $\Delta x$ とすると、
+
+$$
+c_p\,\Delta T_a+L\,\Delta x=0\tag{A.8}
+$$
+
+つまり、空気のエンタルピー（顕熱と潜熱の和）は変わりません。一方、湿球温度は「この空気を断熱的に飽和させたら行き着く温度」でした（(A.6)）。ミストで途中まで水が蒸発した空気は、断熱飽和の道筋の**途中**にいます。そこからさらに飽和まで蒸発させても、元の空気から飽和させた場合と**同じ終点**に行き着きます。だから途中の状態の湿球温度は、元の空気と同じです（@fig-psychro の矢印）。
+
+::: {.callout-tip title="数値で確かめる：両替レートと9/19の例"}
+(A.8) から $\Delta x=-c_p\Delta T_a/L$。空気が1 K 冷えるごとに、絶対湿度は $1006/(2.45\times10^6)=0.41$ g/kg 増えます。逆に言えば、**1 g/kg の水蒸気 ≈ 2.4 K の温度**です。
+
+9/19 第4回では、ミストを浴びた温湿度計の気温が約31 ℃から約24 ℃に、約7 K 下がりました（論文 4-1節）。このとき絶対湿度は約2.9 g/kg 増え、相対湿度は約8割まで上がる計算です（実測の噴霧中の最大値は中央値86 ％）。それでも湿球温度は外気と同じ約21.9 ℃のままです。実測でも、ミストを浴びた空気と外気の湿球温度の差は、平均 +0.29 K（標準偏差0.54 K、最大1.52 K）でした（論文 4-2節(1)、§8.3）。
+:::
+
+::: {#fig-psychro}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=7cm,
+  xmin=14, xmax=36, ymin=0, ymax=30,
+  xlabel={気温 $T$ [℃]}, ylabel={絶対湿度 $x$ [g/kg]},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\small},
+  grid=major, grid style={line width=.2pt, draw=gray!25},
+  declare function={ps(\t)=0.61094*exp(17.625*\t/(\t+243.04)); xs(\t)=622*ps(\t)/(101.325-ps(\t));},
+  legend style={font=\footnotesize, draw=none, fill=white, fill opacity=0.9, text opacity=1, at={(0.02,0.98)}, anchor=north west},
+  legend cell align=left,
+]
+\addplot[domain=14:31.5, samples=80, line width=1.4pt, color=mteal] {xs(x)};
+\addlegendentry{飽和（相対湿度100 ％）}
+\addplot[domain=16:36, samples=2, dashed, color=mblue, line width=0.8pt] {xs(16)-0.41061*(x-16)};
+\addlegendentry{湿球温度が一定の線（右端の数字）}
+\addplot[only marks, mark=*, mark size=1.9pt, color=crose] coordinates {(34.5,17.8) (34.4,19.3) (34.5,18.3) (32.8,12.4) (30.4,12.5) (28.8,5.8) (28.7,9.7)};
+\addlegendentry{実験日の外気（論文 表A.1）}
+\addplot[only marks, mark=o, mark size=2.3pt, color=crose, line width=0.9pt] coordinates {(28.75,17.2)};
+\addlegendentry{9/26（解析外の確認日）}
+\addplot[domain=20:36, samples=2, dashed, color=mblue, line width=0.8pt, forget plot] {xs(20)-0.41061*(x-20)};
+\addplot[domain=24:36, samples=2, dashed, color=mblue, line width=0.8pt, forget plot] {xs(24)-0.41061*(x-24)};
+\addplot[domain=28:36, samples=2, dashed, color=mblue, line width=0.8pt, forget plot] {xs(28)-0.41061*(x-28)};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,3.4) {16};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,8.4) {20};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,14.2) {24};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,21.0) {28 ℃};
+\draw[-{Stealth[length=3mm]}, line width=1.4pt, color=mamber] (axis cs:32,11.88) -- (axis cs:26,14.35);
+\draw[densely dashed, line width=0.9pt, color=mamber] (axis cs:26,14.35) -- (axis cs:21.6,16.17);
+\fill[mamber] (axis cs:32,11.88) circle (2.2pt);
+\fill[mamber] (axis cs:21.6,16.17) circle (2.2pt);
+\node[font=\scriptsize, text=mamber, anchor=north, align=center] at (axis cs:31.2,11.3) {例：32 ℃・40 ％\\（湿球温度 約21.6 ℃）};
+\node[font=\scriptsize, text=mamber, anchor=south east, align=right] at (axis cs:21.4,16.6) {ここより下には\\冷やせない};
+\node[font=\scriptsize, text=mamber, anchor=south, rotate=-12] at (axis cs:28.4,13.5) {ミストの蒸発で動く向き};
+\node[font=\scriptsize, text=crose, anchor=south] at (axis cs:34.5,19.6) {8月の3日};
+\node[font=\scriptsize, text=crose, anchor=north] at (axis cs:28.8,5.5) {9/22};
+\node[font=\scriptsize, text=crose, anchor=south east] at (axis cs:28.6,17.4) {9/26};
+\end{axis}
+\end{tikzpicture}
+```
+
+簡易湿り空気線図（式 (A.4)〜(A.6) からこのノートで計算）。破線は湿球温度が一定の線。ミストが蒸発すると、空気の状態は湿球温度一定の線に沿って左上へ動き、飽和の曲線にぶつかる湿球温度が冷やせる下限になる。点は実験日の外気（気温と相対湿度の中央値から計算）。7日間で湿球温度は約16〜27 ℃と10 K 以上違い、9/26 は気温が低いのに湿った空気だった。
+:::
+
+## 両替レート $\gamma$ と、蒸発の倍率 $\varepsilon$ {#sec-gamma}
+
+(A.6) の絶対湿度を、$x\approx0.622\,p_v/p$（$p_v\ll p$ のとき）で水蒸気圧に直します。
+
+$$
+\begin{aligned}
+c_p\,(T_a-T_{wb})&=L\cdot\frac{0.622}{p}\,\{p_{sat}(T_{wb})-p_v\} &&x_s-x_a\text{ を水蒸気圧の差に直した}\\
+p_{sat}(T_{wb})-p_v&=\gamma\,(T_a-T_{wb}) &&\text{両辺を }0.622L/p\text{ で割った}\\
+\gamma&=\frac{c_p\,p}{0.622\,L}=\frac{1006\times101.3}{0.622\times2.45\times10^6}\approx0.067\ \text{kPa/K} &&\text{乾湿計定数}
+\end{aligned}
+$$
+
+**$\gamma$（乾湿計定数）は「空気が1 K 冷えるあたり、水蒸気圧が何 kPa 上がるか」という両替レート**です。乾いた温度計と濡れた温度計の読みから湿度を求める乾湿計は、この式 $p_v=p_{sat}(T_{wb})-\gamma\,(T_a-T_{wb})$ を使っています。
+
+濡れた面では、面の温度が湿球温度より $\Delta T$ 高いと、面のすぐそばの飽和水蒸気圧は約 $s\,\Delta T$ 高くなります（$s$ は曲線の傾き）。この水蒸気圧の差を $\gamma$ で温度に両替すると、$(s/\gamma)\,\Delta T$ ぶんの「蒸発の押し」になります。
+
+$$
+\varepsilon=\frac{s}{\gamma}\quad\text{＝ 面の温度が1 K 高いとき、蒸発の出口が対流の出口の何倍の熱を運ぶか}
+$$
+
+$s$ は温度が高いほど大きいので、$\varepsilon$ も温度とともに増えます（@fig-eps）。実験日の湿球温度（16.0〜27.2 ℃）では $\varepsilon=1.7$〜3.2 で、**濡れた面では蒸発の経路が対流の約2〜3倍の熱を運び、熱伝達は合わせて $1+\varepsilon=2.7$〜4.2倍**になります（論文 2-2節(3)、表A.1）。
+
+::: {#fig-eps}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11cm, height=5.4cm, xmin=10, xmax=32, ymin=0, ymax=4.3,
+  xlabel={湿球温度 $T_{wb}$ [℃]}, ylabel={$\varepsilon=s/\gamma$（蒸発 ÷ 対流）},
+  legend style={at={(0.02,0.98)}, anchor=north west}]
+\fill[mamber!10] (axis cs:15.8,0) rectangle (axis cs:27.2,4.3);
+\addplot[line width=1.3pt, color=cteal] coordinates {(10,1.226) (11,1.3) (12,1.378) (13,1.46) (14,1.547) (15,1.637) (16,1.732) (17,1.831) (18,1.936) (19,2.045) (20,2.16) (21,2.28) (22,2.405) (23,2.537) (24,2.674) (25,2.818) (26,2.969) (27,3.126) (28,3.289) (29,3.461) (30,3.639) (31,3.826) (32,4.02)};
+\addlegendentry{$\varepsilon$（式 (A.4) と $\gamma=0.067$ から計算）}
+\addplot[only marks, mark=*, mark size=2.4pt, color=camber] coordinates {(16,1.73) (19.3,2.08) (21.9,2.39) (22.7,2.5) (26.5,3.05) (26.7,3.08) (27.2,3.16)};
+\addlegendentry{実験日（論文 表A.1）}
+\node[font=\scriptsize, anchor=north west] at (axis cs:16.0,1.7) {9/22};
+\node[font=\scriptsize, anchor=north west] at (axis cs:19.3,2.05) {9/27};
+\node[font=\scriptsize, anchor=south east] at (axis cs:21.9,2.42) {9/19};
+\node[font=\scriptsize, anchor=north west] at (axis cs:22.7,2.47) {9/6};
+\node[font=\scriptsize, anchor=south east] at (axis cs:26.4,3.12) {8/18・8/22・8/1};
+\node[font=\scriptsize, text=mamber, anchor=south] at (axis cs:21.5,0.1) {実験日の湿球温度の範囲};
+\end{axis}
+\end{tikzpicture}
+```
+
+蒸発の倍率 $\varepsilon$ と湿球温度の関係。湿球温度が高い（蒸し暑い）ほど $\varepsilon$ は大きい。帯は実験日の湿球温度の範囲。
+:::
+
+::: {.callout-caution title="直感でつかむ：「両替」の意味"}
+熱を押し出す力には、温度の差（顕熱）と湿り気の差（潜熱）の2つの通貨があります。$\gamma$ は「湿り気（水蒸気圧）1 kPa は温度何 K ぶんか」の両替レート（1 K ↔ 0.067 kPa）、$s$ は濡れた面で「温度1 K の差が、水蒸気圧何 kPa の差を生むか」です。両方を使うと、蒸発の押しを温度の通貨で $\varepsilon$ 倍と数えられます。両替して同じ通貨にそろえたから、第5章で「対流＋蒸発」を1本の熱抵抗 $1/\{h_c(1+\varepsilon)\}$ にまとめられるのです。
+:::
+
+# 濡れた面の熱収支と、湿球温度の式 {#sec-wet}
+
+::: {.callout-note title="この章で答える問い（論文 2-2節(3)・2-3節・付録A-4）"}
+- 濡れた服を通る熱は、なぜ「湿球温度との差」に比例するのか。
+- 係数 $h$ には何が含まれているのか。式 (2.2) はどんな仮定の上に立っているのか。
+- 濡れ方が足りない所では、何が起きるのか。
+
+**先に結論**：濡れた面の熱収支から、湿球温度で釣り合う場合の式を引くと、気温と湿度が消えて「面の温度 − 湿球温度」だけが残る。飽和曲線を直線で近似すると、蒸発の出口は対流の $\varepsilon$ 倍になり、濡れた面から空気への熱伝達率は $h_c(1+\varepsilon)$ になる。これに服の熱抵抗 $R_{cl}$ を直列につなぐと、研究の式 $q=h(T_s-T_{wb})$ が出る。
+:::
+
+## \focus 先に全体像：5つのステップ
+
+| ステップ | やること | 出てくる式 | 一言で |
+|:--:|------------------------|------------------|------------------------------|
+| 0 | 濡れた面の熱の出入りを書く | (A.9) | 出口は対流と蒸発の2つ |
+| 1 | 内側から熱が来ないときを考える | (A.6) と同じ | 孤立した濡れた面は湿球温度で落ち着く |
+| 2 | 2つの式を引き算する | (A.10) | 温度の0点を湿球温度に移す（気温と湿度が消える） |
+| 3 | 飽和曲線を直線で近似する | (A.11) | 蒸発の出口を温度の通貨に両替（$\varepsilon$ 倍） |
+| 4 | 一部だけ濡れた面を考える | (A.12) | 乾いた部分が気温の側へ引っぱる |
+| 5 | 服の熱抵抗と直列につなぐ | (2.2) | 通しにくさは足し算 |
+
+: 湿球温度の式が出るまでの5つのステップ {#tbl-steps tbl-colwidths="[8,30,14,48]"}
+
+## 蒸発の速さをどう書くか：ルイスの関係 {#sec-lewis}
+
+対流で運ばれる熱は $h_c(T_w-T_a)$ でした。これを次のように書き直します。
+
+$$
+h_c\,(T_w-T_a)=\underbrace{\frac{h_c}{c_p}}_{M}\,\bigl(c_pT_w-c_pT_a\bigr)
+$$
+
+$c_pT$ は「空気1 kg がもつ顕熱の濃さ」なので、$M=h_c/c_p$［kg/(m²s)］は「表面と外の空気が、毎秒1 m² あたり何 kg ぶん入れ替わっているか」と読めます（$h_c=10$ なら約0.01 kg/(m²s)）。水蒸気も同じ境界層を、分子の動きで横切ります。空気の中で熱が広がる速さと水蒸気が広がる速さの比（ルイス数）はほぼ1なので、**水蒸気も同じ $M$ で運ばれる**と考えられます。すると蒸発する水の量は $M\{x_s(T_w)-x_a\}$、運ばれる潜熱はその $L$ 倍です。面のすぐそばの空気は、面の温度で飽和している（$x_s(T_w)$）とします。
+
+## 濡れた面の熱収支と、孤立した濡れた面
+
+濡れた面（温度 $T_w$）が内側から $q$ を受け取り、対流と蒸発で空気へ熱を出しているとき（放射は省く）、
+
+$$
+q=h_c\,(T_w-T_a)+\frac{h_cL}{c_p}\,\{x_s(T_w)-x_a\}\tag{A.9}
+$$
+
+右辺の第1項が顕熱（対流）、第2項が蒸発の潜熱です。**内側から熱が来ない（$q=0$）**とすると、
+
+$$
+c_p\,(T_a-T_w)=L\,\{x_s(T_w)-x_a\}
+$$
+
+となり、湿球温度の定義 (A.6) と同じ式になります。つまり $T_w=T_{wb}$：**孤立した濡れた面は湿球温度まで冷えます**。これが湿球温度計の原理です。実験でも、ミストで十分に濡れた熱電対（GL820 CH9）は、湿球温度より中央値で1.68 K 高いだけの所まで下がりました（論文 4-2節(2)、§8.3）。
+
+## \focus 温度の0点を湿球温度に移す {#sec-a10}
+
+(A.9) から、$T_w=T_{wb}$ のときの式（右辺が0になる式）を引きます。
+
+$$
+\begin{aligned}
+q&=h_c(T_w-T_a)+\tfrac{h_cL}{c_p}\{x_s(T_w)-x_a\} &&\text{(A.9)}\\
+0&=h_c(T_{wb}-T_a)+\tfrac{h_cL}{c_p}\{x_s(T_{wb})-x_a\} &&\text{湿球温度で釣り合う式}\\
+\hline
+q&=h_c(T_w-T_{wb})+\tfrac{h_cL}{c_p}\{x_s(T_w)-x_s(T_{wb})\} &&\text{上から下を引いた：}T_a\text{ と }x_a\text{ が消える}
+\end{aligned}
+$$
+
+$$
+q=h_c\,(T_w-T_{wb})+\frac{h_cL}{c_p}\,\{x_s(T_w)-x_s(T_{wb})\}\tag{A.10}
+$$
+
+**気温 $T_a$ と外気の湿度 $x_a$ が消えました。** 外気の条件は、湿球温度 $T_{wb}$ を通してだけ効きます。気温と湿度が違っても湿球温度が同じなら、濡れた面の熱流束は同じです（@fig-collapse）。
+
+::: {#fig-collapse}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=left, width=7.6cm, height=5.6cm, ymin=-150, ymax=260, xmin=-16, xmax=2,
+  xlabel={気温との差 $T_w-T_a$ [K]}, ylabel={熱流束 $q$ [W/m$^2$]}]
+\addplot[line width=2.8pt, color=cteal] coordinates {(-8,-126.4) (-7,-93.12) (-6,-58.46) (-5,-22.38) (-4,15.23) (-3,54.43) (-2,95.31) (-1,138) (0,182.5) (1,229) (2,277.5)};
+\addplot[line width=1.6pt, dashed, color=camber] coordinates {(-12,-126.4) (-11,-93.12) (-10,-58.46) (-9,-22.38) (-8,15.23) (-7,54.43) (-6,95.31) (-5,138) (-4,182.5) (-3,229) (-2,277.5)};
+\addplot[line width=1.0pt, densely dotted, color=cblue] coordinates {(-16,-126.4) (-15,-93.12) (-14,-58.46) (-13,-22.38) (-12,15.23) (-11,54.43) (-10,95.31) (-9,138) (-8,182.5) (-7,229) (-6,277.5)};
+\draw[color=minksub] (axis cs:-16,0) -- (axis cs:2,0);
+\end{axis}
+\begin{axis}[mstyle, name=right, width=7.6cm, height=5.6cm, ymin=-150, ymax=260, at={(left.outer east)}, anchor=outer west, xshift=0.2cm, xmin=-4, xmax=7,
+  xlabel={湿球温度との差 $T_w-T_{wb}$ [K]}, yticklabels={}, legend style={at={(0.98,0.03)}, anchor=south east, font=\scriptsize}]
+\addplot[line width=2.8pt, color=cteal] coordinates {(-3.6,-126.4) (-2.6,-93.12) (-1.6,-58.46) (-0.6,-22.38) (0.4,15.23) (1.4,54.43) (2.4,95.31) (3.4,138) (4.4,182.5) (5.4,229) (6.4,277.5)};
+\addlegendentry{28 ℃・70 ％}
+\addplot[line width=1.6pt, dashed, color=camber] coordinates {(-3.6,-126.4) (-2.6,-93.12) (-1.6,-58.46) (-0.6,-22.38) (0.4,15.23) (1.4,54.43) (2.4,95.31) (3.4,138) (4.4,182.5) (5.4,229) (6.4,277.5)};
+\addlegendentry{32 ℃・50 ％}
+\addplot[line width=1.0pt, densely dotted, color=cblue] coordinates {(-3.6,-126.4) (-2.6,-93.12) (-1.6,-58.46) (-0.6,-22.38) (0.4,15.23) (1.4,54.43) (2.4,95.31) (3.4,138) (4.4,182.5) (5.4,229) (6.4,277.5)};
+\addlegendentry{36 ℃・36 ％}
+\draw[color=minksub] (axis cs:-4,0) -- (axis cs:7,0);
+\end{axis}
+\end{tikzpicture}
+```
+
+湿球温度がほぼ同じ（約23.6 ℃）3つの空気での、濡れた面の熱流束（式 (A.9) で $h_c=10$ としてこのノートで計算）。左：気温との差で見ると、空気ごとに別の線になる。右：湿球温度との差で見ると、3本が重なる。
+:::
+
+## 曲線を直線で近似する：$h_c(1+\varepsilon)$ の誕生 {#sec-a11}
+
+(A.10) の第2項は、まだ絶対湿度の差です。$x_s\approx0.622\,p_{sat}/p$ とし、飽和水蒸気圧の曲線を直線で近似します（傾き $s$）。
+
+$$
+\begin{aligned}
+x_s(T_w)-x_s(T_{wb})&\approx\frac{0.622}{p}\{p_{sat}(T_w)-p_{sat}(T_{wb})\}\approx\frac{0.622\,s}{p}\,(T_w-T_{wb}) &&\text{一次近似（§2.5）}\\
+\frac{h_cL}{c_p}\cdot\frac{0.622\,s}{p}&=h_c\cdot\frac{s}{c_pp/(0.622L)}=h_c\,\frac{s}{\gamma}=h_c\,\varepsilon &&\gamma\text{ の定義（§4.5）}
+\end{aligned}
+$$
+
+$$
+q=h_c\,(1+\varepsilon)\,(T_w-T_{wb}),\qquad \varepsilon=\frac{s}{\gamma},\qquad \gamma=\frac{c_p\,p}{0.622\,L}\tag{A.11}
+$$
+
+濡れた面から空気への熱伝達率は $h_c(1+\varepsilon)$ で、顕熱だけの $h_c$ の $1+\varepsilon$ 倍です。**熱を押し出す温度差の相手が湿球温度になり、しかも熱が伝わりやすくなる**、という論文 2-2節(3) の2つの要点が、この1本の式に入っています。
+
+この近似は、面全体が濡れていて水が足りていること、ルイス数を1とみなせること、放射と日射が小さいこと、$T_w-T_{wb}$ が小さく飽和曲線を直線とみなせることを前提にしています（論文 A-4節）。
+
+::: {.callout-warning title="直線で近似したことの誤差（説明用の計算）"}
+曲線は上に曲がっているので、湿球温度での接線を使うと差を小さく見積もります（@fig-psat）。$T_{wb}=24$ ℃・$T_w=30$ ℃では接線で約15 ％小さく、2点の中間（27 ℃）の傾きなら0.3 ％しか違いません。また $x_s=0.622p_{sat}/(p-p_{sat})$ の分母の $p_{sat}$ を省くと、約7 ％小さくなります。論文の $\varepsilon$ は湿球温度での値です（表A.1）。$h$ はデータから決めるので、こうした近似の誤差は $h$ の値に吸収されます。
+:::
+
+::: {#fig-psat}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11cm, height=5.4cm, xmin=14, xmax=34, ymin=1.4, ymax=5.6,
+  xlabel={温度 $T$ [℃]}, ylabel={飽和水蒸気圧 $p_{sat}$ [kPa]},
+  legend style={at={(0.02,0.98)}, anchor=north west}]
+\addplot[domain=14:34, samples=80, line width=1.4pt, color=mteal] {0.61094*exp(17.625*x/(x+243.04))};
+\addlegendentry{飽和水蒸気圧の曲線}
+\addplot[domain=19:33.5, samples=2, dashed, line width=0.9pt, color=mamber] {2.9781+0.17890*(x-24)};
+\addlegendentry{$T_{wb}$ での接線（傾き 0.179）：6 K 先で15 ％小さい}
+\addplot[domain=19:33.5, samples=2, densely dotted, line width=1.2pt, color=mblue] {2.9781+0.20976*(x-24)};
+\addlegendentry{2点を結ぶ直線（傾き 0.210）≈ 中間27 ℃の接線}
+\addplot[only marks, mark=*, mark size=2.2pt, color=mink, forget plot] coordinates {(24,2.9781) (30,4.2368)};
+\node[anchor=north west, font=\footnotesize] at (axis cs:24.2,2.9) {$T_{wb}=24$ ℃};
+\node[anchor=south east, font=\footnotesize] at (axis cs:29.8,4.3) {$T_w=30$ ℃};
+\end{axis}
+\end{tikzpicture}
+```
+
+飽和水蒸気圧の曲線と、直線による近似（説明用の温度）。
+:::
+
+## 一部だけ濡れた面 {#sec-partial}
+
+濡れた面積の割合を $w$ とします。濡れた部分は (A.11)、乾いた部分は対流だけ（$h_c(T_w-T_a)=h_c(T_w-T_{wb})-h_c(T_a-T_{wb})$）なので、面積で重みを付けて足すと、
+
+$$
+\begin{aligned}
+q&=w\,h_c(1+\varepsilon)(T_w-T_{wb})+(1-w)\bigl\{h_c(T_w-T_{wb})-h_c(T_a-T_{wb})\bigr\}\\
+&=h_c\,(1+w\,\varepsilon)\,(T_w-T_{wb})-h_c\,(1-w)\,(T_a-T_{wb})
+\end{aligned}\tag{A.12}
+$$
+
+第2項は、乾いた部分が気温の側へ引っぱる効果です。$w=1$ なら (A.11) に、$w=0$ なら乾いた面の式 $q=h_c(T_w-T_a)$ に戻ります。$T_w-T_{wb}$ に対して見ると、**濡れ方が減るほど傾きが小さくなり、負の切片が現れます**（@fig-partial）。ミストがあまり当たらない後側で、湿球温度だけでは熱流束を表しにくく、切片を許した式やミスト内の気温の式の方が合ったこと（§8.6、§11.2）は、この形と合います。
+
+::: {#fig-partial}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=10cm, height=5.4cm, xmin=0, xmax=8, ymin=-100, ymax=300,
+  xlabel={$T_w-T_{wb}$ [K]}, ylabel={熱流束 $q$ [W/m$^2$]},
+  legend style={at={(0.02,0.98)}, anchor=north west}]
+\addplot[line width=1.3pt, color=cteal, domain=0:8, samples=2] {36.2*x};
+\addlegendentry{$w=1$（傾き 36.2、切片 0）}
+\addplot[line width=1.3pt, dashed, color=camber, domain=0:8, samples=2] {23.1*x-42};
+\addlegendentry{$w=0.5$（傾き 23.1、切片 $-42$）}
+\addplot[line width=1.3pt, densely dotted, color=cblue, domain=0:8, samples=2] {10*x-84};
+\addlegendentry{$w=0$（傾き 10、切片 $-84$）}
+\addplot[only marks, mark=*, mark size=2pt, color=mink] coordinates {(0,0) (0,-42) (0,-84)};
+\draw[color=minksub] (axis cs:0,0) -- (axis cs:8,0);
+\end{axis}
+\end{tikzpicture}
+```
+
+一部だけ濡れた面の熱流束（説明用の条件：$h_c=10$、$\varepsilon=2.62$、$T_a-T_{wb}=8.4$ K）。乾いた部分が増えるほど傾きが小さくなり、切片が下がる。
+:::
+
+## 服の熱抵抗と直列につなぐ：研究の式 {#sec-series}
+
+センサー面から濡れた外面までは、服の伝導です。服の熱容量を無視すると、2つの式が同じ $q$ でつながります。
+
+$$
+\begin{aligned}
+T_s-T_w&=q\,R_{cl} &&\text{服の中の伝導 (A.2)}\\
+T_w-T_{wb}&=\frac{q}{h_c(1+\varepsilon)} &&\text{濡れた外面から空気へ (A.11)}\\
+T_s-T_{wb}&=q\left[R_{cl}+\frac{1}{h_c(1+\varepsilon)}\right] &&\text{2行を足して }T_w\text{ を消した（通しにくさの足し算）}
+\end{aligned}
+$$
+
+$$
+q=h\,(T_s-T_{wb}),\qquad h=\frac{1}{R_{cl}+1/\{h_c\,(1+\varepsilon)\}}\tag{2.2}
+$$
+
+これが論文の「湿球温度の式」です。$h$ には、服の熱抵抗、風の強さ（$h_c$）、蒸発の強さ（$\varepsilon$）、濡れ方がまとめて入っているので、ミストの当たり方で位置ごとに違うと予想されます。論文では $h$ を測定データから求めます（§7.9）。熱抵抗を横軸にとると、温度は傾き $-q$ の直線で階段状に落ちます（@fig-stair）。
+
+::: {#fig-stair}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11cm, height=5.6cm, xmin=0, xmax=0.115, ymin=22, ymax=37, clip=false,
+  xlabel={容器側から数えた熱抵抗の合計 [m$^2$K/W]}, ylabel={温度 [℃]},
+  xtick={0,0.03,0.08,0.1076}, xticklabels={0,0.030,0.080,0.108},
+  scaled x ticks=false]
+\fill[mamber!12] (axis cs:0,22) rectangle (axis cs:0.03,37);
+\fill[gray!14] (axis cs:0.03,22) rectangle (axis cs:0.08,37);
+\fill[cblue!10] (axis cs:0.08,22) rectangle (axis cs:0.1076,37);
+\node[font=\scriptsize, anchor=north] at (axis cs:0.015,36.9) {容器側 $R_{in}$};
+\node[font=\scriptsize, anchor=north] at (axis cs:0.055,36.9) {服 $R_{cl}=0.050$};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:0.0938,36.9) {外面→空気\\$1/\{h_c(1+\varepsilon)\}$};
+\addplot[line width=1.5pt, color=cteal, mark=*, mark size=2.4pt, mark options={fill=cteal}] coordinates {(0,32.46) (0.03,30) (0.08,25.90) (0.1076,23.63)};
+\node[font=\scriptsize, anchor=south west] at (axis cs:0.001,32.56) {$T_{in}=32.5$};
+\node[font=\scriptsize, anchor=north east] at (axis cs:0.0285,29.9) {$T_s=30$};
+\node[font=\scriptsize, anchor=north east] at (axis cs:0.0785,25.80) {$T_w=25.9$};
+\node[font=\scriptsize, anchor=north east] at (axis cs:0.1076,23.48) {$T_{wb}=23.6$};
+\draw[dotted, color=minksub] (axis cs:0,32.46) -- (axis cs:0.03,32.46);
+\draw[dotted, color=minksub] (axis cs:0.03,30) -- (axis cs:0.08,30);
+\draw[dotted, color=minksub] (axis cs:0.08,25.90) -- (axis cs:0.1076,25.90);
+\draw[<->, color=mink] (axis cs:0.0293,32.46) -- (axis cs:0.0293,30.05) node[midway, right, font=\scriptsize] {2.5 K};
+\draw[<->, color=mink] (axis cs:0.0793,30) -- (axis cs:0.0793,25.95) node[midway, right, font=\scriptsize] {4.1 K};
+\draw[<->, color=mink] (axis cs:0.1069,25.90) -- (axis cs:0.1069,23.68) node[midway, right, font=\scriptsize] {2.3 K};
+\end{axis}
+\end{tikzpicture}
+```
+
+直列の熱抵抗と温度の落ち方（説明用の条件：$R_{in}=0.030$、$R_{cl}=0.050$、$h_c=10$、$\varepsilon=2.62$、$q=82$ W/m²）。温度は熱抵抗の大きい服の中で最も大きく落ちる。
+:::
+
+::: {.callout-tip title="数値で確かめる：$h$ の大きさと、何が $h$ を決めるか（説明用の値）"}
+$h_c=10$、$\varepsilon=2.62$ なら $h_c(1+\varepsilon)=36.2$、その逆数は0.028。$R_{cl}=0.05$ と足して0.078、$h=1/0.078\approx12.9$ W/(m²K) です。
+
+- 風を強めて $h_c$ を2倍：$1/(0.05+0.014)\approx15.7$（約2割増）。
+- 服の熱抵抗 $R_{cl}$ を半分：$1/(0.025+0.028)\approx19.0$（約5割増）。
+
+全体の熱抵抗の約3分の2が服なので、風で縮むのは残りの3分の1だけです。§9.3 で、実測の $h\approx13$ をこの考え方で分解します。
+:::
+
+## 式 (2.2) の4つの仮定と、崩れたときに起きること {#sec-assumptions}
+
+| 論文の仮定（2-3節） | 崩れるとどうなるか | 論文で確かめた所・限界 |
+|------------------------|------------------------|------------------------|
+| 1. 服の外側が十分に濡れていて、蒸発する水が足りている | (A.12) の形になり、傾きが下がって切片が出る | 後側は $h=2.7$〜3.5 で、2つの式の優劣は決まらなかった（§8.6） |
+| 2. 服の熱容量は小さく、服の中は各時刻で定常 | 噴霧開始直後は濡れ方も温度も落ち着いていない | $h$ の区間を開始2分後からにした。1分後・3分後からでも $h$ は12.7・13.0（§10.6） |
+| 3. 服の近くの空気は、ミストで冷えていても外気と同じ湿球温度を持つ | 基準の温度がずれる | ミスト内と外気の湿球温度の差は平均 +0.29 K（§8.3） |
+| 4. 放射と日射は $h$ と誤差に含める | 日射の強い日に $h$ が小さく見える | 後側は日射を足すと $R^2$ が0.34 → 0.79。前側は変わらない（§11.4） |
+
+: 式 (2.2) の仮定 {#tbl-assume tbl-colwidths="[32,30,38]"}
+
+## \focus 2つの式は噴霧中に逆の予測をする {#sec-predict}
+
+気温の式では、服の内側が気温より冷たい（$T_s<T_a$）と、熱は外から入ってくる（$q<0$）はずです。湿球温度の式では、$T_s$ が気温より低くても、湿球温度より高ければ熱は外へ流れます（$q>0$）。@fig-question（§1.1）の数直線がこの違いです。
+
+**気温より冷たい面から、なぜ熱が出ていけるのか。** 濡れた外面が気温より冷たいと、空気からも対流で熱をもらいます。それでも、蒸発がそれ以上の熱を運び出します（@fig-budget）。熱の収支で見れば、出口は蒸発、入口は「容器側からの $q$」と「空気からの対流」の2つです。
+
+::: {#fig-budget}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\fill[cteal] (0,0.8) rectangle (4.930,1.45);
+\fill[cblue] (5.000,0.8) rectangle (8.526,1.45);
+\fill[camber] (0,0) rectangle (8.526,0.65);
+\node[text=white] at (2.465,1.125) {容器側から $q$：85};
+\node[text=white] at (6.758,1.125) {空気から（対流）：62};
+\node[text=white] at (4.263,0.325) {蒸発で出ていく：147};
+\node[anchor=east] at (-0.15,1.125) {濡れた外面に入る熱};
+\node[anchor=east] at (-0.15,0.325) {濡れた外面から出る熱};
+\draw[color=minksub] (0,-0.1) -- (0,1.55);
+\foreach \v in {0,50,100,150} {\draw[color=minksub] (\v*0.058,-0.1) -- (\v*0.058,-0.18); \node[anchor=north, font=\scriptsize] at (\v*0.058,-0.18) {\v};}
+\node[anchor=north, font=\scriptsize] at (4.350,-0.5) {熱流束 [W/m$^2$]};
+\end{tikzpicture}
+```
+
+気温より冷たい濡れた外面の熱の出入り（説明用の条件：気温32 ℃・湿度50 ％、$h_c=10$、外面25.8 ℃。このノートで計算）。入る熱の合計と出る熱は等しい。
+:::
+
+**切片として見ると。** 湿球温度の式を、気温との差で書き直すと次のようになります。
+
+$$
+q=h\,(T_s-T_{wb})=h\,(T_s-T_a)+h\,(T_a-T_{wb})
+$$
+
+つまり湿球温度の式は、「気温の式」に一定の項 $h(T_a-T_{wb})$ を足したものです。実験日には $T_a-T_{wb}=7.2$〜13.0 K だったので、$h=12.9$ ならこの項は約93〜168 W/m² になります。原点を通る気温の式は、この大きな項を表せません。§8.6 で、気温の式の $R^2$ が大きく負になった理由がこれです。
+
+# 装置の遅れ：熱流束はすぐ、温度はゆっくり {#sec-device}
+
+::: {.callout-note title="この章で答える問い（論文 2-4節・付録A-5）"}
+- 噴霧を始めると、熱流束はすぐ変わるのに、温度はなぜ遅れて変わるのか。
+- 容器側の熱抵抗 $R_{in}$ と熱容量 $C$ は、何を表しているのか。
+- 噴霧中のセンサー温度を使わずに、熱流束を表せるか。
+
+**先に結論**：センサーの内側（容器壁・シリコン布・センサー）は熱をためる器 $C$ をもつ。外側が急に熱を逃がしやすくなると、$q$ はすぐ増えるが、増えた分はまず器にためていた熱でまかなわれ、温度 $T_s$ は時定数 $\tau=R_{in}C$（65〜110秒）で遅れて下がる。この関係は外側で何が起きても成り立つので、$R_{in}$ と $C$ はミストではなく**装置の性質**である。
+:::
+
+## 熱容量を1点にまとめる
+
+容器壁やシリコン布は薄く、中の温度差は小さいので、その熱容量を1点（センサーの位置）にまとめて考えます（集中定数、@fig-node の左）。このとき、センサーは熱抵抗 $R_{in}$ を通して容器側の温度 $T_{in}$ とつながり、外側へ熱流束 $q$ を出しています。
+
+::: {#fig-node}
+```{=latex}
+\centering
+\begin{minipage}[c]{0.40\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth]
+\draw[line width=.8pt] (0,0) -- (3.2,0);
+\draw[line width=.8pt, fill=white] (0.95,-0.2) rectangle (2.15,0.2);
+\node[anchor=south] at (1.55,0.22) {$R_{in}$};
+\fill[mamber] (0,0) circle (2.6pt);
+\node[anchor=south, text=mamber, align=center] at (0,0.32) {容器側\\$T_{in}$};
+\fill[mteal] (3.2,0) circle (2.6pt);
+\node[anchor=south, text=mteal, align=center] at (3.2,0.32) {センサー面\\$T_s$};
+\draw[->, line width=1.1pt, color=mteal] (3.3,0) -- (4.5,0) node[anchor=west] {$q$};
+\draw[line width=.8pt] (3.2,0) -- (3.2,-0.8);
+\draw[line width=1.5pt] (2.85,-0.8) -- (3.55,-0.8);
+\draw[line width=1.5pt] (2.85,-0.95) -- (3.55,-0.95);
+\draw[line width=.8pt] (3.2,-0.95) -- (3.2,-1.2);
+\draw (2.95,-1.2) -- (3.45,-1.2);
+\draw (3.03,-1.3) -- (3.37,-1.3);
+\draw (3.11,-1.4) -- (3.29,-1.4);
+\node[anchor=west, font=\footnotesize] at (3.62,-0.88) {熱容量 $C$};
+\draw[->, color=mamber, line width=1pt] (0.25,-0.55) -- (2.4,-0.55);
+\node[anchor=north, font=\footnotesize, text=mamber] at (1.25,-0.62) {$\dfrac{T_{in}-T_s}{R_{in}}$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=8.6cm, height=5.2cm, xmin=0, xmax=420, ymin=0, ymax=105,
+  xlabel={時間 $t$ [秒]}, ylabel={変化の進み具合 [\%]},
+  legend style={at={(0.97,0.03)}, anchor=south east}]
+\addplot[domain=0:420, samples=100, line width=1.3pt, color=mteal] {100*(1-exp(-x/65))};
+\addlegendentry{$\tau=65$ 秒}
+\addplot[domain=0:420, samples=100, line width=1.3pt, dashed, color=mblue] {100*(1-exp(-x/110))};
+\addlegendentry{$\tau=110$ 秒}
+\addplot[domain=0:420, samples=2, densely dotted, color=minksub, forget plot] {63.2};
+\addplot[domain=0:420, samples=2, densely dotted, color=minksub, forget plot] {95.0};
+\addplot[only marks, mark=*, mark size=1.8pt, color=mteal, forget plot] coordinates {(65,63.2) (195,95.0)};
+\addplot[only marks, mark=*, mark size=1.8pt, color=mblue, forget plot] coordinates {(110,63.2) (330,95.0)};
+\node[font=\scriptsize, anchor=south west] at (axis cs:4,63.6) {63\,\%（$t=\tau$）};
+\node[font=\scriptsize, anchor=south west] at (axis cs:4,95.4) {95\,\%（$t=3\tau$）};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+```
+
+左：センサーのまわりの熱容量を1点にまとめたモデル。右：ステップ応答 (A.14)。時定数が装置の推定範囲の両端の場合で、ほぼ落ち着く（95 ％）までに3〜5分ほどかかる。
+:::
+
+## センサーの位置の熱収支から、装置の式へ {#sec-a15}
+
+1つの温度 $T$ で代表できる層の熱収支は、「たまる熱の増え方 ＝ 入る熱 − 出る熱」（§2.3）です。
+
+$$
+C\,\frac{dT}{dt}=q_i-q_e\tag{A.13}
+$$
+
+センサーの位置では、入る熱は温水側からの $(T_{in}-T_s)/R_{in}$、出る熱はセンサーが測る $q$ です。
+
+$$
+C\,\frac{dT_s}{dt}=\frac{T_{in}-T_s}{R_{in}}-q\tag{A.15}
+$$
+
+$q$ について解くと、論文の装置の式になります。
+
+$$
+q=\frac{T_{in}-T_s}{R_{in}}-C\,\frac{dT_s}{dt}\tag{2.3}
+$$
+
+右辺の第1項は温水から流れ込む熱、第2項は容器壁やシリコン布が吐き出す熱です。$T_s$ が下がっている間（$dT_s/dt<0$）は、第2項が正になり、その分だけ熱流束が上乗せされます。
+
+::: {.callout-important title="山場：式 (2.3) は外側によらない"}
+式 (2.3) は、センサーの**内側**だけの熱収支です。外側でミストが当たっていても、乾いていても、日が照っていても成り立ちます。だから、この式をデータに当てはめて求めた $R_{in}$ と $C$ は、ミストや服ではなく**装置の性質**を表します（§8.13）。論文は、内側の式 (2.3) と外側の式 (2.2) を分けて考えることで、ミストの効果を装置の性質から切り離しました（論文 5-4節、§9.6）。
+:::
+
+::: {.callout-caution title="直感でつかむ：家計簿で読む"}
+センサー面を「財布」、熱を「お金」とします。温水からの仕送り $(T_{in}-T_s)/R_{in}$ は、財布の中身（$T_s$）が減るほど増えます。噴霧で支出 $q$ が急に増えると、仕送りはすぐには追いつかず、差額は貯金の取り崩し（$-C\,dT_s/dt$）でまかなわれます。貯金が減って $T_s$ が下がると仕送りが増え、やがて仕送りだけで支出をまかなえるようになって落ち着きます。
+:::
+
+## \focus 微分方程式を「次の瞬間の決め方」として読む {#sec-euler}
+
+層が熱抵抗 $R$ を通して一定の温度 $T_o$ とつながっている場合、(A.13) は $C\,dT/dt=(T_o-T)/R$ です。差 $y=T-T_o$ で書くと、
+
+$$
+\frac{dy}{dt}=-\frac{y}{\tau},\qquad\tau=RC
+$$
+
+「差が縮む速さは、いまの差に比例する」という意味です。短い時間 $\Delta t$ の間は速さが変わらないとみなすと、いまの差から次の差を決められます（オイラー法）。
+
+$$
+y_{\text{次}}=y_{\text{今}}+\Delta t\cdot\left(-\frac{y_{\text{今}}}{\tau}\right)=\left(1-\frac{\Delta t}{\tau}\right)y_{\text{今}}
+$$
+
+| 経過時間 | 0秒 | 10秒 | 30秒 | 90秒（$=\tau$） |
+|------------------------------|---:|---:|---:|---:|
+| 10秒ごとに0.889倍（$\tau=90$、$\Delta t=10$） | 1 | 0.889 | 0.703 | 0.346 |
+| 正確な値 $e^{-t/\tau}$ | 1 | 0.895 | 0.717 | 0.368 |
+
+: オイラー法と正確な解（説明用の値） {#tbl-euler tbl-colwidths="[40,15,15,15,15]"}
+
+「毎回、そのときの残りの一定割合が減る」くり返しなので、差は指数関数的に減ります。$\Delta t$ を小さくした極限が正確な解です。
+
+$$
+T(t)=T_o+\{T(0)-T_o\}\,e^{-t/\tau},\qquad\tau=RC\tag{A.14}
+$$
+
+（検算：$dT/dt=-\{T(0)-T_o\}e^{-t/\tau}/\tau=-(T-T_o)/\tau$ で、元の式を満たす。）時間 $\tau$ で変化の約63 ％、$3\tau$ で約95 ％まで進みます（@tbl-tau）。
+
+**$\tau=RC$ はなぜ時間なのか。** 単位は m²K/W × J/(m²K) ＝ J/W ＝ s。「器の大きさ（J/K）を、通しやすさ（W/K）で割ったもの」で、器を満たす（空にする）のにかかる時間の目安です。器が大きいほど、また通しにくいほど、ゆっくり変わります。
+
+## 噴霧の開始と停止で何が起きるか {#sec-sprayresp}
+
+式 (2.3) と、外側の式（噴霧中は湿球温度の式、噴霧前後は乾いた式）を組み合わせて、5分噴霧したときの応答を計算しました（@fig-spray）。値は §3.2 の例とほぼ同じ説明用の条件です。
+
+::: {#fig-spray}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=top, width=13.5cm, height=5.6cm, xmin=-60, xmax=600, ymin=0, ymax=185,
+  ylabel={熱流束 [W/m$^2$]}, xticklabels={}, legend style={at={(0.99,0.97)}, anchor=north east, font=\scriptsize}]
+\fill[cblue!8] (axis cs:0,0) rectangle (axis cs:300,185);
+\node[font=\scriptsize, text=mblue, anchor=north] at (axis cs:150,183) {噴霧中（5分）};
+\addplot[name path=qq, line width=1.4pt, color=cteal] coordinates {(-60,25.4) (-50,25.4) (-40,25.4) (-30,25.4) (-20,25.4) (-10,25.4) (0,25.4) (0,172.1) (10,166.2) (20,161.1) (30,156.7) (40,153) (50,149.8) (60,147.1) (70,144.8) (80,142.8) (90,141.1) (100,139.6) (110,138.4) (120,137.3) (130,136.4) (140,135.6) (150,134.9) (160,134.3) (170,133.9) (180,133.4) (190,133.1) (200,132.8) (210,132.5) (220,132.3) (230,132.1) (240,131.9) (250,131.8) (260,131.7) (270,131.6) (280,131.5) (290,131.4) (299,131.3) (300,131.3) (300,6.6) (310,8.9) (320,11) (330,12.8) (340,14.3) (350,15.7) (360,16.9) (370,18) (380,18.9) (390,19.7) (400,20.4) (410,21) (420,21.6) (430,22) (440,22.5) (450,22.8) (460,23.1) (470,23.4) (480,23.7) (490,23.9) (500,24.1) (510,24.2) (520,24.4) (530,24.5) (540,24.6) (550,24.7) (560,24.8) (570,24.9) (580,25) (590,25) (600,25.1)};
+\addlegendentry{センサーが測る $q$（外側で決まる）}
+\addplot[name path=qi, line width=1.2pt, dashed, color=camber] coordinates {(-60,25.4) (-50,25.4) (-40,25.4) (-30,25.4) (-20,25.4) (-10,25.4) (0,25.4) (10,40.6) (20,53.6) (30,64.8) (40,74.3) (50,82.5) (60,89.5) (70,95.4) (80,100.6) (90,104.9) (100,108.7) (110,111.9) (120,114.6) (130,117) (140,119) (150,120.7) (160,122.2) (170,123.5) (180,124.5) (190,125.5) (200,126.2) (210,126.9) (220,127.5) (230,128) (240,128.4) (250,128.8) (260,129.1) (270,129.4) (280,129.6) (290,129.8) (299,129.9) (300,129.9) (310,117) (320,105.7) (330,95.8) (340,87.1) (350,79.5) (360,72.8) (370,66.9) (380,61.8) (390,57.3) (400,53.4) (410,49.9) (420,46.9) (430,44.2) (440,41.9) (450,39.9) (460,38.1) (470,36.5) (480,35.1) (490,33.9) (500,32.9) (510,32) (520,31.2) (530,30.4) (540,29.8) (550,29.3) (560,28.8) (570,28.4) (580,28) (590,27.7) (600,27.4)};
+\addlegendentry{温水から入る $(T_{in}-T_s)/R_{in}$}
+\addplot[cteal!25, forget plot] fill between[of=qq and qi, soft clip={domain=0:299}];
+\addplot[crose!20, forget plot] fill between[of=qq and qi, soft clip={domain=300:600}];
+\draw[dotted, color=minksub] (axis cs:-60,25.4) -- (axis cs:600,25.4);
+\node[font=\scriptsize, anchor=south west] at (axis cs:-58,26) {噴霧前 $q_0$};
+\node[font=\scriptsize, align=center] at (axis cs:95,110) {差＝器が吐き出す熱\\$-C\,dT_s/dt$};
+\node[font=\scriptsize, align=left, anchor=west] at (axis cs:330,105) {停止後：器が熱を取り戻すので\\$q$ は噴霧前の値を下から追う};
+\end{axis}
+\begin{axis}[mstyle, at={(top.south west)}, anchor=north west, yshift=-0.25cm, width=13.5cm, height=3.6cm, xmin=-60, xmax=600, ymin=31.6, ymax=35.6,
+  xlabel={噴霧開始からの時間 [秒]}, ylabel={$T_s$ [℃]}]
+\fill[cblue!8] (axis cs:0,31.6) rectangle (axis cs:300,35.6);
+\addplot[line width=1.4pt, color=mteal] coordinates {(-60,35.24) (-50,35.24) (-40,35.24) (-30,35.24) (-20,35.24) (-10,35.24) (0,35.24) (10,34.78) (20,34.39) (30,34.06) (40,33.77) (50,33.53) (60,33.32) (70,33.14) (80,32.98) (90,32.85) (100,32.74) (110,32.64) (120,32.56) (130,32.49) (140,32.43) (150,32.38) (160,32.33) (170,32.3) (180,32.26) (190,32.24) (200,32.21) (210,32.19) (220,32.18) (230,32.16) (240,32.15) (250,32.14) (260,32.13) (270,32.12) (280,32.11) (290,32.11) (299,32.1) (300,32.1) (310,32.49) (320,32.83) (330,33.13) (340,33.39) (350,33.62) (360,33.82) (370,33.99) (380,34.15) (390,34.28) (400,34.4) (410,34.5) (420,34.59) (430,34.67) (440,34.74) (450,34.8) (460,34.86) (470,34.9) (480,34.95) (490,34.98) (500,35.01) (510,35.04) (520,35.07) (530,35.09) (540,35.11) (550,35.12) (560,35.14) (570,35.15) (580,35.16) (590,35.17) (600,35.18)};
+\node[font=\scriptsize, anchor=north east] at (axis cs:295,33.6) {温度は遅れて下がる};
+\end{axis}
+\end{tikzpicture}
+```
+
+5分噴霧したときの装置の応答（説明用の計算：$R_{in}=0.030$、$C=3000$、$T_{in}=36$ ℃。噴霧中は $q=13(T_s-22)$、前後は $q=6(T_s-31)$。1秒刻みで (2.3) を解いた）。上：熱流束。緑の部分は器が吐き出した熱、赤の部分は停止後に器が取り戻した熱。下：センサー面温度。
+:::
+
+図から読み取ってほしいことは3つです。
+
+1. **熱流束はすぐ、温度はゆっくり。** 服は薄く熱容量が小さいので、外側が変わると $q$ はすぐ変わります。$T_s$ は器 $C$ のために遅れて下がります（論文 4-1節(1) の実測と同じ形）。
+2. **差は器の熱。** 噴霧直後の $q$ の増加は、まず器にためていた熱でまかなわれ、温水からの熱はそれを追いかけて増えます。
+3. **装置だけなら、停止後の超過分は負になる。** 停止の瞬間、$T_s$ は下がったままなので、外側の乾いた式の $q$ は噴霧前より小さくなります。装置の熱容量だけでは、論文 4-4節で観測された「停止後もしばらく噴霧前より大きい熱流束」は説明できません（§8.8）。
+
+## 内側と外側をつなぐ式 {#sec-a16}
+
+噴霧中に $T_s$ がほぼ一定になれば、(2.3) の第2項は消えて $q=(T_{in}-T_s)/R_{in}$ です。これと湿球温度の式 (2.2) から $T_s$ を消します。
+
+$$
+\begin{aligned}
+T_{in}-T_s&=q\,R_{in},\qquad T_s-T_{wb}=q/h &&\text{内側と外側}\\
+T_{in}-T_{wb}&=q\,(R_{in}+1/h) &&\text{足して }T_s\text{ を消した}
+\end{aligned}
+$$
+
+$$
+q=\frac{T_{in}-T_{wb}}{R_{in}+1/h}\tag{A.16}
+$$
+
+この式は、噴霧中のセンサー温度を使わずに、容器側の温度と外気の湿球温度だけで熱流束を表します。たとえば $T_{in}=35.5$ ℃、$T_{wb}=22$ ℃、$R_{in}=0.024$、$h=12.9$ なら $q=13.5/(0.024+0.078)\approx133$ W/m²（説明用）。論文では、この形で前側の熱流束を予測し、逆算した $R_{in}$ が装置の値に近いことを確かめました（論文 C-3節、§11.3）。
+
+# 実験と解析の方法 {#sec-method}
+
+::: {.callout-note title="この章で答える問い（論文 第3章）"}
+- 装置はどう組み、どの位置で何を測ったのか。「前側」はどう決めたのか。
+- 時計のずれ、外気の代表、区間の取り方を、どう決めたのか。
+- 2つの式は、どんな方法で比べたのか。$h$ はどう計算したのか。
+:::
+
+## 装置とセンサーの配置 {#sec-setup}
+
+人の体の代わりに、温水を循環させたプラスチックの容器（およそ縦15 cm・横20 cm・高さ20 cm）を2つ左右に並べ、A・Bと呼びます。温水は低温恒温水槽（NCB-1220、東京理化器械 EYELA）で37 ℃近傍に温めて循環させました。容器の外側には、内側から順に**シリコン布、熱流束・温度センサー（M55A）、作業服素材**を重ねました（各層は数 mm）。皮膚（センサー面）の上に服を1枚着た状態を模しています（論文 3-1節）。
+
+容器側の温度 $T_{in}$（各センサー位置の、容器の内側で温水に接する部分）は GL820 の熱電対で測りました。噴霧前の中央値は35.5 ℃（32.5〜36.5 ℃）で、噴霧中は温水全体が冷えて0.3〜1 K 下がることがありました。
+
+::: {#fig-sensors}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\footnotesize]
+\fill[cblue!8] (3.5,-3.0) -- (-0.6,-0.15) -- (7.6,-0.15) -- cycle;
+\node[text=mblue,align=center] at (3.5,-1.25) {ミストと風};
+\draw[rounded corners=2pt,fill=gray!25,line width=.7pt] (2.6,-3.6) rectangle (4.4,-3.0);
+\node[align=center,anchor=north] at (3.5,-3.65) {ミストファン CLJ-300（高さ約1.5 m、容器まで1.5〜2.5 m）};
+\draw[line width=.9pt,fill=white] (0,0) rectangle (3,2.2);
+\draw[line width=.9pt,fill=white] (4,0) rectangle (7,2.2);
+\draw[line width=3pt,color=crose] (0,0) -- (3,0);
+\draw[line width=3pt,color=crose] (4,0) -- (7,0);
+\draw[line width=3pt,color=gray!60] (0,2.2) -- (3,2.2);
+\draw[line width=3pt,color=gray!60] (4,2.2) -- (7,2.2);
+\node[align=center] at (1.5,1.1) {\textbf{容器 A}\\ポリエステル（推定）};
+\node[align=center] at (5.5,1.1) {\textbf{容器 B}\\綿（推定）};
+\foreach \x/\p in {0.8/P1,2.2/P2,4.8/P7,6.2/P8}{\fill[crose] (\x,0) circle (3pt); \node[anchor=north,text=crose] at (\x,-0.08) {\p};}
+\foreach \x/\p in {0.8/P3,2.2/P4,4.8/P5,6.2/P6}{\fill[gray] (\x,2.2) circle (3pt); \node[anchor=south,text=minksub] at (\x,2.28) {\p};}
+\node[anchor=west,text=crose,align=left] at (7.3,0) {前側（ファン側）\\よく当たる};
+\node[anchor=west,text=minksub,align=left] at (7.3,2.2) {後側\\あまり当たらない};
+\node[anchor=west,align=left,text=mink] at (7.3,1.1) {Bの前後は配線の記録がなく、\\応答の大きい側を前とした};
+\end{tikzpicture}
+```
+
+センサーの配置（上から見た模式図。論文 図3.1 をもとに描いた）。赤が前側、灰色が後側。並びの向きと各位置の左右は模式的。
+:::
+
+**容器Bの前後の決め方（論文 3-1節(2)）。** 容器Bは配線の記録がなく、噴霧への応答が大きい側を前としました（7/21 と 8/1 は組を入れ替えた）。前後が決まっている容器Aでは、33回すべてで前（P1・P2）の熱流束の増加が後（P3・P4）より大きく、中央値で約4.7倍でした。容器Bの今の分け方でも33回すべて同じ向き（約4.2倍）です。逆の分け方では、Bだけが A と逆向きに応答することになります。
+
+**設置時の写真と当時の集計表から分かったこと（論文 v.3.1）。** 7/16 に室内で撮った設置時の写真では、容器のふたに GL840 の組の番号が書かれていて、容器Bの第5・6組は、容器Aの第1・2組（前）と同じ側にありました。実験当時の集計表でも、第5・6組をBの前と名付けています。これは、7/21 と 8/1 に第5・6組の方が大きく応答したことと合います。8/18 以降は第7・8組の方が大きく応答したので、**8/1 と 8/18 の間に、容器Bの向きか配線が変わった可能性**があります。ただし、ふたは容器とは別の板なので写真だけではBの向きまでは確かめられず、向きや配線を変えた記録も見つかっていません（論文 3-1節(2)［要確認］）。なお当時の集計表では、GL820 の CH1〜8 にも GL840 の第1〜8組と同じ位置の名前が付けられていました（論文 表3.1）。
+
+::: {.callout-warning title="注意：前後の分け方と、素材の対応"}
+- 前側の $h$ はBの前後の分け方に左右される。分け方によらない**容器Aだけの値（約11 W/(m²K)）も必ず添える**（論文 4-3節(2)、§10.4）。
+- 素材の対応（A＝ポリエステル、B＝綿）は、8月の乾き方から**推定**したもの。だから論文は、A・Bの違いを素材の違いの証拠として扱わない（§8.10）。
+:::
+
+## 測定機器と、電圧から熱流束へ {#sec-instruments}
+
+| 機器 | 測った量 | 間隔 | 備考 |
+|----------------|------------------------------|------|------------------------------|
+| データロガー GL840（グラフテック） | センサー面の温度8点、熱流束センサーの出力電圧8点 | 1秒 | 内部時計の日付が8日進んでいた日がある |
+| データロガー GL820（グラフテック） | 容器側の温度（CH1〜8）、外気温の熱電対（CH9・CH10） | 1秒 | CH9 はミストで濡れると湿球温度計として働いた |
+| 熱流束センサー M55A（8個） | 熱流束（電圧 ÷ 感度定数） | — | 感度定数はラベルの値（論文 表3.1 と一致） |
+| 温湿度計（C、T2、T7、M） | 気温、相対湿度 | 10秒 | 1日に3台程度。置き場所は日ごとに違う |
+| 気象庁 堺・大阪（参考） | 風速・気温・湿度（堺）、日射量（大阪） | 10分・1時間 | 実験地点では風速・日射を測っていない |
+
+: 測定機器（論文 表3.2 を要約） {#tbl-inst tbl-colwidths="[22,36,8,34]"}
+
+熱流束センサーは、薄い板の両面のわずかな温度差を電圧として出します。熱流束は、出力電圧 $V_j$ を感度定数 $S_j$（$j$ は位置）で割って求めました。
+
+$$
+q_j=\frac{V_j}{S_j}\qquad\bigl(S_j=9.71\text{〜}11.45\ \mu\text{V}/(\text{W/m}^2)\bigr)
+$$
+
+| 位置 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
+|------------|---:|---:|---:|---:|---:|---:|---:|---:|
+| 容器・前後 | A前 | A前 | A後 | A後 | B後 | B後 | B前 | B前 |
+| センサー（番号の下3桁） | 557 | 561 | 931 | 558 | 545 | 544 | 546 | 559 |
+| 感度定数［µV/(W/m²)］ | 9.78 | 9.85 | 11.45 | 9.85 | 9.71 | 10.73 | 10.56 | 9.75 |
+
+: 位置とセンサーの対応（論文 表3.1） {#tbl-pos tbl-colwidths="[28,9,9,9,9,9,9,9,9]"}
+
+熱が流れていなくても出てしまう値（**ゼロ点**）は引いていません。室内で装置がほぼ室温のときの値は $-2.0$〜$-11.1$ W/m² で、噴霧中の前側の熱流束（100〜200 W/m²）に比べて小さいと判断しました（論文 4-6節(1)、表B.1）。噴霧前との差（$\Delta q$ など）ではゼロ点は打ち消し合います。感度定数の並びは、室内データで確かめました（§10.4）。
+
+## 噴霧条件と実験日 {#sec-days}
+
+ミストファンは、ミストと送風が一体の CLJ-300 です。容器の前に高さ約1.5 m で置き、容器の正面に向けて噴霧しました。**噴霧を止めると送風も一緒に止まります**（停止後の解釈に効く、§8.8）。距離は記録のある22回のうち17回が2.5 m、3回が2.0 m、2回が1.5 m で、11回は記録がありません。1回の噴霧は5分（20回）または10分（13回）で、次の噴霧までは中央値15分（8〜57分）空けました。服が乾いたかどうかは、熱流束と温度が噴霧前の水準に戻ったことで判断したので、完全に乾いていたとは限りません（論文 3-3節(1)）。
+
+解析には7日・33回を使いました（8/18 第5回と 8/22 第1回はメモの時刻があいまいなので除外。8/1 はほかの日と同じ5分の噴霧1回だけ）。
+
+| 実験日 | 回数（5分／10分） | 外気計／ミスト内の計 | 気温［℃］ | 相対湿度［％］ | 湿球温度［℃］ | 気温 − 湿球温度［K］ | $\varepsilon$ |
+|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| 8/1 | 1（1／0） | C／— | 34.4 | 56 | 27.2 | 7.2 | 3.2 |
+| 8/18 | 4（3／1） | C／T2 | 34.0〜34.7 | 49〜53 | 25.9〜26.7 | 8.0 | 3.0 |
+| 8/22 | 5（2／3） | T2／C | 33.9〜34.9 | 52〜54 | 26.4〜26.9 | 7.8 | 3.1 |
+| 9/6 | 4（2／2） | C／T7 | 32.5〜32.9 | 38〜41 | 22.4〜22.9 | 10.1 | 2.5 |
+| 9/19 | 7（4／3） | T2／C | 29.5〜31.2 | 43〜47 | 21.3〜22.2 | 8.5 | 2.4 |
+| 9/22 | 8（6／2） | C／M | 28.6〜29.0 | 23〜25 | 15.8〜16.4 | 12.8 | 1.7 |
+| 9/27 | 4（2／2） | T2／C | 28.4〜29.0 | 38〜40 | 18.8〜19.6 | 9.4 | 2.1 |
+
+: 解析に使った7日（論文 表3.3・表A.1。範囲は各回の値の最小〜最大、気温 − 湿球温度と $\varepsilon$ は日の中央値から） {#tbl-days tbl-colwidths="[8,13,15,13,12,13,14,8]"}
+
+::: {#fig-weather}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=13cm, height=6.4cm, xmin=14, xmax=36.5, ymin=0.4, ymax=8.6,
+  ytick={1,...,8}, yticklabels={9/26（確認日）,9/27,9/22,9/19,9/6,8/22,8/18,8/1},
+  xlabel={温度 [℃]}, ymajorgrids=false, y dir=normal,
+  legend style={at={(0.01,0.99)}, anchor=north west, font=\scriptsize}]
+\fill[cblue!10] (axis cs:14,0.55) rectangle (axis cs:36.5,1.45);
+\addplot[line width=4pt, color=mblue, forget plot] coordinates {(27.1,8) (27.3,8)};
+\addplot[line width=4pt, color=camber, forget plot] coordinates {(34.3,8) (34.5,8)};
+\foreach \y/\wa/\wb/\ta/\tb in {7/25.9/26.7/34.0/34.7, 6/26.4/26.9/33.9/34.9, 5/22.4/22.9/32.5/32.9, 4/21.3/22.2/29.5/31.2, 3/15.8/16.4/28.6/29.0, 2/18.8/19.6/28.4/29.0, 1/24.3/24.6/28.4/29.1}{
+  \edef\tmp{\noexpand\draw[color=gray!60, line width=0.8pt] (axis cs:\wb,\y) -- (axis cs:\ta,\y);}\tmp
+  \edef\tmp{\noexpand\draw[line width=4pt, color=mblue] (axis cs:\wa,\y) -- (axis cs:\wb,\y);}\tmp
+  \edef\tmp{\noexpand\draw[line width=4pt, color=camber] (axis cs:\ta,\y) -- (axis cs:\tb,\y);}\tmp
+}
+\draw[color=gray!60, line width=0.8pt] (axis cs:27.3,8) -- (axis cs:34.3,8);
+\addlegendimage{line width=4pt, color=mblue}\addlegendentry{湿球温度の範囲}
+\addlegendimage{line width=4pt, color=camber}\addlegendentry{気温の範囲}
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,8) {7.2 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,7) {8.0 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,6) {7.8 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,5) {10.1 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,4) {8.5 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,3) {12.8 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,2) {9.4 K};
+\node[font=\scriptsize, anchor=west] at (axis cs:35.2,1) {4.3 K};
+\node[font=\scriptsize, anchor=south] at (axis cs:35.6,8.15) {差};
+\end{axis}
+\end{tikzpicture}
+```
+
+実験日の気温と湿球温度（論文 表3.3・表3.4。右の数字は気温 − 湿球温度の日の代表値）。7日間で湿球温度は10 K 以上違い、ミストで冷やせる余地（灰色の線の長さ）も大きく違った。式を確かめるのに使った9/26 は、気温が低いのに湿球温度が高い、湿った日だった。
+:::
+
+**同じ7日の風と日射。** 気象庁の値では、噴霧中の平均風速（堺）は日の平均で1.3〜2.7 m/s、全天日射量（大阪）は550〜840 W/m² で、8月の3日は9月より風が強く日射も強い日でした。**日ごとの違いを湿球温度だけのせいにはできない**点が、結果の読み方の大事な注意になります（§8.7、§11.4）。
+
+| 日付 | 区分 | 使い方 | 内容 |
+|:--:|------------|------------------|------------------------------|
+| 7/21 | 屋外（メモなし） | 湿球温度の確認だけ（§8.3） | $h$ にするとほかの日の約4倍で、装置の構成が違っていた可能性があるので、熱流束の解析には入れない |
+| 9/26 | 屋外（メモなし） | 式の確認に使う日（§8.12） | 噴霧区間6つを熱流束から検出。気温28.4〜29.1 ℃、湿度67〜71 ％、湿球温度24.3〜24.6 ℃。ファンの向き・距離は不明 |
+| 10/24・10/28 | 室内（ミストなし） | 基準測定（§8.13） | センサー温度約33 ℃で安定するまで測った。人の出入りで熱流束が段差状に変わった |
+
+: 主な解析に入れなかった測定日（論文 表3.4） {#tbl-otherdays tbl-colwidths="[11,16,24,49]"}
+
+## データ処理の流れと、時計の照合 {#sec-processing}
+
+::: {#fig-flow}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, box/.style={draw=mteal, line width=.7pt, rounded corners=2pt, fill=mtint, align=center, minimum height=1.05cm, text width=2.05cm}]
+\node[box] (a) at (0,0) {元データ\\GL840・GL820\\温湿度計};
+\node[box] (b) at (2.55,0) {日付のずれを直す\\（GL840 は8日進み）};
+\node[box] (c) at (5.1,0) {電圧 ÷ 感度定数\\→ 熱流束 $q$};
+\node[box] (d) at (7.65,0) {メモの時刻と\\熱流束の跳ねを照合};
+\node[box] (e) at (10.2,0) {区間を切り出す\\（次の図）};
+\node[box, text width=2.3cm] (f) at (12.9,0.62) {系列ごとの値\\（264系列）};
+\node[box, text width=2.3cm] (g) at (12.9,-0.62) {10秒中央値の時系列\\（$h$ 用 7,616点）};
+\foreach \u/\v in {a/b,b/c,c/d,d/e} \draw[->, line width=.8pt, color=mteal] (\u) -- (\v);
+\draw[->, line width=.8pt, color=mteal] (e.east) -- (f.west);
+\draw[->, line width=.8pt, color=mteal] (e.east) -- (g.west);
+\end{tikzpicture}
+```
+
+データ処理の流れ（論文 3-4節）。処理はすべて Python のスクリプトで行い、元のデータファイルは変更していない。
+:::
+
+**時計の照合（論文 3-4節(1)、付録D）。** 3つのずれを直しました。
+
+- **日付**：GL840 の内部時計は、8/22 以降の5日で日付が8日進んでいた。時・分・秒は GL820 と1秒以内で一致したので、日付だけ直した。
+- **8/18 の約100秒の遅れ**：GL840 と GL820 の時計が約100秒遅れていた。別の時計を持つ温湿度計 T2 が、ほかの日と同じくメモの時刻の約18秒後に反応したことで確かめた。
+- **ミストが届くまでの時間**：熱流束が跳ね上がった時刻とメモの噴霧時刻を比べ、日ごとのずれの中央値でメモの時刻を補正した。8/22 以降の補正は +12.5〜+16秒で、ミストが容器に届くまでの時間と考えられる。
+
+補正しないと、8/18 では噴霧中のデータが噴霧前の基準に混ざってしまいます。補正の残りの誤差（±15秒程度）の影響は §10.6 で調べます。
+
+## 区間と指標 {#sec-windows}
+
+::: {#fig-windows}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=0.78cm,y=1cm,>=Stealth,font=\scriptsize]
+\fill[cblue!8] (0,0) rectangle (5,3.2);
+\node[text=mblue,anchor=north] at (2.5,3.2) {噴霧（5分の例）};
+\draw[->,line width=.7pt,color=mink] (-4.3,0) -- (16.3,0) node[anchor=west]{分};
+\foreach \t in {-4,-2,...,16}{\draw (\t,0.06)--(\t,-0.06) node[anchor=north]{\t};}
+\draw[->,line width=.7pt,color=mink] (-4.3,0) -- (-4.3,3.3) node[anchor=south]{$q$};
+\draw[line width=1.4pt,color=cteal] plot[smooth] coordinates {(-4.2,0.62) (-2,0.6) (-0.3,0.62) (0,0.6)};
+\draw[line width=1.4pt,color=cteal] (0,0.6) -- (0.15,2.8);
+\draw[line width=1.4pt,color=cteal] plot[smooth] coordinates {(0.15,2.8) (1,2.55) (2,2.45) (3,2.5) (4,2.4) (5,2.42)};
+\draw[line width=1.4pt,color=cteal] (5,2.42) -- (5.12,1.55);
+\draw[line width=1.4pt,color=cteal] plot[smooth] coordinates {(5.12,1.55) (6,1.25) (8,1.05) (10,0.85) (12,0.73) (15,0.66) (16.1,0.64)};
+\draw[dotted,color=minksub] (-4.2,0.6) -- (16.1,0.6);
+\node[anchor=south west,text=minksub] at (11.5,0.62) {$q_0$};
+% windows below axis
+\draw[line width=3pt,color=mamber] (-3,-0.75) -- (-0.52,-0.75); \node[anchor=north,align=center] at (-1.76,-0.85) {基準区間\\180〜31秒前};
+\draw[line width=3pt,color=cblue] (0,-0.75) -- (5,-0.75); \node[anchor=north,align=center] at (2.5,-0.85) {噴霧区間（$\Delta q$）};
+\draw[line width=3pt,color=mteal] (2,-1.65) -- (5,-1.65); \node[anchor=north,align=center] at (3.5,-1.75) {$h$ の区間（開始2分後〜停止）};
+\draw[line width=3pt,color=crose] (3.5,-2.55) -- (4.83,-2.55); \node[anchor=north east,align=right] at (4.83,-2.65) {残存率の分母\\（停止90〜10秒前）};
+\draw[line width=3pt,color=gray] (5,-0.75) -- (15,-0.75); \node[anchor=north,align=center] at (10,-0.85) {回復区間（停止後10分。次の噴霧の前で打ち切る）};
+\draw[line width=3pt,color=gray!50] (4,-1.65) -- (5,-1.65);
+\node[anchor=west,align=left] at (5.2,-1.65) {← 温度の低下は終了前60秒の中央値で測る};
+\end{tikzpicture}
+```
+
+区間の決め方（模式図。論文 図3.4 と 3-4節(2)）。基準区間で直前30秒を除いたのは、時刻補正のずれがあっても噴霧中のデータが入らないようにするため。$h$ の区間で最初の2分を除いたのは、服の濡れ方が落ち着くまでの過渡を除くため。
+:::
+
+| 指標 | 定義 | 主に使う所 |
+|------------------|------------------------------------------|----------|
+| 噴霧前の値（$q_0$ など） | 基準区間の中央値 | §8.2 |
+| 熱流束の増加 $\Delta q$ | 噴霧区間の平均熱流束 − $q_0$ | §8.2 |
+| 温度の低下 | 噴霧前のセンサー温度 − 噴霧終了前60秒の中央値 | §8.2 |
+| 噴霧中の熱流束 | $h$ の区間の10秒中央値（**基準を引かない**） | §8.4〜§8.7 |
+| 残存率 | 停止後の超過分 ÷ 停止直前（90〜10秒前）の超過分の中央値 | §8.8 |
+| 追加の放熱量 | 噴霧中、または停止後10分間の超過分を時間で積分した値 | §8.9 |
+
+: 解析に使った指標（論文 表3.5） {#tbl-indices tbl-colwidths="[24,56,20]"}
+
+残存率は、停止直前の超過分が20 W/m² を超える系列だけで求めました（小さいと比が不安定になる）。停止後10分の追加の放熱量は、次の噴霧までに10分以上観測できた系列だけです。$h$ を基準を引かない熱流束から求めたのは、噴霧の間隔が短いと前の回の濡れが残って $q_0$ が高くなり、$\Delta q$ が本来より小さく見えるためです（§11.1）。
+
+## 外気の代表と、湿球温度 {#sec-outdoor}
+
+ミストを浴びた温湿度計は、気温が下がり湿度が上がるので、そのまま外気の値として使うと外気の条件を誤ります。そこで各日、噴霧の前後での相対湿度の変化幅が**最も小さい1台を「外気計」**、最も大きい1台（変化幅が15 ％を超えるもの）を「ミスト内の計」としました。各回の $T_a$ と相対湿度は、外気計の値の「噴霧開始5分前から噴霧終了まで」の中央値で、湿球温度はそこから Stull の式 (A.7) で求めました（確かさは §4.3 の囲み）。ミストを浴びた空気でも湿球温度はほとんど変わらないので（§4.4）、外気計の湿球温度を、服の近くの空気の湿球温度として使いました。気象庁の値は、風速・気温・湿度は実験地点に最も近い堺（アメダス、約4.5 km）、全天日射量と日照時間は大阪（大阪管区気象台、約10 km。堺では日射を観測していない）のものを使いました。どちらも実験地点とは場所も風速計の高さも違うので、その日・その時間帯の**相対的な目安**として扱いました（論文 3-5節）。
+
+## 2つの式の比べ方：1日抜きの交差検証 {#sec-cv}
+
+式の当てはまりは、**1日を丸ごと抜く交差検証**で評価しました（@fig-cv）。7日のうち1日を除き、残りの6日で係数を決め、除いた1日を予測します。これを7日分くり返し、すべての日の予測誤差を集計します。
+
+::: {#fig-cv}
+```{=latex}
+\centering
+\begin{tikzpicture}[scale=0.9, every node/.style={transform shape}]
+\foreach \d [count=\i from 0] in {8/01,8/18,8/22,9/06,9/19,9/22,9/27} {\node[font=\scriptsize] at (0.5+1.15*\i,0.45) {\d};}
+\foreach \r in {0,...,6} {
+  \node[font=\scriptsize, anchor=east] at (-0.1,-0.2-0.5*\r) {\pgfmathparse{int(\r+1)}\pgfmathresult 回目};
+  \foreach \c in {0,...,6} {
+    \ifnum\r=\c \fill[camber] (1.15*\c,-0.5*\r) rectangle ++(1.0,-0.4);
+    \else \fill[cteal!30] (1.15*\c,-0.5*\r) rectangle ++(1.0,-0.4); \fi
+  }
+}
+\draw[->, line width=.8pt, color=mink] (8.15,-1.6) -- (8.9,-1.6);
+\node[font=\footnotesize, anchor=west, align=left] at (9.0,-1.6) {外した日の予測を\\7回分つなげて\\RMSE・$R^2$ を計算};
+\fill[cteal!30] (0,-3.75) rectangle (0.4,-3.95); \node[font=\scriptsize, anchor=west] at (0.45,-3.85) {係数を決めるのに使う日（6日）};
+\fill[camber] (4.6,-3.75) rectangle (5.0,-3.95); \node[font=\scriptsize, anchor=west] at (5.05,-3.85) {外して予測する日（1日）};
+\end{tikzpicture}
+```
+
+1日抜きの交差検証の組み方。どの日も一度だけ「初めて見る日」として予測される。
+:::
+
+**なぜ「1日」ずつ抜くのか。** 同じ日のデータは、気象やファンの設置が共通で互いに似ており、時系列の隣り合う点もほぼ同じ値です。これらを独立とみなすと、式の良さを過大に評価してしまいます。1日を丸ごと抜けば、「**別の日にも使えるか**」を評価できます。
+
+::: {.callout-caution title="直感でつかむ：1秒の点・1回の噴霧・1日の実験は、別の「1」"}
+同じ先生が同じ日に教えたクラスの30人の点数は、30クラス分の点数と同じ重みでは数えられません。クラス全員に共通の事情（先生・教室・その日の雰囲気）があるからです。同じ日の噴霧も、天気・装置の状態・手順を共有しています。この研究で「独立に近い1」は、**7日**です。7,616点あっても、気温と湿球温度を見分ける情報は7日分しかない、という論文の注意（§8.7）も、ここから来ます。
+:::
+
+予測の良さは、RMSE と決定係数 $R^2$ で表しました。$y_i$ は実測、$\hat y_i$ は予測、$\bar y$ は実測の平均です。
+
+$$
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2},\qquad R^2=1-\frac{\sum_i(y_i-\hat y_i)^2}{\sum_i(y_i-\bar y)^2}\tag{3.1}
+$$
+
+係数は位置ごとに求め、各点に「1 ÷ その系列の点数」の重みを付けました。10分噴霧の系列（点が多い）が5分噴霧の系列の2倍効かないように、**1つの系列の重みを等しくする**ためです。
+
+## \focus 最小二乗で $h$ を決め、当たり具合を読む {#sec-ls}
+
+**原点を通す直線。** 位置ごとに、$u_i=T_{s,i}-T_{wb,i}$（気温の式なら $T_{s,i}-T_{a,i}$）、重み $\omega_i$ として、ずれの二乗の重み付き合計 $J(h)$ を最小にする $h$ を求めます。
+
+$$
+\begin{aligned}
+J(h)&=\sum_i\omega_i\,(q_i-h\,u_i)^2 &&\text{ずれの二乗の重み付き合計}\\
+\frac{dJ}{dh}&=-2\sum_i\omega_i\,u_i\,(q_i-h\,u_i)=0 &&\text{放物線の一番低い所では傾きが0}\\
+\hat h&=\frac{\sum_i\omega_i\,u_i\,q_i}{\sum_i\omega_i\,u_i^2} &&h\text{ について解いた}
+\end{aligned}
+$$
+
+::: {.callout-tip title="数値で確かめる：3点の例（説明用、重みは1）"}
+$(u,q)=(2,30),(4,50),(6,80)$ なら $\sum uq=740$、$\sum u^2=56$ で $\hat h=740/56\approx13.2$。$J(h)=56h^2-1480h+9800$ は下に凸の放物線で、一番低い所が $\hat h$ です（@fig-ls）。
+
+**切片を許すと**（$q=b+hu$）、2つの偏微分を0にして $\hat h=\dfrac{\sum\omega(u-\bar u)(q-\bar q)}{\sum\omega(u-\bar u)^2}$、$\hat b=\bar q-\hat h\bar u$。同じ3点では $\hat h=100/8=12.5$、$\hat b=53.3-12.5\times4=3.3$ です。論文の「切片つき」の式（§8.6）はこの形です。
+:::
+
+::: {#fig-ls}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=left, width=7.2cm, height=5.2cm, xmin=0, xmax=7, ymin=0, ymax=95,
+  xlabel={温度差 $u$ [K]}, ylabel={熱流束 $q$ [W/m$^2$]}]
+\addplot[domain=0:7, samples=2, line width=1.2pt, color=mteal] {13.214*x};
+\draw[color=mamber, line width=1pt] (axis cs:2,26.43) -- (axis cs:2,30);
+\draw[color=mamber, line width=1pt] (axis cs:4,52.86) -- (axis cs:4,50);
+\draw[color=mamber, line width=1pt] (axis cs:6,79.29) -- (axis cs:6,80);
+\addplot[only marks, mark=*, mark size=2.2pt, color=mink] coordinates {(2,30) (4,50) (6,80)};
+\node[font=\scriptsize, text=mteal, anchor=south east] at (axis cs:4.2,62) {$\hat q=13.2\,u$};
+\node[font=\scriptsize, text=mamber, anchor=west] at (axis cs:2.1,22) {ずれ（残差）};
+\end{axis}
+\begin{axis}[mstyle, at={(left.outer east)}, anchor=outer west, xshift=0.4cm, width=7.2cm, height=5.2cm,
+  xmin=9, xmax=17.5, ymin=0, ymax=1100, xlabel={傾き $h$}, ylabel={$J(h)$}]
+\addplot[domain=9:17.5, samples=80, line width=1.2pt, color=mblue] {56*x^2-1480*x+9800};
+\addplot[only marks, mark=*, mark size=2.2pt, color=mamber] coordinates {(13.214,21.4)};
+\draw[->, line width=.6pt] (axis cs:13.214,215) -- (axis cs:13.214,55);
+\node[font=\scriptsize, anchor=south] at (axis cs:13.214,215) {最小：$\hat h=13.2$};
+\end{axis}
+\end{tikzpicture}
+```
+
+左：3点の例と、原点を通る最小二乗の直線。縦の線がずれ。右：目的関数 $J(h)$。放物線の一番低い所が $\hat h$。
+:::
+
+**係数が3つあるとき（行列の式）。** 装置の式 (2.3) に定数項 $a$ を足した $q=a+(T_{in}-T_s)\cdot\tfrac{1}{R_{in}}+\left(-\tfrac{dT_s}{dt}\right)\cdot C$ を当てはめるときは、点ごとに「係数に掛かる量」（1、$T_{in}-T_s$、$-dT_s/dt$）を横に並べた表 $X$、実測を縦に並べた $y$、重みを対角に並べた $W$ を作ります。ずれの二乗の合計が最小になる条件は「残差が、どの列とも、掛けて足すと0」で、まとめると次の式です。列が $u$ 1本なら、上の $\hat h$ に戻ります。
+
+$$
+\hat\beta=(X^{\top}WX)^{-1}X^{\top}Wy
+$$
+
+**$R^2$ の読み方。** $R^2$ の分母は「毎回、実測の平均値を答えたときのずれの二乗の合計」です（@fig-r2 の (a)）。$R^2$ は、それに比べてずれの二乗がどれだけ減ったかを表します。交差検証では、外した日の予測が平均値より悪いと $R^2$ は**負**になります（(c)）。
+
+::: {#fig-r2}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=a,  width=5.6cm, height=4.9cm, xmin=5, xmax=15, ymin=40, ymax=200,
+  xlabel={$u$ [K]}, ylabel={$q$ [W/m$^2$]}, title={(a) 平均値で答える（$R^2=0$）}, title style={font=\footnotesize}]
+\foreach \x/\y in {6/87.4,7/76.3,8/109.2,9/107.1,10/144,11/129.9,12/158.8,13/161.7,14/189.6} {\edef\tmp{\noexpand\draw[color=camber, line width=.9pt] (axis cs:\x,\y) -- (axis cs:\x,129.33);}\tmp}
+\addplot[line width=1.3pt, color=cblue] coordinates {(5.5,129.33) (14.5,129.33)};
+\addplot[only marks, mark=*, mark size=1.9pt, color=mink] coordinates {(6,87.4) (7,76.3) (8,109.2) (9,107.1) (10,144) (11,129.9) (12,158.8) (13,161.7) (14,189.6)};
+\end{axis}
+\begin{axis}[mstyle, name=b, at={(a.outer east)}, anchor=outer west, xshift=0.1cm, width=5.6cm, height=4.9cm, xmin=5, xmax=15, ymin=40, ymax=200,
+  xlabel={$u$ [K]}, yticklabels={}, title={(b) 当てはまる式（$R^2=0.92$）}, title style={font=\footnotesize}]
+\foreach \x/\y/\p in {6/87.4/77.4,7/76.3/90.3,8/109.2/103.2,9/107.1/116.1,10/144/129,11/129.9/141.9,12/158.8/154.8,13/161.7/167.7,14/189.6/180.6} {\edef\tmp{\noexpand\draw[color=camber, line width=.9pt] (axis cs:\x,\y) -- (axis cs:\x,\p);}\tmp}
+\addplot[line width=1.3pt, color=cblue] coordinates {(5.5,70.95) (14.5,187.05)};
+\addplot[only marks, mark=*, mark size=1.9pt, color=mink] coordinates {(6,87.4) (7,76.3) (8,109.2) (9,107.1) (10,144) (11,129.9) (12,158.8) (13,161.7) (14,189.6)};
+\end{axis}
+\begin{axis}[mstyle, name=c, at={(b.outer east)}, anchor=outer west, xshift=0.1cm, width=5.6cm, height=4.9cm, xmin=5, xmax=15, ymin=40, ymax=200,
+  xlabel={$u$ [K]}, yticklabels={}, title={(c) 外れた式（$R^2=-0.04$）}, title style={font=\footnotesize}]
+\foreach \x/\y/\p in {6/87.4/76,7/76.3/82,8/109.2/88,9/107.1/94,10/144/100,11/129.9/106,12/158.8/112,13/161.7/118,14/189.6/124} {\edef\tmp{\noexpand\draw[color=camber, line width=.9pt] (axis cs:\x,\y) -- (axis cs:\x,\p);}\tmp}
+\addplot[line width=1.3pt, color=cblue] coordinates {(5.5,73) (14.5,127)};
+\addplot[only marks, mark=*, mark size=1.9pt, color=mink] coordinates {(6,87.4) (7,76.3) (8,109.2) (9,107.1) (10,144) (11,129.9) (12,158.8) (13,161.7) (14,189.6)};
+\end{axis}
+\end{tikzpicture}
+```
+
+$R^2$ の意味（説明用の値）。縦の線が予測のずれ。(c) のようにずれが (a) より大きいと $R^2$ は負になる。
+:::
+
+**RMSE と $R^2$ の関係。** 重みを無視すれば $R^2=1-(\mathrm{RMSE}/s)^2$（$s$ は実測の標準偏差）です。前側の湿球温度の式（RMSE 46.5、$R^2$ 0.39）からは $s\approx60$ W/m²、後側（RMSE 20.3、$R^2$ 0.34、論文 表C.3）からは $s\approx25$ W/m² と読めます。前側の $R^2$ 0.39 は「平均値で答えるより、ずれの二乗が39 ％減った」という意味で、当てはまりは粗い（論文 6-2節の限界5）ことも同時に示しています。
+
+# 結果：何が測れたか {#sec-results}
+
+::: {.callout-note title="この章で答える問い（論文 第4章）"}
+対象は屋外の**7日・33回**の噴霧（5分が20回、10分が13回）で、8位置なので**264系列**です。
+
+- **噴霧への応答**（§8.1・§8.2）：熱流束と温度はどう変わるか。位置や噴霧時間でどう違うか。
+- **湿球温度で整理できるか**（§8.3〜§8.7）：ミストを浴びた空気の湿球温度、熱の向き、$h$ の値、2つの式の予測、そしてその比較が何にもとづくか。
+- **止めた後**（§8.8〜§8.12）：冷却はどれだけ残り、何で変わるか。式が外れた 9/26 に何が起きたか。
+- **装置の性質**（§8.13）：センサーの内側の熱抵抗・熱容量・時定数。
+:::
+
+## 代表的な応答 {#sec-typical}
+
+::: {#fig-t41}
+```{=latex}
+\centering
+\begin{minipage}[c]{0.54\linewidth}\includegraphics[width=\linewidth]{ミスト服研究_基礎ノート_v3統合版_図/thesis_fig4_1.png}\end{minipage}\hfill
+\begin{minipage}[c]{0.43\linewidth}\small\raggedright
+\textbf{\textcolor{mteal}{上段：熱流束}}\par
+噴霧を始めると階段状に増え、前側は約30 W/m$^2$ から数十秒で100〜200 W/m$^2$ に達する。細かい上下は、風でミストの当たり方が変わるため。止めるとすぐ下がり始めるが、噴霧前の値までは戻らない（§8.8）。\par\medskip
+\textbf{\textcolor{mteal}{中段：温度}}\par
+センサー温度はゆっくり動く。前側は10分間で2.5〜4.5 K 下がり続け、止めた後は十数分かけて戻る。内側の熱容量による遅れ（§6.4）。容器側の温度も約1 K 下がり、ミストが当たりにくい後側でも同じなので、温水全体が冷えたと考えられる。\par\medskip
+\textbf{\textcolor{mteal}{下段：空気}}\par
+ミストを浴びた温湿度計の気温は約31 ℃ から約24 ℃ に下がり、外気計はほとんど変わらない。濡れる外気温計（CH9）は、外気の湿球温度21.9 ℃ の近くまで下がる（§8.3）。
+\end{minipage}
+```
+
+9/19 第4回（10分噴霧）の記録（論文 図4.1）と、段ごとの読み方。青い帯は噴霧中。上段の実線は前側、破線は後側。中段の容器側の温度は GL820 CH1〜8 の平均。応答の形がほかの回と似ていて、測定がほぼそろっているので代表例に選ばれた。
+:::
+
+「**熱流束は速く、温度は遅い**」という形は、§6.4 の @fig-spray で装置の式から予想したとおりです。外側の条件が変わった瞬間に熱流束は跳ね、温度は時定数（約1〜2分）をかけて追いかけます。この形を覚えておくと、以下の節の数字が読みやすくなります。
+
+## 位置による違いと噴霧時間 {#sec-position}
+
+::: {#fig-pos}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=l, width=7.6cm, height=5.0cm, xmin=0.4, xmax=8.6, ymin=0, ymax=135,
+  xtick={1,...,8}, xticklabels={P1,P2,P3,P4,P5,P6,P7,P8}, grid=none, ymajorgrids=true,
+  ylabel={$\Delta q$ [W/m$^2$]}, title={(a) 熱流束の増加 $\Delta q$}, title style={font=\footnotesize},
+  nodes near coords, nodes near coords style={font=\scriptsize}]
+\addplot[ybar, bar width=11pt, bar shift=0pt, fill=cteal, draw=none] coordinates {(1,72) (2,95) (7,113) (8,109)};
+\addplot[ybar, bar width=11pt, bar shift=0pt, fill=gray!45, draw=none] coordinates {(3,18) (4,18) (5,27) (6,27)};
+\end{axis}
+\begin{axis}[mstyle, at={(l.outer east)}, anchor=outer west, xshift=0.3cm, width=7.6cm, height=5.0cm, xmin=0.4, xmax=8.6, ymin=0, ymax=3.5,
+  xtick={1,...,8}, xticklabels={P1,P2,P3,P4,P5,P6,P7,P8}, grid=none, ymajorgrids=true,
+  ylabel={温度の低下 [K]}, title={(b) 噴霧終了時の温度の低下}, title style={font=\footnotesize},
+  nodes near coords, nodes near coords style={font=\scriptsize}, point meta=explicit symbolic]
+\addplot[ybar, bar width=11pt, bar shift=0pt, fill=cteal, draw=none] coordinates {(1,1.34) [1.34] (2,2.38) [2.38] (7,2.98) [2.98] (8,2.19) [2.19]};
+\addplot[ybar, bar width=11pt, bar shift=0pt, fill=gray!45, draw=none] coordinates {(3,0.55) [0.55] (4,0.61) [0.61] (5,0.75) [0.75] (6,1.08) [1.08]};
+\end{axis}
+\end{tikzpicture}
+```
+
+位置ごとの応答（33回の中央値、論文 表4.1）。緑は前側（ファン側）、灰色は後側。容器 A は P1・P2 が前、P3・P4 が後ろ。容器 B は P7・P8 が前、P5・P6 が後ろ。
+:::
+
+応答は**前側と後側ではっきり分かれました**。$\Delta q$ の中央値は前側93.3 W/m²、後側20.1 W/m²、温度の低下は前側2.21 K、後側0.64 K です。33回すべてで、前側4位置の平均の $\Delta q$ が後側4位置の平均より大きくなりました。容器 B の前後の決め方（§7.1）に頼らない容器 A だけで比べても、前（P1・P2）85.8 W/m² と後（P3・P4）18.4 W/m² で約4.7倍、33回すべてで前の方が大きかったのです。
+
+前側どうしでは B前（P7・P8）の方が A前より大きく応答しました。ファンに対する2つの容器の位置の違いによる可能性があります。後側も噴霧中に20 W/m² ほど増えました。ミストの一部が回り込んだか、温水全体が冷えて容器全体の温度が下がったためと考えられます。
+
+| 噴霧時間 | 前側の $\Delta q$（中央値） | 噴霧終了時の温度の低下（前側） |
+|-------------|---------------:|---------------:|
+| 5分（20回） | 91.4 W/m² | 1.66 K |
+| 10分（13回） | 95.9 W/m² | 2.51 K |
+
+: 噴霧時間による違い（論文 4-1節(3)） {#tbl-duration tbl-colwidths="[30,35,35]"}
+
+**噴霧時間を倍にしても、熱流束はほぼ同じで、温度の低下だけが大きくなりました**（@tbl-duration）。熱流束は噴霧の開始直後にほぼ一定の値に達するので、その平均は噴霧時間にあまり左右されません。温度は時定数より長い時間をかけて下がり続けるので、長く噴霧するほど大きく下がります（@fig-spray の下段）。したがって、**冷却の強さを表す量としては、温度の低下より熱流束の方が適しています**。
+
+## ミストを浴びた空気と湿球温度 {#sec-airwb}
+
+![(a) ミストを浴びた温湿度計の値から計算した湿球温度と、外気の湿球温度。(b) 濡れる外気温計（GL820 CH9）の噴霧中の最低値と、外気の湿球温度。各点は噴霧1回。破線は一致する線（論文 図4.3）](ミスト服研究_基礎ノート_v3統合版_図/thesis_fig4_3.png){#fig-t43 width=86%}
+
+**(a) ミストを浴びた空気の湿球温度は、外気と同じ。** ミストを浴びた温湿度計では、気温が外気より中央値で6.5 K 下がり、相対湿度は最大で中央値86 ％まで上がりました。それでも、2つの湿球温度の差（ミスト内 − 外気）は平均 +0.29 K、標準偏差0.54 K、最大でも1.52 K でした。解析に使わなかった 7/21 の1回目でも、ミスト内26.6 ℃、外気26.3 ℃ と0.3 K しか違いません。§4.4 で見たとおり、水が蒸発して空気が冷えても、空気のエンタルピーはほぼ保たれ、湿球温度はほとんど変わらないからです（@fig-psychro）。
+
+**(b) 濡れた熱電対は、湿球温度の近くまで下がる。** CH9 がミストの近くにあった 9/19・9/22・9/27 の19回では、CH9 の最低値は外気の湿球温度より中央値で1.68 K 高いだけで、19回中16回は差が3 K 未満でした。7/21 の2回でも0.6〜0.8 K です。しかも CH9 は、ミストを浴びた空気の気温（約6 K の低下）よりさらに低くなりました。**濡れた面は、周りの空気より冷たい、湿球温度付近まで冷える**ことが確かめられたことになります。一方、8/1・8/18・8/22・9/6 では差が中央値4.40 K と大きく、CH9 がミストから離れていて十分に濡れなかったと考えられます。
+
+## 気温より冷たいのに熱が外へ {#sec-paradox}
+
+![噴霧中の熱流束（前側4位置 × 33回、各系列の中央値）。(a) センサー温度と外気の湿球温度の差、(b) センサー温度と外気の気温の差。破線は前側をまとめた湿球温度の式（論文 図4.4）](ミスト服研究_基礎ノート_v3統合版_図/thesis_fig4_4.png){#fig-t44 width=92%}
+
+@fig-t44 の (b) の左半分は、噴霧中のセンサー温度が外気の気温より**低かった**系列です。前側132系列のうち**41系列**がこれに当たり、その熱流束は平均125.4 W/m² で**外向き**でした。気温の式なら $T_s<T_a$ のとき $q<0$（熱は入ってくる）のはずで、実測は逆です。気温との差では、熱流束の**向きすら**説明できません（@fig-question）。(a) では、熱流束は湿球温度との差とともに増えています。ただし点のばらつきは大きく、同じ日の中でも回によって熱流束が大きく上下しました。
+
+::: {.callout-warning title="この観察が直接に否定するのは「気温の式」だけ"}
+ミストを浴びた空気そのものも、気温より中央値6.5 K 冷えていました（§8.3）。服の近くの空気が冷えていれば、服が乾いていても熱は外へ出ます。だから、この観察だけでは「服の表面の蒸発」と「冷えた空気」のどちらが効いたかを区別できません。実際、ミストを浴びた温湿度計の気温を基準にした式も、前側では湿球温度の式とほぼ同じ当てはまりでした（ミスト内の計がある6日での1日抜きの $R^2$ は0.36 と0.37、§11.2）。
+
+服の表面で蒸発が効いていることの**直接の手がかり**は、濡れた熱電対が、ミストを浴びた空気よりさらに低い湿球温度付近まで下がったこと（§8.3 の (b)）です。
+:::
+
+## 位置ごと・日ごとの $h$：理論と逆の向き {#sec-hvalues}
+
+::: {#fig-hpos}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, name=l, width=7.4cm, height=5.2cm, xmin=0.4, xmax=8.6, ymin=0, ymax=20,
+  xtick={1,...,8}, xticklabels={P1,P2,P3,P4,P5,P6,P7,P8}, grid=none, ymajorgrids=true,
+  ylabel={$h$ [W/(m$^2$K)]}, title={(a) 位置ごとの $h$ と95 ％範囲}, title style={font=\footnotesize}]
+\addplot[ybar, bar width=11pt, bar shift=0pt, fill=cteal, draw=none, error bars/.cd, y dir=both, y explicit, error bar style={color=mink, line width=.7pt}]
+  coordinates {(1,9.7) += (0,1.4) -= (0,1.6) (2,12.1) += (0,0.8) -= (0,1.1) (7,16.4) += (0,1.9) -= (0,4.3) (8,14.3) += (0,2.7) -= (0,3.0)};
+\addplot[ybar, bar width=11pt, bar shift=0pt, fill=gray!45, draw=none, error bars/.cd, y dir=both, y explicit, error bar style={color=mink, line width=.7pt}]
+  coordinates {(3,2.8) += (0,0.5) -= (0,1.3) (4,2.7) += (0,0.6) -= (0,1.3) (5,3.5) += (0,0.5) -= (0,1.4) (6,3.4) += (0,0.6) -= (0,1.4)};
+\draw[dashed, color=camber, line width=.9pt] (axis cs:0.4,12.9) -- (axis cs:8.6,12.9);
+\node[font=\scriptsize, text=camber, anchor=south east, fill=white, inner sep=1pt] at (axis cs:6.4,13.0) {前側まとめ 12.9};
+\node[font=\scriptsize, anchor=south] at (axis cs:1,11.3) {9.7};
+\node[font=\scriptsize, anchor=south] at (axis cs:2,13.0) {12.1};
+\node[font=\scriptsize, anchor=south] at (axis cs:7,18.4) {16.4};
+\node[font=\scriptsize, anchor=south] at (axis cs:8,17.1) {14.3};
+\end{axis}
+\begin{axis}[mstyle, at={(l.outer east)}, anchor=outer west, xshift=0.3cm, width=7.6cm, height=5.2cm, xmin=14, xmax=29.5, ymin=9.5, ymax=15,
+  xlabel={外気の湿球温度 $T_{wb}$ [℃]}, ylabel={日ごとの $h$（前側）}, title={(b) 日ごとの $h$ と理論の向き}, title style={font=\footnotesize}, clip=false]
+\addplot[line width=1.1pt, color=mblue, dashed] coordinates {(14,11.2) (15,11.37) (16,11.55) (17,11.72) (18,11.9) (19,12.07) (20,12.25) (21,12.42) (22,12.6) (23,12.78) (24,12.95) (25,13.13) (26,13.3) (27,13.47) (28,13.64) (29,13.81)};
+\node[font=\scriptsize, text=mblue, anchor=north west, align=left] at (axis cs:22.6,12.45) {理論の向き\\（説明用：$h_c$・$R_{cl}$ を固定）};
+\addplot[only marks, mark=*, mark size=2.4pt, color=cteal] coordinates {(16.0,13.6) (19.3,12.1) (21.9,13.4) (22.7,13.1)};
+\addplot[only marks, mark=square*, mark size=2.3pt, color=camber] coordinates {(26.5,10.9) (26.7,10.8) (27.2,12.6)};
+\node[font=\scriptsize, anchor=south] at (axis cs:16.0,13.7) {9/22};
+\node[font=\scriptsize, anchor=north] at (axis cs:19.3,12.0) {9/27};
+\node[font=\scriptsize, anchor=south east] at (axis cs:21.9,13.45) {9/19};
+\node[font=\scriptsize, anchor=north west] at (axis cs:22.7,13.05) {9/06};
+\node[font=\scriptsize, anchor=south] at (axis cs:27.2,12.7) {8/01};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:26.6,10.7) {8/18・8/22};
+\node[font=\scriptsize, anchor=west] at (axis cs:14.3,9.85) {\textcolor{cteal}{● 9月}\quad\textcolor{camber}{■ 8月}};
+\end{axis}
+\end{tikzpicture}
+```
+
+左 (a)：位置ごとの $h$（論文 表4.2）。ひげは、7日を重複を許して選び直す計算（日単位のブートストラップ、1,000回）による95 ％範囲（論文 表B.3）。右 (b)：前側をまとめた日ごとの $h$ と、その日の湿球温度。破線は、風・濡れ方・服を固定したときに式 (2.2) が予想する $h$ の変化（このノートで $h_c=10$、$R_{cl}=0.05$ として計算した説明用の曲線）。理論は右上がりだが、実測はむしろ右下がり。
+:::
+
+**位置ごと。** 前側の $h$ は9.7〜16.4 W/(m²K)、後側は2.7〜3.5 W/(m²K) でした。前側4位置をまとめると $h=12.9$ W/(m²K)、容器 B の前後の分け方に頼らない容器 A だけでは約11 W/(m²K) です（§10.4）。後側の $h$ が小さいのは、後側の服が部分的にしか濡れていないためと考えられます（§5.6 の @fig-partial）。
+
+**日ごと。** 前側の日ごとの $h$ は、8/1 12.6、8/18 10.9、8/22 10.8、9/6 13.1、9/19 13.4、9/22 13.6、9/27 12.1 W/(m²K) でした。7日の間に外気の湿球温度は約16 ℃ から約27 ℃ まで、前側の噴霧中の熱流束の日平均は78 W/m² から202 W/m² まで変わったのに、$h$ は10.8〜13.6 W/(m²K) に収まりました。**熱流束の大きな日ごとの違いは、湿球温度との差の違いでおおむね表せた**ということです。
+
+::: {.callout-important title="ただし、$h$ がほぼ一定なのは、理論からそのまま予想されることではない"}
+式 (2.2) の $h=1/(R_{cl}+1/(h_c(1+\varepsilon)))$ では、蒸発による倍率 $1+\varepsilon$ が湿球温度とともに大きくなります（§4.5 の @fig-eps。16 ℃で約2.7、27 ℃で約4.2）。風・濡れ方・服が同じなら、**蒸し暑い日ほど $h$ は大きくなるはず**です（@fig-hpos の破線）。実測は逆で、湿球温度の高い8月の3日の方が $h$ は小さくなりました。
+
+$h$ がほぼ一定に見えたのは、理論が予想する増加と、8月に $h$ を下げた別の要因（強い日射など）が**打ち消し合った結果である可能性**もあります。8月は9月より風も強かったのですが、回ごとの $h$ と風速の間にははっきりした関係はありませんでした（論文 4-3節、§11.4）。だから「$h$ は一定」を物理法則のように扱わず、「この7日の条件ではこの範囲に収まった」と読むのが正確です。
+:::
+
+## 2つの式の予測の比較 {#sec-compare}
+
+| 式 | 前側 RMSE | 前側 $R^2$ | 後側 RMSE | 全体 $R^2$ |
+|--------------------------------|-------:|-------:|-------:|-------:|
+| 位置ごとの平均値 | 65.9 | $-0.22$ | 29.6 | 0.45 |
+| 気温の式 $q=h_d(T_s-T_a)$ | 130.1 | $-3.76$ | 19.4 | $-0.84$ |
+| **湿球温度の式** $q=h(T_s-T_{wb})$ | **46.5** | **0.39** | 20.3 | **0.73** |
+| 気温の式（切片つき） | 66.8 | $-0.25$ | 20.3 | 0.48 |
+| 湿球温度の式（切片つき） | 49.8 | 0.30 | 12.3 | 0.72 |
+
+: 噴霧中の熱流束の1日抜きの交差検証（論文 表4.3。RMSE の単位は W/m²）。「切片つき」は右辺に定数を足し、原点を通るという仮定を外した式 {#tbl-cvresult tbl-colwidths="[40,15,15,15,15]"}
+
+::: {#fig-cvbars}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=12.5cm, height=5.6cm, xbar, bar width=6pt, xmin=-4.3, xmax=1.35, ymin=0.4, ymax=5.6,
+  ytick={1,...,5}, yticklabels={湿球温度の式（切片つき）,気温の式（切片つき）,湿球温度の式,気温の式,位置ごとの平均値},
+  yticklabel style={font=\footnotesize}, grid=none, xmajorgrids=true, xlabel={1日抜きの交差検証の $R^2$},
+  legend style={at={(0.02,0.04)}, anchor=south west}, legend cell align=left, clip=false]
+\addplot[xbar, bar shift=3.6pt, fill=cteal, draw=none] coordinates {(0.30,1) (-0.25,2) (0.39,3) (-3.76,4) (-0.22,5)};
+\addlegendentry{前側}
+\addplot[xbar, bar shift=-3.6pt, fill=mblue!45, draw=none] coordinates {(0.72,1) (0.48,2) (0.73,3) (-0.84,4) (0.45,5)};
+\addlegendentry{全体（前側＋後側）}
+\draw[color=mink, line width=.8pt] (axis cs:0,0.4) -- (axis cs:0,5.6);
+\node[font=\scriptsize, anchor=west] at (axis cs:0.33,1.13) {0.30};
+\node[font=\scriptsize, anchor=east] at (axis cs:-0.28,2.13) {$-0.25$};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.42,3.13) {0.39};
+\node[font=\scriptsize, anchor=east] at (axis cs:-3.79,4.13) {$-3.76$};
+\node[font=\scriptsize, anchor=east] at (axis cs:-0.25,5.13) {$-0.22$};
+\node[font=\scriptsize, anchor=south east, text=minksub, align=right] at (axis cs:-1.0,0.5) {0より左：毎回「平均値」と\\答えるより悪い予測};
+\end{axis}
+\end{tikzpicture}
+```
+
+@tbl-cvresult の $R^2$ を棒で見る。前側（緑）で $R^2$ が正になるのは湿球温度の2つの式だけ。気温の式は熱の向きを外すので、大きく負になる。
+:::
+
+**前側では、湿球温度の式が気温の式より大幅に良く**、気温の式は位置ごとの平均値より悪い（$R^2$ が負）結果でした。§8.4 で見たとおり、気温との差が熱流束の向きすら表せないためです（$R^2$ の読み方は §7.8 の @fig-r2）。両方に切片を許しても、前側では湿球温度の式（RMSE 49.8、$R^2$ 0.30）が気温の式（66.8、$-0.25$）より良い。ただし差は原点を通る式どうしより小さく、**差の大きさは式の形の仮定によって変わります**。
+
+- **日ごと**：前側では、湿球温度の式の予測誤差が、気温の式（原点を通す式と切片つきの式のどちらと比べても）より**7日すべてで**小さかった。
+- **容器 A だけ**：切片つきの気温の式より誤差が小さかったのは7日中5日。1日抜きの $R^2$ は湿球温度の式0.28、切片つきの気温の式 $-0.33$。
+- **後側**：優劣は決まらなかった（日ごとに3勝4敗）。後側は部分的にしか濡れないので、湿球温度だけでは表しにくい（§5.6）。後側の服は、濡れた面というより「ミストで冷えた空気に接する、ほとんど乾いた面」としてふるまっていた（§11.2）。
+- **確かさ**：測定の誤差を同時に振った計算や、解析の途中の判断を変えた432通りの計算でも、前側で湿球温度の式が気温の式より良いという判断は変わらなかった（§10.2・§10.4）。噴霧中のセンサー温度を使わず、容器側の温度と外気の湿球温度だけから前側の熱流束を予測することもでき、逆算した容器側の熱抵抗は §8.13 の装置の値に近かった（§11.3）。
+
+## \focus 何にもとづく比較か：日の中と日の間 {#sec-within}
+
+湿球温度は1日の中ではほとんど変わりません。気温と湿球温度の差のばらつきのうち、同じ日の中で起きている分は**2 ％しかありません**。つまり、気温の式と湿球温度の式を見分ける情報は、ほぼすべて**日と日の違い**にあります。
+
+さらに、熱流束と $T_s-T_{wb}$ の関係を「同じ日の中の違い」と「日平均どうしの違い」に分けると、**同じ日の中の傾きは $-22$ W/(m²K)、日平均どうしの傾きは +13 W/(m²K) で、向きが逆**でした（@fig-within2）。
+
+::: {#fig-within2}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11.5cm, height=6.0cm, xmin=4, xmax=16, ymin=40, ymax=215,
+  xlabel={センサー温度と湿球温度の差 $T_s-T_{wb}$ [K]}, ylabel={噴霧中の熱流束 $q$ [W/m$^2$]},
+  legend style={at={(0.02,0.98)}, anchor=north west}, clip=false]
+\addplot[domain=4.5:15.5, samples=2, line width=1.3pt, color=mteal] {13*x};
+\addlegendentry{日平均どうしの傾き：$+13$（これが $h$）}
+\addplot[domain=5.7:7.3, samples=2, dashed, line width=1.1pt, color=camber] {84.5-22*(x-6.5)};
+\addlegendentry{同じ日の中の傾き：$-22$}
+\addplot[domain=7.7:9.3, samples=2, dashed, line width=1.1pt, color=camber, forget plot] {110.5-22*(x-8.5)};
+\addplot[domain=10.2:11.8, samples=2, dashed, line width=1.1pt, color=camber, forget plot] {143-22*(x-11)};
+\addplot[domain=12.7:14.3, samples=2, dashed, line width=1.1pt, color=camber, forget plot] {175.5-22*(x-13.5)};
+\addplot[only marks, mark=*, mark size=1.6pt, color=mblue, forget plot] coordinates {(5.9,98.9) (6.3,87.4) (6.7,81.6) (7.1,70.2) (7.9,122.1) (8.3,116.0) (8.7,104.8) (9.1,98.6) (10.4,157.5) (10.8,145.9) (11.2,139.8) (11.6,128.6) (12.9,187.2) (13.3,181.4) (13.7,169.8) (14.1,163.5)};
+\addplot[only marks, mark=diamond*, mark size=3.4pt, color=mink, forget plot] coordinates {(6.5,84.5) (8.5,110.5) (11,143) (13.5,175.5)};
+\node[font=\scriptsize, anchor=north] at (axis cs:6.5,66) {日1};
+\node[font=\scriptsize, anchor=north] at (axis cs:8.5,94) {日2};
+\node[font=\scriptsize, anchor=north] at (axis cs:11,124) {日3};
+\node[font=\scriptsize, anchor=north] at (axis cs:13.5,158) {日4};
+\draw[->, color=minksub, line width=.6pt] (axis cs:15.2,120) -- (axis cs:14.0,160);
+\node[font=\scriptsize, anchor=north, align=center, text=minksub] at (axis cs:15.2,120) {濡れ方が良い回ほど\\$q$ が増え、$T_s$ が下がる\\（左上へ動く）};
+\end{axis}
+\end{tikzpicture}
+```
+
+日の中と日の間で傾きが逆になる仕組み（模式図。傾きだけ論文の値に合わせた説明用の点）。◆が日平均、●が同じ日の中の回。$h\approx13$ は、日平均どうしを結ぶ実線の傾きで決まっている。
+:::
+
+同じ日の中では、濡れ方が良くなると熱流束が増えると**同時に** $T_s$ が下がるので、傾きが負になります。したがって、前側の $h\approx13$ W/(m²K) は、**実質的に7日の日平均どうしの傾きで決まっています**。湿球温度の式と気温の式の両方を含む広い式とも、当てはまりは区別できませんでした（§11.2）。
+
+::: {.callout-caution title="直感でつかむ：どちらの「線」を見ているのか（このノートの解釈）"}
+センサー面の点 $(T_s,\ q)$ は、2本の線の交点に決まります。**外側の線** $q=h(T_s-T_{wb})$（服の外が熱をどれだけ受け取れるか）と、**内側の線** $q=(T_{in}-T_s)/R_{in}$（容器がどれだけ熱を送れるか、§6.2）です。
+
+- **同じ日の中**：$T_{wb}$ はほぼ同じで、回ごとに変わるのは濡れ方や風、つまり外側の線の傾きです。交点は**内側の線**に沿って動くので、傾きは負（$-1/R_{in}$ の向き）になります。実測の $-22$ が $-1/R_{in}$（$-27$〜$-52$）より緩いのは、$T_{in}$ の変化や熱容量による遅れも混じるためと考えられます。
+- **日と日の間**：$T_{wb}$ が日によって違い、外側の線が左右に動きます。日平均の点は、外側の線の傾き $h$ をなぞります。
+
+経済学で、価格と取引量の点から需要曲線を求めようとすると、供給曲線の動きが混ざって傾きを誤ることがあります（識別の問題）。それと同じ構造です。
+:::
+
+::: {.callout-important title="この実験で言えること"}
+「**気温を基準にした式より、湿球温度を基準にした式の方が、別の日の熱流束をよく予測した**」。これが論文の主張の正確な形です。気温と湿球温度を見分ける情報は7日分しかないので、日数を増やすこと（論文 6-2節の限界）が、結論を強くする一番の方法になります。
+:::
+
+## 停止後の残存率 {#sec-residual}
+
+::: {#fig-residual}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11.5cm, height=5.8cm, xmin=0, xmax=10, ymin=-0.25, ymax=1.08,
+  xlabel={噴霧を止めてからの時間 [分]}, ylabel={残存率}, legend style={at={(0.5,-0.3)}, anchor=north, legend columns=3, /tikz/every even column/.append style={column sep=8pt}}, clip=false]
+\fill[camber!15] (axis cs:0,-0.25) rectangle (axis cs:0.17,1.08);
+\addplot[line width=1.2pt, color=cteal, mark=*, mark size=2.2pt] coordinates {(0,1) (1,0.51) (3,0.43) (5,0.25) (8,0.14)};
+\addlegendentry{前側（中央値）}
+\addplot[line width=1.2pt, color=gray!70, mark=square*, mark size=2pt] coordinates {(0,1) (1,0.30) (3,0.19) (5,0.10)};
+\addlegendentry{後側（中央値）}
+\addplot[line width=1pt, color=crose, dashed] coordinates {(0,-0.177) (0.2,-0.151) (0.4,-0.129) (0.6,-0.11) (0.8,-0.094) (1,-0.08) (1.4,-0.058) (1.8,-0.043) (2.2,-0.031) (2.6,-0.023) (3,-0.016) (3.5,-0.011) (4,-0.007) (5,-0.003) (6,-0.002) (7,-0.001) (8,0) (10,0)};
+\addlegendentry{装置の熱容量だけなら（説明用の計算）}
+\draw[color=mink, line width=.5pt] (axis cs:0,0) -- (axis cs:10,0);
+\node[font=\scriptsize, anchor=west] at (axis cs:1.08,0.53) {0.51};
+\node[font=\scriptsize, anchor=south] at (axis cs:3,0.45) {0.43};
+\node[font=\scriptsize, anchor=south west] at (axis cs:5,0.26) {0.25};
+\node[font=\scriptsize, anchor=south] at (axis cs:8,0.15) {0.14};
+\node[font=\scriptsize, anchor=north] at (axis cs:3,0.17) {0.19};
+\node[font=\scriptsize, anchor=north east] at (axis cs:5,0.09) {0.10};
+\draw[->, color=camber, line width=.6pt] (axis cs:1.3,0.86) -- (axis cs:0.2,0.86);
+\node[font=\scriptsize, text=camber, anchor=west, align=left] at (axis cs:1.35,0.86) {最初の10秒：見かけの $h=q/(T_s-T_{wb})$ が約3割下がる\\→ 送風が止まり、冷えた空気も入れ替わる（服の外側の変化）};
+\node[font=\scriptsize, text=cteal, anchor=west, align=left] at (axis cs:5.6,0.42) {ゆっくりした残り：5分後に約1/4、8分後に約1/7\\→ 服に残った水の蒸発};
+\end{axis}
+\end{tikzpicture}
+```
+
+停止後の熱流束の超過分の残存率（論文 4-4節(1)、残存率の定義は @tbl-indices）。点は論文の中央値。点の間を結んだ線は目安。赤の破線は、外側が一瞬で噴霧前に戻り、装置の熱容量だけが働くとした計算（§6.4 と同じ説明用の値）。
+:::
+
+前側の全系列で、残存率の中央値は停止1分後0.51、3分後0.43、5分後0.25、8分後0.14 でした。**直後に約半分まで下がり、その後は数分かけてゆっくり下がる**、2段階の形です。
+
+**直後の速い低下は、装置の熱容量では説明できません。** 噴霧中に下がったセンサー温度は熱容量のためゆっくり戻るので、装置の熱容量だけなら、熱流束は噴霧前の値を**下から**追うことになり、残存率はむしろ負になります（@fig-residual の赤い破線）。同じ時刻の熱流束と温度から求めた見かけの熱伝達率 $q/(T_s-T_{wb})$ も熱流束とほぼ同じ形で戻り、停止から最初の10秒で約3割下がりました。装置の時定数（65〜110秒）よりずっと速いので、服の外側の条件の変化によると考えられます。この実験では噴霧を止めると送風も止まるので、対流熱伝達率がすぐ下がり、ミストで冷えた空気も入れ替わります。ただし、送風の停止とミストの停止は同時なので、どちらがどれだけ効いたかは分けられません。
+
+**ゆっくりした残りは、装置の時定数より明らかに長い**（5分後でも約1/4、8分後でも約1/7）。送風が止まった後も、服に残った水が外の風の中で蒸発を続け、服の表面を冷やしていると考えられます。後側は1分後0.30、3分後0.19、5分後0.10 と前側より速く下がりました。もともと濡れ方が少なく、残る水も少ないので、早く乾くと考えられます。
+
+## 停止後の追加の放熱量 {#sec-extraheat}
+
+前側の系列で、**停止後10分間の追加の放熱量 ÷ 噴霧中の追加の放熱量**を求めると、中央値0.52（四分位範囲0.27〜0.79、100系列）でした。噴霧中の追加の放熱量は、A前32.9、B前52.0 kJ/m²（中央値）です。つまり、**止めた後の10分間にも、噴霧中の追加の放熱の約半分にあたる熱が、余分に奪われていました**。この「止めても続く冷却」が、間欠運転の考え（§9.4）の土台です。
+
+::: {.callout-tip title="数値で確かめる：kJ/m² の大きさ"}
+前側の $\Delta q$ の中央値93 W/m² が5分（300秒）続けば $93\times300\approx2.8\times10^4$ J/m² ＝約28 kJ/m²、10分なら約56 kJ/m² です。噴霧中の追加の放熱量（33〜52 kJ/m²）は、この範囲に入ります。W（＝J/s）に時間を掛けると J になる、という単位の関係（§2.4）の確認にもなります。
+:::
+
+## 8月の2日間に見られた容器 A・B の差 {#sec-ab}
+
+::: {#fig-abmonth}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=10.5cm, height=5.4cm, xmin=0, xmax=5.6, ymin=-0.05, ymax=1.05,
+  xtick={0,1,3,5}, xlabel={噴霧を止めてからの時間 [分]}, ylabel={残存率（前側の中央値）},
+  legend style={at={(1.02,0.5)}, anchor=west}, clip=false]
+\addplot[line width=1.4pt, color=camber, mark=*, mark size=2.2pt] coordinates {(0,1) (1,0.07) (3,0.02) (5,0.00)};
+\addlegendentry{8月 A前（比 0.07）}
+\addplot[line width=1.4pt, color=camber, dashed, mark=square*, mark size=2.2pt] coordinates {(0,1) (1,0.67) (3,0.42) (5,0.21)};
+\addlegendentry{8月 B前（比 0.47）}
+\addplot[line width=1.2pt, color=mblue, mark=*, mark size=2pt] coordinates {(0,1) (1,0.62) (3,0.50) (5,0.35)};
+\addlegendentry{9月 A前（比 0.67）}
+\addplot[line width=1.2pt, color=mblue, dashed, mark=square*, mark size=2pt] coordinates {(0,1) (1,0.50) (3,0.43) (5,0.30)};
+\addlegendentry{9月 B前（比 0.56）}
+\end{axis}
+\end{tikzpicture}
+```
+
+月・容器ごとの残存率（論文 表4.4 の中央値）。凡例の「比」は、停止後10分の追加の放熱量 ÷ 噴霧中の追加の放熱量。8月の A前だけが、止めるとすぐ冷却が終わっている。
+:::
+
+8月（8/18・8/22）は、A前の停止3分後の残存率が、比べられた8回**すべてで0.1未満**でした。B前は9回中6回で0.3以上です。9月には A前と B前の差はほとんどありませんでした。
+
+この差は「ポリエステル（容器 A と推定）より綿（容器 B と推定）の方が水を保ちやすい」という一般的な性質と**合う向き**です。しかし論文は、次の4つの理由から、**これを素材の違いの証拠とはしていません**。
+
+1. **日と回が少ない**：差が見られたのは 8/18・8/22 の2日・8回だけで、8/1 の1回と9月には差がなかった。
+2. **位置も違う**：容器 A と B は素材だけでなく、ファンに対する位置も違う。B前は A前より強くミストを浴びていた（@fig-pos）。濡れる量が多ければ、乾くのにも時間がかかる。
+3. **循環論法になる**：容器と素材の対応は記録で確かめられず、この8月の乾き方から推定したもの（§7.1）。この差を素材の効果の根拠にすると、推定の根拠と結論が同じになる。
+4. **ほかの指標では差が小さい**：同じ時刻の熱流束と温度から求めた乾きの時定数を同じ回の B前と A前で比べると、比は中央値1.04、B前の方が長かった回は31回中17回。素材の違いより、日や季節による違いの方が大きかった。
+
+ここで言えるのは、「**8月の2日間に、容器 A と B で、止めた後の冷却の続き方に差が見られた**」ことまでです。
+
+## 日射との関係 {#sec-solar}
+
+乾いた日ほど服が早く乾き、冷却が早く終わると予想されましたが、前側の停止5分後の残存率と、外気の乾燥の程度（$T_a-T_{wb}$）の間には、はっきりした関係は見られませんでした。一方、**気象庁の全天日射量が弱い回ほど、残存率が大きい**傾向がありました（9/26 を除く7日で順位相関 $-0.39$、§11.4。@fig-t48 の (b)）。日射は、服に残った水を蒸発させるエネルギーになるので、日射が弱いと水が残り、止めた後の冷却が長く続くと考えられます。噴霧の開始・停止の時刻を ±20秒ずらしても、§8.8〜§8.11 の結果はほとんど変わりませんでした（ただし日射との相関が有意かどうかは境目にある。§10.6）。
+
+## 曇りの 9/26 {#sec-0926}
+
+9/26 は実験メモがなく、§8.7 までの解析に使っていない日です。この日のデータに、7日間で決めた位置ごとの $h$ をそのまま当てはめました（外気は気温28.4〜29.1 ℃、相対湿度67〜71 ％、湿球温度24.3〜24.6 ℃）。**結果は式から大きく外れました**。前側の噴霧中の熱流束は、実測の平均156 W/m² に対して予測約95 W/m²、後側は実測86 W/m² に対して予測27 W/m² です。
+
+| 項目 | 9/26 | ほかの7日 |
+|----------------------|------------------------|------------------------|
+| 天気（気象庁 大阪） | 昼の日照なし（曇り）、全天日射量はほかの日の噴霧回より小さい | 日射のある日 |
+| 風速（気象庁 堺） | 1.8 m/s（特に弱くはない） | 噴霧中の日平均1.3〜2.7 m/s |
+| 空気の乾燥（$T_a-T_{wb}$） | 4.3 K（最も湿っている） | 7.2〜12.8 K |
+| 噴霧前の熱流束 | 前側87、後側68 W/m²。1回目48 → 6回目123 W/m²（前側）と回ごとに上昇 | 前側7〜64、後側 $-9$〜32 W/m² |
+| 噴霧による増加（噴霧中 − 噴霧前） | 前側68、後側19 W/m² | 日平均で前側66〜137、後側12〜37 W/m² |
+| 噴霧の間隔 | 2回目は1回目の終了の約2分後に開始 | — |
+
+: 9/26 とほかの7日の違い（論文 4-5節） {#tbl-0926 tbl-colwidths="[24,44,32]"}
+
+![9/26 の外れ方（論文 図4.8）。(a) 噴霧の回ごとの熱流束（4位置の平均）。実線は実測、破線は7日間で決めた湿球温度の式の予測。(b) 停止5分後の残存率（前側）と全天日射量（気象庁 大阪）。1点が噴霧1回。(c) 9/26 を含む8日での1日抜きの $R^2$（式は §11.5）](ミスト服研究_基礎ノート_v3統合版_図/thesis_fig4_8.png){#fig-t48 width=100%}
+
+**最初の噴霧は合っていた。** その日の1回目は、前側の実測110 W/m² に対して予測108 W/m² でした。2回目以降は実測が予測より大きくなり、その差は回を追って広がりました（@fig-t48 の (a)）。**噴霧による増え方はほかの日と変わらず**（@tbl-0926）、ずれの正体は「**噴霧前から熱流束が大きく、それが回を追って上がった**」ことです。
+
+前の噴霧で服に付いた水が乾ききらずに残り、その蒸発が次の噴霧の前から続いていたと考えると、この経過は説明できます。9/26 は、止めた後の冷却が8日の中で最も長く残った日でもありました（(b)）。ただし、服に残った水の量は測っておらず、ファンの向きや距離などの記録もないので、この説明は**可能性にとどまります**。乾きにくかった原因が日射の弱さか空気の湿り具合かも、両方が 9/26 に重なっているので、このデータでは分けられません。式を決めた7日はすべて日射のある日だったので、こうした効果は式に含まれていません。
+
+## 装置の熱特性 {#sec-devprop}
+
+湿球温度の式は服の**外側**で起きることを表す式ですが、センサーが測る熱流束と温度は、センサーの**内側**（容器壁とシリコン布）の性質にも左右されます。
+
+**室内の基準測定（10/24・10/28、ミストなし）。** 両日ともセンサー温度は約1時間で33 ℃ 付近に落ち着きました。熱流束には2つの状態があり、8位置がほぼ同じ値（85〜94 W/m²）になる状態と、位置ごとにばらつき全体に低い状態（51〜89 W/m²）が、人が部屋に出入りした時刻で切り替わりました。8位置がそろう状態での平均からのずれは約 ±5 ％で、**センサーの間の相対的なずれは ±5 ％程度**と見積もれます。温まる前の熱流束は $-2.0$〜$-11.1$ W/m² で0にならず（ゼロ点のずれか、温水がわずかに室温より冷たかった）、**絶対値には数 W/m² の不確かさ**があります。噴霧中の前側の熱流束（100〜200 W/m²）に比べれば小さい量です。
+
+**容器側の熱抵抗。** $T_{in}$ が一定なら $q=(T_{in}-T_s)/R_{in}$ なので、外側の条件だけが変わると $q$ と $T_s$ は逆向きに動き、その変化の比（$T_s$ の変化 ÷ $q$ の変化）の符号を変えたものが $R_{in}$ です。室内の2回の大きな段差から、$R_{in}$ は8位置で0.024〜0.048 m²K/W と求まりました。次に、屋外7日分の時系列（噴霧開始から停止後10分まで、25,592点）に、式 (2.3) に定数項を加えた式を位置ごとに当てはめました（§7.8 の行列の式）。
+
+| 位置 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
+|------------------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|
+| $1/R_{in}$ [W/(m²K)] | 41.1 | 41.8 | 35.7 | 27.2 | 31.5 | 29.9 | 41.8 | 52.1 |
+| $R_{in}$ [m²K/W] | 0.024 | 0.024 | 0.028 | 0.037 | 0.032 | 0.033 | 0.024 | 0.019 |
+| $C$ [J/(m²K)] | 4,070 | 2,860 | 2,980 | 3,000 | 2,490 | 1,950 | 3,270 | 4,530 |
+| 時定数 $\tau$ [秒] | 99 | 68 | 84 | 110 | 79 | 65 | 78 | 87 |
+
+: 装置の内側の熱特性（屋外7日、論文 表4.5） {#tbl-devprop tbl-colwidths="[28,9,9,9,9,9,9,9,9]"}
+
+::: {#fig-rin}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=12.5cm, height=5.0cm, xmin=0.010, xmax=0.052, ymin=0.4, ymax=5.6,
+  ytick={1,...,5}, yticklabels={予備解析の経験式の係数（§11.6）,容器側の温度と湿球温度だけの式・前側（§11.3）,噴霧前の値から（§10.5）,屋外7日の当てはめ（表4.5）,室内の段差（§8.13）},
+  yticklabel style={font=\footnotesize}, grid=none, xmajorgrids=true, xlabel={$R_{in}$ [m$^2$K/W]},
+  x tick label style={/pgf/number format/fixed, /pgf/number format/precision=3}, scaled x ticks=false, clip=false]
+\fill[cteal!12] (axis cs:0.024,0.4) rectangle (axis cs:0.048,5.6);
+\draw[line width=3pt, color=cteal] (axis cs:0.024,5) -- (axis cs:0.048,5);
+\draw[line width=3pt, color=cteal] (axis cs:0.019,4) -- (axis cs:0.037,4);
+\draw[line width=3pt, color=mblue] (axis cs:0.019,3) -- (axis cs:0.034,3);
+\draw[line width=3pt, color=camber] (axis cs:0.016,2) -- (axis cs:0.018,2);
+\draw[line width=1.2pt, color=camber!45] (axis cs:0.019,1.75) -- (axis cs:0.024,1.75);
+\node[font=\scriptsize, anchor=west, text=minksub] at (axis cs:0.0245,1.75) {表4.5 の前側（0.019〜0.024）};
+\addplot[only marks, mark=diamond*, mark size=3.5pt, color=crose] coordinates {(0.029,1)};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.030,1) {$1/34.8\approx0.029$};
+\node[font=\scriptsize, anchor=east] at (axis cs:0.0235,5) {0.024〜0.048};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.0375,4) {0.019〜0.037};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.0345,3) {0.019〜0.034};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.0185,2.2) {0.016〜0.018};
+\end{axis}
+\end{tikzpicture}
+```
+
+容器からセンサー面までの熱抵抗 $R_{in}$ を、5つの違う方法で求めた値の範囲。薄い緑の帯は室内の段差から求めた範囲。条件も方法も違うのに、どれも0.02〜0.04 m²K/W 程度に集まる。
+:::
+
+**値の大きさの見当。** $R_{in}$ は0.019〜0.037 m²K/W で、室内の段差から求めた値と重なりました（@fig-rin）。厚さ2 mm・熱伝導率0.15 W/(m·K) のプラスチックの壁なら $0.002/0.15\approx0.013$ m²K/W で、これにシリコン布と層の間の接触の抵抗が加わると、同じ程度の大きさになります。熱容量 $C$ は1,900〜4,500 J/(m²K) で、水の層なら厚さ $C/(4.18\times10^6)\approx0.5$〜1 mm に相当し、容器の壁・シリコン布・センサー自体の熱容量として不自然でない大きさです。
+
+::: {.callout-tip title="数値で確かめる：$\tau=R_{in}C$"}
+P1 なら $0.024\times4{,}070\approx98$ 秒で、表の99秒と合います（§2.6 の @tbl-tau）。時定数は65〜110秒なので、噴霧の開始後に温度が新しい状態に近づくまでには、その3倍程度（3〜5分）かかります。§8.1 の「熱流束は速く、温度は遅い」応答も、§8.2 で温度の低下が噴霧時間に左右されたことも、この時定数で説明できます。
+:::
+
+この装置の式は、噴霧前の基準値を使わずに、熱流束の時間変化を1日抜きの交差検証で **RMSE 18.7〜19.8 W/m²** で再現しました。論文の予備解析では、噴霧前からの変化を温度の低下と冷却の速さで回帰する経験式を作っていましたが、その係数は $1/R_{in}$ と $C$ と同じ大きさで、**ミストではなく装置の内側の性質を表していた**ことが分かりました（§11.6）。
+
+# 考察：結果から何が言えるか {#sec-discussion}
+
+::: {.callout-note title="この章で答える問い（論文 第5章）"}
+- なぜ「湿球温度」と言えるのか。その主張はどこまで強いのか（§9.1）。
+- 天気予報の気温と湿度から、ミストの効果をどう見積もるか（§9.2）。
+- $h\approx13$ は物理的にありうる大きさか。既往研究とどう比べるか（§9.3）。
+- ミストファンの運転と、服の素材について何が言えるか（§9.4・§9.5）。
+- 模擬装置の測定値を、どう読めばよいか（§9.6）。
+:::
+
+## なぜ湿球温度なのか：3つの証拠と2つの限界 {#sec-why-wb}
+
+::: {#fig-evidence}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  ev/.style={draw=mteal, line width=.8pt, fill=mtint, rounded corners=2pt, text width=4.75cm, align=left, inner sep=5pt, minimum height=2.45cm},
+  lim/.style={draw=mamber, line width=.8pt, fill=mamber!8, rounded corners=2pt, text width=7.3cm, align=left, inner sep=5pt}]
+\node[ev] (e1) at (0,0) {\textbf{\textcolor{mteal}{① 空気の側}}\\ミストを浴びた空気は、気温が中央値6.5 K 下がっても、湿球温度は外気と同じ（差 平均 $+0.29$ K）。ミストは空気を湿球温度より下には冷やせない。\hfill§8.3 (a)};
+\node[ev] (e2) at (5.45,0) {\textbf{\textcolor{mteal}{② 濡れた面の側}}\\十分に濡れた熱電対は、ミストを浴びた空気よりさらに低い、湿球温度付近まで下がる（湿球温度より中央値 $+1.68$ K）。\hfill§8.3 (b)};
+\node[ev] (e3) at (10.9,0) {\textbf{\textcolor{mteal}{③ 熱流束の側}}\\服の内側が気温より冷たくても熱は外へ（41/132系列、平均125 W/m$^2$）。前側の1日抜きの予測は7日すべてで湿球温度の式が上（容器Aだけでは5日）。\hfill§8.4・§8.6};
+\node[draw=mink, line width=1pt, fill=white, rounded corners=2pt, text width=12.4cm, align=center, inner sep=6pt] (c) at (5.45,-2.55) {\textbf{この実験条件では、外気温より湿球温度を基準にした式の方が、別の日の熱流束をよく予測した}\\[1pt]{\scriptsize 濡れた面の熱収支（§5）から予想されるとおり。ミストの効果を「気温が何度下がったか」だけで評価するのは不十分}};
+\foreach \e in {e1,e2,e3} {\draw[->, line width=1pt, color=mteal] (\e.south) -- (\e.south |- c.north);}
+\node[lim] (l1) at (2.55,-4.55) {\textbf{\textcolor{mamber}{限界1：③は湿球温度の式を唯一の式として選ばない}}\\$T_s<T_a$ でも熱が出ることは、服の近くの空気が冷えていても起こる。ミスト内の気温の式と区別できない（$R^2$ 0.36 と 0.37）。蒸発の直接の手がかりは②だけ。\hfill§8.4};
+\node[lim] (l2) at (10.35,-4.55) {\textbf{\textcolor{mamber}{限界2：見分ける情報は7日の日ごとの違いだけ}}\\湿球温度は1日の中でほとんど変わらない（日の中は2 ％）。$h\approx13$ は7日の日平均どうしの傾きで決まり、風・日射・設置の日ごとの違いと分けきれない。\hfill§8.7};
+\draw[->, line width=.9pt, color=mamber, dashed] (l1.north) -- (l1.north |- c.south);
+\draw[->, line width=.9pt, color=mamber, dashed] (l2.north) -- (l2.north |- c.south);
+\end{tikzpicture}
+```
+
+論文 5-1節の論理の組み立て。3つの方向の証拠（緑）が結論を支え、2つの限界（茶）が結論の言い方を「この条件では、別の日をよく予測した」に限定している。
+:::
+
+3つの証拠は、§5 で導いた濡れた面の熱収支から予想されるとおりです。**同じ気温の低下でも、湿球温度が高い日には、濡れた服の表面はあまり冷えません**。だから、ミストの効果を「気温が何度下がったか」だけで評価するのは不十分です。
+
+一方、2つの限界のために、論文の結論は「湿球温度で**決まる**」ではなく、「この実験条件では、外気温より湿球温度を基準にした式の方が、**別の日の熱流束をよく予測した**」という形になっています。限界1は服の外表面の温度を測ること、限界2は同じ日の中で湿度だけを変える実験で、それぞれ解消できます（§12.2）。
+
+## 早見表：気温と湿度から熱流束を見積もる {#sec-quick}
+
+服の内側の温度を34 ℃、よく当たる位置の $h$ を12.9 W/(m²K) として、湿球温度の式 $q=12.9\,(34-T_{wb})$ に、Stull の式 (A.7) で求めた湿球温度を入れると、天気予報の気温と湿度から噴霧中の熱流束を見積もれます（論文 図5.1）。
+
+::: {#fig-quick}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\node[font=\scriptsize, anchor=east] at (-0.1,-0.280) {80 ％};
+\definecolor{hq00}{HTML}{96AECC}\fill[hq00] (0.000,0.000) rectangle (1.080,-0.560);\node[font=\scriptsize, text=mink] at (0.540,-0.280) {113};
+\definecolor{hq01}{HTML}{A1B6D2}\fill[hq01] (1.120,0.000) rectangle (2.200,-0.560);\node[font=\scriptsize, text=mink] at (1.660,-0.280) {101};
+\definecolor{hq02}{HTML}{ACBFD7}\fill[hq02] (2.240,0.000) rectangle (3.320,-0.560);\node[font=\scriptsize, text=mink] at (2.780,-0.280) {89};
+\definecolor{hq03}{HTML}{B7C8DD}\fill[hq03] (3.360,0.000) rectangle (4.440,-0.560);\node[font=\scriptsize, text=mink] at (3.900,-0.280) {76};
+\definecolor{hq04}{HTML}{C2D1E3}\fill[hq04] (4.480,0.000) rectangle (5.560,-0.560);\node[font=\scriptsize, text=mink] at (5.020,-0.280) {64};
+\definecolor{hq05}{HTML}{CDD9E9}\fill[hq05] (5.600,0.000) rectangle (6.680,-0.560);\node[font=\scriptsize, text=mink] at (6.140,-0.280) {51};
+\definecolor{hq06}{HTML}{D8E2EF}\fill[hq06] (6.720,0.000) rectangle (7.800,-0.560);\node[font=\scriptsize, text=mink] at (7.260,-0.280) {39};
+\definecolor{hq07}{HTML}{E3EBF5}\fill[hq07] (7.840,0.000) rectangle (8.920,-0.560);\node[font=\scriptsize, text=mink] at (8.380,-0.280) {27};
+\definecolor{hq08}{HTML}{EEF4FB}\fill[hq08] (8.960,0.000) rectangle (10.040,-0.560);\node[font=\scriptsize, text=mink] at (9.500,-0.280) {14};
+\node[font=\scriptsize, anchor=east] at (-0.1,-0.880) {70 ％};
+\definecolor{hq10}{HTML}{86A0C3}\fill[hq10] (0.000,-0.600) rectangle (1.080,-1.160);\node[font=\scriptsize, text=white] at (0.540,-0.880) {132};
+\definecolor{hq11}{HTML}{90A9C8}\fill[hq11] (1.120,-0.600) rectangle (2.200,-1.160);\node[font=\scriptsize, text=mink] at (1.660,-0.880) {120};
+\definecolor{hq12}{HTML}{9BB1CE}\fill[hq12] (2.240,-0.600) rectangle (3.320,-1.160);\node[font=\scriptsize, text=mink] at (2.780,-0.880) {108};
+\definecolor{hq13}{HTML}{A5BAD4}\fill[hq13] (3.360,-0.600) rectangle (4.440,-1.160);\node[font=\scriptsize, text=mink] at (3.900,-0.880) {96};
+\definecolor{hq14}{HTML}{B0C2D9}\fill[hq14] (4.480,-0.600) rectangle (5.560,-1.160);\node[font=\scriptsize, text=mink] at (5.020,-0.880) {84};
+\definecolor{hq15}{HTML}{BBCBDF}\fill[hq15] (5.600,-0.600) rectangle (6.680,-1.160);\node[font=\scriptsize, text=mink] at (6.140,-0.880) {72};
+\definecolor{hq16}{HTML}{C5D3E5}\fill[hq16] (6.720,-0.600) rectangle (7.800,-1.160);\node[font=\scriptsize, text=mink] at (7.260,-0.880) {60};
+\definecolor{hq17}{HTML}{D0DCEB}\fill[hq17] (7.840,-0.600) rectangle (8.920,-1.160);\node[font=\scriptsize, text=mink] at (8.380,-0.880) {48};
+\definecolor{hq18}{HTML}{DAE4F0}\fill[hq18] (8.960,-0.600) rectangle (10.040,-1.160);\node[font=\scriptsize, text=mink] at (9.500,-0.880) {36};
+\node[font=\scriptsize, anchor=east] at (-0.1,-1.480) {60 ％};
+\definecolor{hq20}{HTML}{7492B9}\fill[hq20] (0.000,-1.200) rectangle (1.080,-1.760);\node[font=\scriptsize, text=white] at (0.540,-1.480) {152};
+\definecolor{hq21}{HTML}{7E9ABF}\fill[hq21] (1.120,-1.200) rectangle (2.200,-1.760);\node[font=\scriptsize, text=white] at (1.660,-1.480) {141};
+\definecolor{hq22}{HTML}{89A2C4}\fill[hq22] (2.240,-1.200) rectangle (3.320,-1.760);\node[font=\scriptsize, text=white] at (2.780,-1.480) {129};
+\definecolor{hq23}{HTML}{93ABCA}\fill[hq23] (3.360,-1.200) rectangle (4.440,-1.760);\node[font=\scriptsize, text=mink] at (3.900,-1.480) {117};
+\definecolor{hq24}{HTML}{9DB3CF}\fill[hq24] (4.480,-1.200) rectangle (5.560,-1.760);\node[font=\scriptsize, text=mink] at (5.020,-1.480) {106};
+\definecolor{hq25}{HTML}{A7BBD5}\fill[hq25] (5.600,-1.200) rectangle (6.680,-1.760);\node[font=\scriptsize, text=mink] at (6.140,-1.480) {94};
+\definecolor{hq26}{HTML}{B1C3DA}\fill[hq26] (6.720,-1.200) rectangle (7.800,-1.760);\node[font=\scriptsize, text=mink] at (7.260,-1.480) {83};
+\definecolor{hq27}{HTML}{BCCCE0}\fill[hq27] (7.840,-1.200) rectangle (8.920,-1.760);\node[font=\scriptsize, text=mink] at (8.380,-1.480) {71};
+\definecolor{hq28}{HTML}{C6D4E5}\fill[hq28] (8.960,-1.200) rectangle (10.040,-1.760);\node[font=\scriptsize, text=mink] at (9.500,-1.480) {60};
+\node[font=\scriptsize, anchor=east] at (-0.1,-2.080) {50 ％};
+\definecolor{hq30}{HTML}{6283AF}\fill[hq30] (0.000,-1.800) rectangle (1.080,-2.360);\node[font=\scriptsize, text=white] at (0.540,-2.080) {173};
+\definecolor{hq31}{HTML}{6B8BB4}\fill[hq31] (1.120,-1.800) rectangle (2.200,-2.360);\node[font=\scriptsize, text=white] at (1.660,-2.080) {162};
+\definecolor{hq32}{HTML}{7593BA}\fill[hq32] (2.240,-1.800) rectangle (3.320,-2.360);\node[font=\scriptsize, text=white] at (2.780,-2.080) {151};
+\definecolor{hq33}{HTML}{7F9BBF}\fill[hq33] (3.360,-1.800) rectangle (4.440,-2.360);\node[font=\scriptsize, text=white] at (3.900,-2.080) {140};
+\definecolor{hq34}{HTML}{89A3C4}\fill[hq34] (4.480,-1.800) rectangle (5.560,-2.360);\node[font=\scriptsize, text=white] at (5.020,-2.080) {129};
+\definecolor{hq35}{HTML}{93AACA}\fill[hq35] (5.600,-1.800) rectangle (6.680,-2.360);\node[font=\scriptsize, text=mink] at (6.140,-2.080) {118};
+\definecolor{hq36}{HTML}{9CB2CF}\fill[hq36] (6.720,-1.800) rectangle (7.800,-2.360);\node[font=\scriptsize, text=mink] at (7.260,-2.080) {107};
+\definecolor{hq37}{HTML}{A6BAD4}\fill[hq37] (7.840,-1.800) rectangle (8.920,-2.360);\node[font=\scriptsize, text=mink] at (8.380,-2.080) {96};
+\definecolor{hq38}{HTML}{B0C2D9}\fill[hq38] (8.960,-1.800) rectangle (10.040,-2.360);\node[font=\scriptsize, text=mink] at (9.500,-2.080) {84};
+\node[font=\scriptsize, anchor=east] at (-0.1,-2.680) {40 ％};
+\definecolor{hq40}{HTML}{4E73A4}\fill[hq40] (0.000,-2.400) rectangle (1.080,-2.960);\node[font=\scriptsize, text=white] at (0.540,-2.680) {196};
+\definecolor{hq41}{HTML}{577BA9}\fill[hq41] (1.120,-2.400) rectangle (2.200,-2.960);\node[font=\scriptsize, text=white] at (1.660,-2.680) {185};
+\definecolor{hq42}{HTML}{6082AE}\fill[hq42] (2.240,-2.400) rectangle (3.320,-2.960);\node[font=\scriptsize, text=white] at (2.780,-2.680) {175};
+\definecolor{hq43}{HTML}{6989B3}\fill[hq43] (3.360,-2.400) rectangle (4.440,-2.960);\node[font=\scriptsize, text=white] at (3.900,-2.680) {164};
+\definecolor{hq44}{HTML}{7391B8}\fill[hq44] (4.480,-2.400) rectangle (5.560,-2.960);\node[font=\scriptsize, text=white] at (5.020,-2.680) {154};
+\definecolor{hq45}{HTML}{7C98BD}\fill[hq45] (5.600,-2.400) rectangle (6.680,-2.960);\node[font=\scriptsize, text=white] at (6.140,-2.680) {143};
+\definecolor{hq46}{HTML}{85A0C2}\fill[hq46] (6.720,-2.400) rectangle (7.800,-2.960);\node[font=\scriptsize, text=white] at (7.260,-2.680) {133};
+\definecolor{hq47}{HTML}{8EA7C7}\fill[hq47] (7.840,-2.400) rectangle (8.920,-2.960);\node[font=\scriptsize, text=mink] at (8.380,-2.680) {122};
+\definecolor{hq48}{HTML}{98AFCC}\fill[hq48] (8.960,-2.400) rectangle (10.040,-2.960);\node[font=\scriptsize, text=mink] at (9.500,-2.680) {112};
+\node[font=\scriptsize, anchor=east] at (-0.1,-3.280) {30 ％};
+\definecolor{hq50}{HTML}{376198}\fill[hq50] (0.000,-3.000) rectangle (1.080,-3.560);\node[font=\scriptsize, text=white] at (0.540,-3.280) {221};
+\definecolor{hq51}{HTML}{40689D}\fill[hq51] (1.120,-3.000) rectangle (2.200,-3.560);\node[font=\scriptsize, text=white] at (1.660,-3.280) {211};
+\definecolor{hq52}{HTML}{496FA2}\fill[hq52] (2.240,-3.000) rectangle (3.320,-3.560);\node[font=\scriptsize, text=white] at (2.780,-3.280) {202};
+\definecolor{hq53}{HTML}{5176A6}\fill[hq53] (3.360,-3.000) rectangle (4.440,-3.560);\node[font=\scriptsize, text=white] at (3.900,-3.280) {192};
+\definecolor{hq54}{HTML}{5A7DAB}\fill[hq54] (4.480,-3.000) rectangle (5.560,-3.560);\node[font=\scriptsize, text=white] at (5.020,-3.280) {182};
+\definecolor{hq55}{HTML}{6284AF}\fill[hq55] (5.600,-3.000) rectangle (6.680,-3.560);\node[font=\scriptsize, text=white] at (6.140,-3.280) {172};
+\definecolor{hq56}{HTML}{6B8BB4}\fill[hq56] (6.720,-3.000) rectangle (7.800,-3.560);\node[font=\scriptsize, text=white] at (7.260,-3.280) {163};
+\definecolor{hq57}{HTML}{7392B9}\fill[hq57] (7.840,-3.000) rectangle (8.920,-3.560);\node[font=\scriptsize, text=white] at (8.380,-3.280) {153};
+\definecolor{hq58}{HTML}{7C98BD}\fill[hq58] (8.960,-3.000) rectangle (10.040,-3.560);\node[font=\scriptsize, text=white] at (9.500,-3.280) {143};
+\node[font=\scriptsize, anchor=east] at (-0.1,-3.880) {20 ％};
+\definecolor{hq60}{HTML}{1D4C8A}\fill[hq60] (0.000,-3.600) rectangle (1.080,-4.160);\node[font=\scriptsize, text=white] at (0.540,-3.880) {251};
+\definecolor{hq61}{HTML}{25528E}\fill[hq61] (1.120,-3.600) rectangle (2.200,-4.160);\node[font=\scriptsize, text=white] at (1.660,-3.880) {242};
+\definecolor{hq62}{HTML}{2C5892}\fill[hq62] (2.240,-3.600) rectangle (3.320,-4.160);\node[font=\scriptsize, text=white] at (2.780,-3.880) {233};
+\definecolor{hq63}{HTML}{345F97}\fill[hq63] (3.360,-3.600) rectangle (4.440,-4.160);\node[font=\scriptsize, text=white] at (3.900,-3.880) {225};
+\definecolor{hq64}{HTML}{3C659B}\fill[hq64] (4.480,-3.600) rectangle (5.560,-4.160);\node[font=\scriptsize, text=white] at (5.020,-3.880) {216};
+\definecolor{hq65}{HTML}{446B9F}\fill[hq65] (5.600,-3.600) rectangle (6.680,-4.160);\node[font=\scriptsize, text=white] at (6.140,-3.880) {207};
+\definecolor{hq66}{HTML}{4B71A3}\fill[hq66] (6.720,-3.600) rectangle (7.800,-4.160);\node[font=\scriptsize, text=white] at (7.260,-3.880) {198};
+\definecolor{hq67}{HTML}{5378A7}\fill[hq67] (7.840,-3.600) rectangle (8.920,-4.160);\node[font=\scriptsize, text=white] at (8.380,-3.880) {190};
+\definecolor{hq68}{HTML}{5B7EAB}\fill[hq68] (8.960,-3.600) rectangle (10.040,-4.160);\node[font=\scriptsize, text=white] at (9.500,-3.880) {181};
+\node[font=\scriptsize] at (0.540,0.22) {28};
+\node[font=\scriptsize] at (1.660,0.22) {29};
+\node[font=\scriptsize] at (2.780,0.22) {30};
+\node[font=\scriptsize] at (3.900,0.22) {31};
+\node[font=\scriptsize] at (5.020,0.22) {32};
+\node[font=\scriptsize] at (6.140,0.22) {33};
+\node[font=\scriptsize] at (7.260,0.22) {34};
+\node[font=\scriptsize] at (8.380,0.22) {35};
+\node[font=\scriptsize] at (9.500,0.22) {36};
+\node[font=\footnotesize] at (5.020,0.6) {気温 $T_a$ [℃]};
+\node[font=\footnotesize, rotate=90] at (-1.2,-2.080) {相対湿度};
+\draw[white, line width=2.2pt, opacity=.8] (0.540,-2.284) -- (0.820,-2.356) -- (1.100,-2.427) -- (1.380,-2.496) -- (1.660,-2.564) -- (1.940,-2.629) -- (2.220,-2.693) -- (2.500,-2.756) -- (2.780,-2.817) -- (3.060,-2.876) -- (3.340,-2.934) -- (3.620,-2.990) -- (3.900,-3.045) -- (4.180,-3.098) -- (4.460,-3.150) -- (4.740,-3.200) -- (5.020,-3.249) -- (5.300,-3.297) -- (5.580,-3.343) -- (5.860,-3.389) -- (6.140,-3.433) -- (6.420,-3.475) -- (6.700,-3.517) -- (6.980,-3.558) -- (7.260,-3.597) -- (7.540,-3.635) -- (7.820,-3.673) -- (8.100,-3.709) -- (8.380,-3.744) -- (8.660,-3.779) -- (8.940,-3.812) -- (9.220,-3.845) -- (9.500,-3.877);
+\draw[crose, dashed, line width=1pt] (0.540,-2.284) -- (0.820,-2.356) -- (1.100,-2.427) -- (1.380,-2.496) -- (1.660,-2.564) -- (1.940,-2.629) -- (2.220,-2.693) -- (2.500,-2.756) -- (2.780,-2.817) -- (3.060,-2.876) -- (3.340,-2.934) -- (3.620,-2.990) -- (3.900,-3.045) -- (4.180,-3.098) -- (4.460,-3.150) -- (4.740,-3.200) -- (5.020,-3.249) -- (5.300,-3.297) -- (5.580,-3.343) -- (5.860,-3.389) -- (6.140,-3.433) -- (6.420,-3.475) -- (6.700,-3.517) -- (6.980,-3.558) -- (7.260,-3.597) -- (7.540,-3.635) -- (7.820,-3.673) -- (8.100,-3.709) -- (8.380,-3.744) -- (8.660,-3.779) -- (8.940,-3.812) -- (9.220,-3.845) -- (9.500,-3.877);
+\node[font=\scriptsize, text=crose, anchor=west, fill=white, inner sep=1pt] at (9.550,-3.877) {$T_{wb}=20$ ℃};
+\draw[white, line width=2.2pt, opacity=.8] (0.540,-0.773) -- (0.820,-0.866) -- (1.100,-0.958) -- (1.380,-1.049) -- (1.660,-1.138) -- (1.940,-1.225) -- (2.220,-1.311) -- (2.500,-1.396) -- (2.780,-1.478) -- (3.060,-1.560) -- (3.340,-1.639) -- (3.620,-1.718) -- (3.900,-1.794) -- (4.180,-1.869) -- (4.460,-1.943) -- (4.740,-2.015) -- (5.020,-2.085) -- (5.300,-2.154) -- (5.580,-2.222) -- (5.860,-2.288) -- (6.140,-2.352) -- (6.420,-2.415) -- (6.700,-2.477) -- (6.980,-2.537) -- (7.260,-2.596) -- (7.540,-2.653) -- (7.820,-2.710) -- (8.100,-2.764) -- (8.380,-2.818) -- (8.660,-2.870) -- (8.940,-2.921) -- (9.220,-2.971) -- (9.500,-3.019);
+\draw[crose, dashed, line width=1pt] (0.540,-0.773) -- (0.820,-0.866) -- (1.100,-0.958) -- (1.380,-1.049) -- (1.660,-1.138) -- (1.940,-1.225) -- (2.220,-1.311) -- (2.500,-1.396) -- (2.780,-1.478) -- (3.060,-1.560) -- (3.340,-1.639) -- (3.620,-1.718) -- (3.900,-1.794) -- (4.180,-1.869) -- (4.460,-1.943) -- (4.740,-2.015) -- (5.020,-2.085) -- (5.300,-2.154) -- (5.580,-2.222) -- (5.860,-2.288) -- (6.140,-2.352) -- (6.420,-2.415) -- (6.700,-2.477) -- (6.980,-2.537) -- (7.260,-2.596) -- (7.540,-2.653) -- (7.820,-2.710) -- (8.100,-2.764) -- (8.380,-2.818) -- (8.660,-2.870) -- (8.940,-2.921) -- (9.220,-2.971) -- (9.500,-3.019);
+\node[font=\scriptsize, text=crose, anchor=west, fill=white, inner sep=1pt] at (9.550,-3.019) {$T_{wb}=24$ ℃};
+\draw[white, line width=2.2pt, opacity=.8] (3.060,-0.029) -- (3.340,-0.126) -- (3.620,-0.221) -- (3.900,-0.315) -- (4.180,-0.408) -- (4.460,-0.499) -- (4.740,-0.590) -- (5.020,-0.679) -- (5.300,-0.766) -- (5.580,-0.852) -- (5.860,-0.937) -- (6.140,-1.021) -- (6.420,-1.103) -- (6.700,-1.184) -- (6.980,-1.263) -- (7.260,-1.341) -- (7.540,-1.418) -- (7.820,-1.493) -- (8.100,-1.567) -- (8.380,-1.639) -- (8.660,-1.711) -- (8.940,-1.780) -- (9.220,-1.849) -- (9.500,-1.916);
+\draw[crose, dashed, line width=1pt] (3.060,-0.029) -- (3.340,-0.126) -- (3.620,-0.221) -- (3.900,-0.315) -- (4.180,-0.408) -- (4.460,-0.499) -- (4.740,-0.590) -- (5.020,-0.679) -- (5.300,-0.766) -- (5.580,-0.852) -- (5.860,-0.937) -- (6.140,-1.021) -- (6.420,-1.103) -- (6.700,-1.184) -- (6.980,-1.263) -- (7.260,-1.341) -- (7.540,-1.418) -- (7.820,-1.493) -- (8.100,-1.567) -- (8.380,-1.639) -- (8.660,-1.711) -- (8.940,-1.780) -- (9.220,-1.849) -- (9.500,-1.916);
+\node[font=\scriptsize, text=crose, anchor=west, fill=white, inner sep=1pt] at (9.550,-1.916) {$T_{wb}=28$ ℃};
+\fill[white] (7.708,-1.720) circle (3.0pt); \fill[camber] (7.708,-1.720) circle (2.1pt);
+\fill[white] (7.596,-2.020) circle (3.0pt); \fill[camber] (7.596,-2.020) circle (2.1pt);
+\fill[white] (7.708,-1.900) circle (3.0pt); \fill[camber] (7.708,-1.900) circle (2.1pt);
+\fill[white] (5.804,-2.680) circle (3.0pt); \fill[camber] (5.804,-2.680) circle (2.1pt);
+\fill[white] (3.116,-2.380) circle (3.0pt); \fill[camber] (3.116,-2.380) circle (2.1pt);
+\fill[white] (1.436,-3.640) circle (3.0pt); \fill[camber] (1.436,-3.640) circle (2.1pt);
+\fill[white] (1.324,-2.740) circle (3.0pt); \fill[camber] (1.324,-2.740) circle (2.1pt);
+\node[font=\scriptsize\bfseries, text=camber, anchor=south east, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (5.804,-2.680) {9/06};
+\node[font=\scriptsize\bfseries, text=camber, anchor=south, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (3.116,-2.380) {9/19};
+\node[font=\scriptsize\bfseries, text=camber, anchor=south west, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (1.436,-3.640) {9/22};
+\node[font=\scriptsize\bfseries, text=camber, anchor=north west, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (1.324,-2.740) {9/27};
+\node[font=\scriptsize\bfseries, text=camber, anchor=south, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (7.708,-1.660) {8月の3日};
+\draw[crose, line width=1.2pt, fill=white] (1.324,-0.940) circle (2.6pt);
+\node[font=\scriptsize\bfseries, text=crose, anchor=west, inner sep=2pt, fill=white, fill opacity=.75, text opacity=1] at (1.404,-0.940) {9/26（曇り）};
+\end{tikzpicture}
+```
+
+湿球温度の式から見積もった噴霧中の熱流束（W/m²、よく当たる位置、服の内側34 ℃。このノートで計算、論文 図5.1 と同じ式）。赤い破線は湿球温度が一定の線、茶の点は各実験日の外気（日の中央付近の値）、白抜きの赤丸は式が外れた 9/26。
+:::
+
+**色の帯は、湿球温度が一定の線に沿って斜めに並びます**。たとえば気温33 ℃ なら、相対湿度40 ％（湿球温度約23 ℃）で約140 W/m²、相対湿度70 ％（湿球温度約28 ℃）で約70 W/m² です。**蒸し暑い日ほど、ミストの効果は小さくなる**と見込まれます。
+
+::: {.callout-warning title="早見表を使うときの3つの注意"}
+1. **確かめた範囲の外がある**：実験日の湿球温度は16〜27 ℃。日本の真夏の蒸し暑い日（湿球温度28 ℃ 以上、図の右上）は確かめていない。
+2. **よく当たる位置の値**：服全体の平均ではない。後側の $h$ は約3で、同じ条件でも熱流束は約4分の1になる（§8.5）。
+3. **晴れた日の式**：曇りの 9/26 では、服に残った水の影響の可能性で、実測が式より大きく出た（§8.12）。$h$ そのものも、理論では湿球温度とともに変わるはず（§8.5）。
+:::
+
+## 係数 $h$ の大きさ {#sec-hsize}
+
+式 (2.2) を逆数で書くと、$h$ は服の熱抵抗と、濡れた表面から空気への熱伝達の**直列**です。
+
+$$
+\frac{1}{h}=R_{cl}+\frac{1}{h_c\,(1+\varepsilon)}\tag{5.1}
+$$
+
+よく当たる位置の $h\approx13$ W/(m²K) から、全体の熱抵抗は $1/h\approx0.077$ m²K/W です。実験日の湿球温度では $\varepsilon=1.7$〜3.2 でした。ファンの風が当たる面の対流熱伝達率 $h_c$ を10〜25 W/(m²K) 程度と仮定すると、$h_c(1+\varepsilon)$ は27〜100 W/(m²K)、その逆数は0.01〜0.04 m²K/W です。**残りの0.04〜0.07 m²K/W が、作業服素材と内側の空気層の熱抵抗 $R_{cl}$** にあたります（@fig-hsplit）。
+
+::: {#fig-hsplit}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth, x=120cm]
+\fill[cteal] (0,0) rectangle (0.037,0.7);
+\fill[pattern=north east lines, pattern color=mink!55] (0.037,0) rectangle (0.067,0.7);
+\draw[mink!55] (0.037,0) rectangle (0.067,0.7);
+\fill[cblue] (0.067,0) rectangle (0.077,0.7);
+\node[text=white, align=center, font=\scriptsize] at (0.0185,0.35) {服と空気層\\（確実に $R_{cl}$）};
+\node[align=center, font=\scriptsize, fill=white, inner sep=1.5pt] at (0.052,0.35) {$h_c$ の仮定しだいで\\どちらにも入る};
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=.8pt, color=mteal] (0,-0.1) -- (0.067,-0.1);
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=.8pt, color=mteal!60] (0,-0.62) -- (0.037,-0.62);
+\node[anchor=north, text=mteal, align=center, font=\scriptsize] at (0.0335,-0.24) {$R_{cl}$ の上限 0.07};
+\node[anchor=north, text=mteal, align=center, font=\scriptsize] at (0.0185,-0.76) {下限 0.04（0.25〜0.45 clo）};
+\draw[decorate, decoration={brace, amplitude=5pt}, line width=.8pt, color=cblue] (0.037,0.8) -- (0.077,0.8);
+\node[anchor=south, text=cblue, align=center, font=\scriptsize] at (0.057,0.95) {$1/(h_c(1+\varepsilon))$ = 0.01〜0.04\\（$h_c=10$〜25、$\varepsilon=1.7$〜3.2 と仮定）};
+\node[anchor=west, align=left, font=\scriptsize] at (0.079,0.35) {合計 $1/h\approx0.077$ m$^2$K/W\\（$h\approx13$）};
+\draw[->, line width=.9pt, color=cblue] (0.082,-0.25) -- (0.072,-0.25);
+\node[anchor=west, font=\scriptsize, text=cblue] at (0.083,-0.25) {風を強める（$h_c$↑）→ 青が縮む};
+\draw[->, line width=.9pt, color=cteal] (0.082,-0.7) -- (0.072,-0.7);
+\node[anchor=west, font=\scriptsize, text=cteal] at (0.083,-0.7) {服を薄く・肌側を濡らす（$R_{cl}$↓）→ 緑が縮む};
+\end{tikzpicture}
+```
+
+式 (5.1) による $1/h$ の内訳（論文 5-2節の見積もりを図にしたもの。単位 m²K/W）。1 clo ＝0.155 m²K/W。冷却を強める2つの方向は、それぞれ別の部分を縮める。
+:::
+
+0.04〜0.07 m²K/W は約0.25〜0.45 clo で、薄い作業服1枚と空気層として考えられない値ではありません。**大まかな見積もりですが、$h\approx13$ は物理的にありうる範囲**にあります（§5.7 の数値例も同じ計算）。
+
+**$h$ の値そのものの幅。** $h$ はミストの当たり方で大きく変わり、前側と後側で約4倍、同じ位置でも日によって最大2倍あまり違いました。容器 B の前後の分け方にも左右され（容器 A だけでは約11）、センサー自身の熱抵抗を考えると最大で約1.5倍になりえます（§10.3）。したがって、論文の $h$ は「**この装置を、このミストファンで、この距離から濡らしたときの値**」と考えるべきです。
+
+| 比べる研究 | 報告 | この研究との違い |
+|------------------|--------------------------|------------------------------------|
+| Farnham ら（2025） | PPE を着た熱マネキンで、ミストファンの冷却は自然対流より平均約18〜20 W/m² 大きい | 向こうは**全身の平均**、距離4〜7 m、PPE（通気性が低く、外側の冷却が皮膚に伝わりにくい）。こちらは**正面のよく当たる位置**、1.5〜2.5 m で、増加は中央値約93 W/m²。こちらでも後側は約20 W/m² |
+| Havenith ら（2013） | 最も外側の層だけが濡れると、皮膚の冷却に役立つ熱は、蒸発潜熱から計算した値の4割に満たない | この研究は蒸発量を測っていないので効率は求められない。ただし**体側の熱流束を直接測っている**ので、効率の低下を含んだ「実際の冷却」を測っている |
+
+: 既往研究との比較（論文 5-2節） {#tbl-literature tbl-colwidths="[18,34,48]"}
+
+**冷却を強める2つの方向。** 式 (5.1) から、①風を強めて $h_c$ を大きくする、②服の熱抵抗 $R_{cl}$ を小さくする（薄い服、肌に近い層を濡らす）、の2つが分かります（@fig-hsplit の矢印）。ただし、肌に近い層で蒸発させるほど効率は上がるものの、その分、服の内側が濡れることになります（Havenith ら, 2013）。
+
+## ミストファンの間欠運転 {#sec-intermittent}
+
+::: {#fig-intermittent}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=12cm, height=5.0cm, xmin=0, xmax=10, ymin=0, ymax=1.32,
+  xlabel={時間 [分]}, ylabel={熱流束の超過分（噴霧中＝1）}, ytick={0,0.5,1}, clip=false]
+\addplot[fill=gray!18, draw=none] coordinates {(5,0) (5,1) (10,1) (10,0)} \closedcycle;
+\addplot[fill=cteal!45, draw=none] coordinates {(0,0) (0,1) (5,1) (5,0)} \closedcycle;
+\addplot[fill=cteal!22, draw=none] coordinates {(5,0) (5,1) (5.17,0.7) (6,0.51) (8,0.43) (10,0.25) (10,0)} \closedcycle;
+\addplot[line width=1.2pt, color=cteal] coordinates {(0,1) (5,1) (5.17,0.7) (6,0.51) (8,0.43) (10,0.25)};
+\addplot[line width=1pt, dashed, color=gray!70] coordinates {(5,1) (10,1)};
+\fill[cblue!25] (axis cs:0,1.12) rectangle (axis cs:5,1.24);
+\node[font=\scriptsize, anchor=west] at (axis cs:0.05,1.18) {噴霧（5分）};
+\node[font=\scriptsize, anchor=west] at (axis cs:5.05,1.18) {停止（5分）};
+\node[font=\scriptsize, align=center] at (axis cs:2.5,0.5) {噴霧中\\5分ぶん};
+\node[font=\scriptsize, align=center] at (axis cs:7.1,0.2) {止めた後\\約2.3分ぶん};
+\node[font=\scriptsize, align=center, text=minksub] at (axis cs:7.6,0.8) {連続噴霧なら\\ここも冷える（計10分ぶん）};
+\node[font=\scriptsize, anchor=west, align=left] at (axis cs:10.2,0.62) {$\dfrac{5+2.3}{10}\approx$ \textbf{約7割}\\の冷却を\\噴霧時間\\\textbf{半分}で};
+\end{axis}
+\end{tikzpicture}
+```
+
+5分噴霧・5分停止の間欠運転の見積もり（論文 5-3節）。止めた後の線は、前側の残存率の中央値（§8.8）を直線で結んだもの。緑の面積が冷却の量で、止めた後の5分間は約2.3分ぶんにあたる。
+:::
+
+止めた後の10分間にも、噴霧中の追加の放熱の約半分にあたる熱が奪われていました（§8.9）。停止後5分間の残存率を時間で積分すると、中央値で**約2.3分ぶん**です。5分噴霧・5分停止をくり返すと、10分間の冷却は「5分＋約2.3分」で約7分ぶんになり、**連続噴霧（10分ぶん）の約7割の冷却を、半分の噴霧時間で得られる**計算です（@fig-intermittent）。水の使用量は測っていませんが、噴霧量が噴霧時間に比例すれば、水も約半分で済みます。
+
+::: {.callout-warning title="この見積もりの前提"}
+- **粗い計算**：噴霧中の超過分を一定とみなしている。実際の間欠運転では測っていない（§12.2 の限界8）。
+- **送風も止まった**：この実験では噴霧と送風が一緒に止まった。送風だけ続ける運転では、止めた後の冷却の大きさや続き方が変わる可能性がある（限界7）。
+- **濡れの積み重ね**：9/26 のように、くり返しの噴霧で服が濡れたままになると、熱流束の経過が変わる可能性がある（§8.12）。
+- **天気で変わる**：止めた後の冷却は日射の弱い回ほど長く残った（§8.11）。日射の弱い日には停止時間を長くしても効果を保ちやすく、日射が強く乾いた日には間隔を短くする必要があると考えられる。
+:::
+
+それでも、環境省のガイドラインが述べるように、間欠運転で水と電力を節約できる可能性は、この結果からも支持されます。
+
+## 服の素材への示唆 {#sec-material}
+
+8月の2日間、容器 A（ポリエステルと推定）の冷却は止めると1〜2分で終わり、容器 B（綿と推定）は5分以上続きました（§8.10）。もし素材の違いによるものなら、**水を保つ素材は止めた後も冷却を長く保つので、間欠運転に向く**ことになります。ただし、水を保つ素材は濡れた状態が長く続き、重さや不快感、汗の蒸発の妨げになる可能性もあります。
+
+いずれにしても、この研究のデータでは素材の違いとファンに対する位置の違いが重なっており、容器と素材の対応も記録で確かめられていません。**素材の効果を確かめるには、同じ位置で素材だけを入れ替えた比較が必要**です。
+
+## 測定値の読み方：装置の性質とミストの効果 {#sec-reading}
+
+装置で測った熱流束と温度は、服の**外側**で起きること（ミスト）と、センサーの**内側**の性質（容器壁とシリコン布の熱抵抗・熱容量）の**両方**で決まります。
+
+| | 装置の性質を拾ってしまう整理 | ミストの効果を取り出す整理（論文） |
+|------------|------------------------------|------------------------------|
+| 何を回帰するか | 噴霧前からの変化（$\Delta q$、温度の低下、冷却の速さ） | 内側の式 (2.3) と外側の式 (2.2) を**分けて**当てはめる |
+| 係数が表すもの | $1/R_{in}$ と $C$（容器の性質）。§11.6 | 内側は室内と屋外で求めた $R_{in}$・$C$、外側は湿球温度を基準にした $h$ |
+| くり返し噴霧での注意 | 前の回の濡れ残りで基準 $q_0$ が動き、日の中の比較で誤解を生む（§11.1） | 基準を引かない値で整理する。または、完全に乾いた基準状態を別に測る |
+
+: 模擬装置のデータの2つの整理（論文 5-4節） {#tbl-reading tbl-colwidths="[16,40,44]"}
+
+これは、同じような模擬装置を使う研究への注意点でもあります。**温度と熱流束の関係を回帰するだけでは、測定装置の性質を測ることになりかねません**。論文は内側と外側を分けて考えることで、ミストの効果を装置の性質から切り離して評価しました。
+
+# 確かさ：結果はどれだけ動くか {#sec-reliability}
+
+::: {.callout-note title="この章で答える問い（論文 付録B）"}
+- 測定の誤差や、解析の途中の判断を変えると、結果はどれだけ動くか。
+
+**先に結論**：誤差や解析の選び方を変えても、**前側で湿球温度の式が気温の式より良いという判断は変わらなかった**。一方、$h$ の**絶対値**には、容器 B の前後の分け方とセンサー自身の熱抵抗による幅がある。
+:::
+
+| 言葉 | 意味 | この研究での例 |
+|--------------|--------------------------------------|----------------------|
+| 中央値・四分位範囲 | 並べて真ん中の値と、下から25〜75 ％の範囲。外れ値に引っぱられにくい | 追加の放熱量の比 0.52（0.27〜0.79） |
+| モンテカルロ計算 | 誤差を乱数で振って、解析を何千回もやり直す | 5,000回（§10.2） |
+| ブートストラップ | 手元の7日から、重複を許して7日を選び直して計算し直す。「別の7日だったら」を真似る | 位置ごとの $h$ の95 ％範囲（§10.4） |
+| 95 ％範囲 | くり返した計算の結果を並べたとき、真ん中の95 ％が入る範囲 | 前側の $h$ 11.9〜13.9 |
+| p 値 | 本当は関係がないのに、偶然これ以上の関係が出る確率。小さいほど偶然では説明しにくい | 日射と残存率 p＝0.034 |
+| 順位相関 | 値を順位に直して求める相関（$-1$〜1）。直線でない関係や外れ値に強い | 日射と残存率 $-0.39$ |
+| 432通りの計算 | データを見ながら決めた解析の分かれ道を、すべて組み合わせて計算し直す（Steegen et al., 2016） | §10.4 |
+
+: この章で使う統計の言葉 {#tbl-stats tbl-colwidths="[18,48,34]"}
+
+::: {.callout-tip title="数値で確かめる：順位相関の計算"}
+順位相関（スピアマン）は、2つの量の順位の差を $d_i$、組の数を $n$ として $\rho=1-\dfrac{6\sum d_i^2}{n(n^2-1)}$ です。たとえば5組で順位が (1,2), (2,1), (3,4), (4,3), (5,5) なら $\sum d_i^2=4$、$\rho=1-24/120=0.8$ です。
+:::
+
+## 主な不確かさ {#sec-uncertainty}
+
+| 要因 | 大きさ | 影響 | 扱い |
+|----------------|----------------|------------------------------|------------------------------|
+| 時刻の補正 | ±15秒程度 | 区間の端がずれる（5分の区間の5 ％程度） | 日ごとの中央値で補正し、基準区間から直前30秒を除いた。±20秒ずらして計算し直した（§10.6） |
+| 熱流束のゼロ点 | $-2.0$〜$-11.1$ W/m² | 絶対値が数 W/m² ずれる | 噴霧中（日平均で約90〜210 W/m²）に比べて小さいとして補正していない（§8.13） |
+| 感度定数の並び | 最大と最小の比 約1.18 | 対応が違えば、その位置の熱流束と $h$ が最大2割近くずれる | ラベルの値を使い、室内の一様な状態で対応を確かめた（§10.4） |
+| 湿球温度 | 約1 K | 前側の $T_s-T_{wb}$（噴霧前で6.2〜17.8 K）の1割前後 | Stull の式と温湿度計の誤差を合わせて見積もり、気象庁の値で確かめた（§4.3） |
+| 風速・日射 | 実験地点では未測定 | 回ごと・日ごとの $h$ の違いを説明できない | 気象庁の堺（風速）と大阪（日射）の値を参考に使った（§11.4） |
+| 温湿度計の置き場所 | — | 外気計がミストを浴びると外気の値を誤る | 湿度の変化が最も小さい1台を選んだ（§7.6） |
+| GL820 の CH と位置 | — | 取り違えると $R_{in}$ の推定がずれる | CH j を位置 Pj とした。容器 B の前側は応答で確かめた（§10.5） |
+
+: 主な不確かさ（論文 表B.1） {#tbl-uncert tbl-colwidths="[15,15,32,38]"}
+
+感度定数は熱流束に比例してかかるので、$h$ の値も同じ割合でずれます。一方、**式の形**（気温ではなく湿球温度で整理できるか）の判断は、位置ごとに一定の倍率がかかっても変わりません。値の大きさと、式の形の良し悪しは、別々に確かさを考える必要があります。
+
+## 誤差を同時に振った計算 {#sec-mc}
+
+@tbl-uncert のうち数値で表せる誤差を乱数で振り、解析を5,000回やり直しました（モンテカルロ計算）。振ったのは、①感度定数と位置の対応（8個の値をでたらめに割り当て直す。§10.4 の確認からすると悲観的な振り方）、②感度定数の校正（センサーごとに ±5 ％）、③ゼロ点（室内で測った範囲で補正）、④湿球温度（日ごとに、温湿度計の気温0.3 ℃・湿度3 ％と、Stull の式の0.35 K。いずれも標準偏差）、⑤時刻（日ごとに開始と停止を ±20秒ずらし、元データから区間を切り直す）です。温湿度計と熱流束センサーの精度の記録がないので、誤差の大きさは一般的な値を置いています。
+
+| 量 | 今の値 | 誤差を同時に振ったときの95 ％範囲 |
+|------------------------------|---------:|--------------------------:|
+| 前側の $h$ [W/(m²K)] | 12.9 | 11.9〜13.9 |
+| 後側の $h$ [W/(m²K)] | 3.1 | 3.3〜3.9 |
+| 日ごとの $h$（前側）の最小 | 10.8 | 9.0〜11.9 |
+| 日ごとの $h$（前側）の最大 | 13.6 | 12.9〜16.7 |
+| 前側の $R^2$（湿球温度の式） | 0.39 | 0.24〜0.52 |
+| 前側の $R^2$（気温の式） | $-3.77$ | $-4.80$〜$-2.80$ |
+| 前側で湿球温度の式の方が良かった割合 | — | **100 ％（5,000回すべて）** |
+| 後側で湿球温度の式の方が良かった割合 | — | 60 ％ |
+
+: 不確かさのモンテカルロ計算（論文 表B.2。$R^2$ は1日抜きの交差検証の値） {#tbl-mc tbl-colwidths="[44,16,40]"}
+
+前側の判断は5,000回すべてで変わらず、前側の $h$ は約 ±8 ％の幅に入りました。最も効いたのは湿球温度の誤差と、感度定数と位置の対応で、時刻のずれはほとんど効きませんでした。後側では優劣を決められません。後側の $h$ の今の値（3.1）が範囲の外にあるのは、ゼロ点の補正が熱流束を大きくする向きにしか働かないためです。
+
+::: {#fig-forest}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=12.6cm, height=6.6cm, xmin=5, xmax=21, ymin=0.4, ymax=9.6,
+  ytick={1,...,9}, yticklabels={逆の分け方（採らない）,日ごとの $h$（参考）,センサー自身の熱抵抗を加える（§10.3）,432通り：容器Aだけ（§10.4）,432通り：今の分け方（§10.4）,感度定数のほかの並び（§10.4）,区間の始まりを1分・3分後に（§10.6）,{誤差を同時に振る 5,000回（§10.2）},今の値（前側4位置）},
+  yticklabel style={font=\footnotesize}, grid=none, xmajorgrids=true, xlabel={前側の $h$ [W/(m$^2$K)]}, clip=false]
+\fill[cteal!10] (axis cs:11.9,0.4) rectangle (axis cs:13.9,9.6);
+\draw[dashed, color=mink, line width=.7pt] (axis cs:12.9,0.4) -- (axis cs:12.9,9.6);
+\addplot[only marks, mark=diamond*, mark size=3.6pt, color=mink] coordinates {(12.9,9)};
+\draw[line width=3pt, color=cteal] (axis cs:11.9,8) -- (axis cs:13.9,8);
+\draw[line width=3pt, color=cteal] (axis cs:12.7,7) -- (axis cs:13.0,7);
+\draw[line width=3pt, color=cteal] (axis cs:12.84,6) -- (axis cs:12.98,6);
+\draw[line width=3pt, color=cteal] (axis cs:12.3,5) -- (axis cs:14.4,5);
+\draw[line width=3pt, color=cblue] (axis cs:10.2,4) -- (axis cs:12.2,4);
+\draw[line width=3pt, color=camber] (axis cs:12.7,3) -- (axis cs:19.8,3);
+\addplot[only marks, mark=*, mark size=2.2pt, color=camber] coordinates {(15.6,3)};
+\draw[line width=3pt, color=mblue!50] (axis cs:10.8,2) -- (axis cs:13.6,2);
+\draw[line width=3pt, color=gray!50] (axis cs:6.3,1) -- (axis cs:7.9,1);
+\node[font=\scriptsize, anchor=west] at (axis cs:14.1,8) {11.9〜13.9};
+\node[font=\scriptsize, anchor=west] at (axis cs:13.2,7) {12.7・13.0};
+\node[font=\scriptsize, anchor=west] at (axis cs:13.2,6) {12.84〜12.98};
+\node[font=\scriptsize, anchor=west] at (axis cs:14.6,5) {12.3〜14.4};
+\node[font=\scriptsize, anchor=east] at (axis cs:10.0,4) {10.2〜12.2};
+\node[font=\scriptsize, anchor=west] at (axis cs:20.0,3) {12.7〜19.8};
+\node[font=\scriptsize, anchor=south] at (axis cs:15.6,3.15) {中央値15.6};
+\node[font=\scriptsize, anchor=west] at (axis cs:13.8,2) {10.8〜13.6};
+\node[font=\scriptsize, anchor=west, text=minksub] at (axis cs:8.1,1) {6.3〜7.9（容器Bだけが容器Aと逆向きになる）};
+\end{axis}
+\end{tikzpicture}
+```
+
+前側の $h$ が、確かめ方ごとにどの範囲に入ったか（論文 付録B の値をまとめた図）。薄い緑の帯はモンテカルロ計算の95 ％範囲。大きく動かすのは「容器 B の前後の分け方」と「センサー自身の熱抵抗」の2つで、ほかはほとんど動かさない。
+:::
+
+## センサー自身の熱抵抗 {#sec-sensorres}
+
+モンテカルロ計算に入れていない、より大きな誤差があります。熱流束センサーを熱の通り道に置くと、センサー自身の熱抵抗のために、**測った熱流束は真の値より小さく**なります。その割合は、センサーの下の層の熱抵抗が小さいほど大きく、皮膚の上では3〜35 ％、金属の皮膚のマネキンでは60 ％を超えたと報告されています（Ducharme et al., 1990）。この装置のセンサーの下は熱抵抗の小さい容器側（約0.02〜0.05 m²K/W、§8.13）なので、無視できない可能性があります。
+
+過小評価の割合を0〜35 ％としてモンテカルロ計算に加えると、前側の $h$ の95 ％範囲は **12.7〜19.8 W/(m²K)（中央値15.6）** になりました（@fig-forest）。この誤差は全センサーに同じ向きにかかるので、$h$ の絶対値は大きめに見積もり直す必要があるかもしれません。ただし、湿球温度か気温かの判断や、日ごと・位置ごとの比べ方は変わりません。
+
+::: {.callout-caution title="直感でつかむ：なぜセンサーを置くと熱流束が減るのか"}
+熱の通り道の一部に、まわりより熱を通しにくい板（センサー）を挟むと、その場所だけ熱抵抗が足されます。熱はまわりの通りやすい所を回って流れるので、センサーを通る分は少なくなります。下の層の熱抵抗が小さいほど（金属や、この装置の薄い容器壁）、センサーの熱抵抗が相対的に目立つので、減り方が大きくなります。§3.1 の「熱抵抗の足し算」で考えると分かりやすい現象です。
+:::
+
+## 感度定数の並びと、解析の選び方 {#sec-multiverse}
+
+**感度定数の並び。** 室内で8位置の熱流束がほぼ同じになる状態の出力電圧の比は、解析で使った感度定数の比とよく合い、感度が飛び抜けて大きいセンサー（6410-931、11.45）を置いた第3組で、出力電圧も最も大きくなりました（@tbl-pos）。ほかの7個は感度の差が1.5 ％しかなく並びを決められませんが、データと合うどの並びで解析しても、前側の $h$ は **12.84〜12.98** で、判断も変わりませんでした。
+
+**解析の選び方（432通り）。** データを見ながら決めた解析の分かれ道（解析に入れる日、容器 B の前後の分け方、$h$ の区間の始まり、外気の値、湿球温度の計算方法、ゼロ点の補正、重み）をすべて組み合わせた432通りで計算し直しました。
+
+- 湿球温度の式の1日抜きの $R^2$ は、432通り**すべて**で原点を通る気温の式より高く、**94.7 ％**で切片つきの気温の式より高かった。
+- 前側の $h$ を最も大きく動かしたのは容器 B の前後の分け方で、今の分け方では12.3〜14.4、容器 A だけでは10.2〜12.2 W/(m²K)。逆の分け方では6.3〜7.9 になるが、容器 B だけが容器 A と逆向きに応答することになるので採らない（§7.1）。
+- ほかの分かれ道による $h$ の変化は ±0.5 W/(m²K) 程度。
+
+**日単位のブートストラップ。** 7日から重複を許して日を選び直す計算（1,000回）による位置ごとの $h$ の95 ％範囲は、@fig-hpos の (a) のひげです（論文 表B.3）。範囲が最も広いのは P7（12.1〜18.3）で、前側でも後側でも、前後の差（約4倍）は範囲が重ならないほど大きいことが分かります。
+
+## 容器側の温度を測った位置 {#sec-gl820}
+
+GL820 の CH1〜8（容器側の温度 $T_{in}$）は、容器の内側の温水に接する部分の温度を測ったと考えられますが、取り付け位置の記録や写真は残っていません。そこで、この位置がデータと合うかを確かめました。
+
+- **下がり方の比較**：同じ回・同じ容器の前側と後側の差をとり、温水全体の温度変化を打ち消して比べると（33回×2容器）、熱流束が1 W/m² 増えるごとの温度の低下は、センサー面で0.0186 K、GL820 で0.0015 K（センサー面の約8 ％）。この0.0015 m²K/W を熱伝達率に直すと約700 W/(m²K) で、水の対流による熱伝達と同じ程度。熱電対が容器壁の外側にあれば、壁の熱抵抗の分だけもっと大きく下がるはず。
+- **応答の順番**：噴霧中、ミストが当たりにくい後側でも GL820 の温度はそろって下がり、温水を温めている途中の記録（9/19・9/22）では、GL820 の温度が後側のセンサー面より先に上がった。
+- **熱抵抗の一致**：噴霧前の値から（容器側の温度 − センサー面の温度）÷ 熱流束で求めた熱抵抗は0.019〜0.034 m²K/W で、表4.5（@tbl-devprop）と同じ範囲（@fig-rin）。
+
+以上は「容器の内側の温水に接する部分の温度」であることと合います。ただし、温水に浸かっていたのか、容器の内面に付いていたのかは区別できません。CH 番号と位置の対応は、容器 B の前側（CH7・CH8）だけが噴霧への応答で確かめられました（相関係数 $-0.49$〜$-0.71$）。
+
+## 時刻のずれと区間の取り方 {#sec-timing}
+
+- **$h$ の区間の始まり**：噴霧開始の2分後から1分後・3分後に変えても、前側の $h$ は12.7・13.0 W/(m²K)（2分後では12.9）でほとんど変わらない。
+- **停止後の量**：噴霧の開始と停止の時刻を、すべての回で一律に、日ごとに、回ごとに開始と停止を別々に、それぞれ ±20秒の範囲でずらして元データから計算し直した。残存率の下がり方（前側の5分後で0.24〜0.27）、追加の放熱量の比（0.50〜0.58）、8月の A前と B前の違い（A前の停止3分後の残存率が0.1未満だった回は8〜9回中7〜9回）、9/26 の残存率が8日の中で最も大きいことは、ほとんど変わらなかった。
+- **日射との相関**：p 値は、9/26 を除く7日では0.03〜0.09 の間で動いた。関係の向きと大きさは変わらないが、**統計的に有意と言えるかは、時刻の誤差の範囲で境目にある**。
+
+# 補助の解析：別の整理と、試した式 {#sec-supplement}
+
+::: {.callout-note title="この章で答える問い（論文 付録C）"}
+- 最初に試した「噴霧前からの増加 $\Delta q$」による整理は、なぜ本文で採らなかったのか（§11.1）。
+- ほかの式（広い式、ミスト内の気温の式、容器側の温度だけの式、日射を加えた式）はどうだったか（§11.2〜§11.5）。
+- 予備解析の経験式は、何を表していたのか（§11.6）。
+:::
+
+## 噴霧前からの増加 $\Delta q$ による整理と、その問題 {#sec-dq}
+
+**考え方。** 濡れた服の表面が湿球温度へ引き下げられるなら、熱流束の増え方は、噴霧前のセンサー温度 $T_{s0}$ が湿球温度からどれだけ離れているかで決まると考えられます（$b$ は比例係数）。
+
+$$
+\Delta q\approx b\,(T_{s0}-T_{wb})\tag{C.1}
+$$
+
+| 説明に使った量 | 全位置 RMSE | 全位置 $R^2$ | 前側 RMSE | 後側 RMSE |
+|--------------------------------|-------:|-------:|-------:|-------:|
+| なし（位置ごとの平均値） | 34.9 | 0.54 | 48.1 | 11.3 |
+| 気温 | 30.4 | 0.65 | 41.7 | 10.4 |
+| 飽差 | 37.7 | 0.47 | 52.0 | 11.6 |
+| 100 − 相対湿度 | 27.0 | 0.73 | 37.2 | 9.0 |
+| 気温 − 湿球温度 | 28.5 | 0.70 | 39.1 | 9.7 |
+| $T_{s0}-T_{wb}$（原点を通る比例） | 26.6 | 0.74 | 36.9 | 7.5 |
+| $T_{s0}-T_{wb}$（切片あり） | **25.0** | **0.77** | **34.4** | 8.2 |
+
+: $\Delta q$ の1日抜きの交差検証（論文 表C.1。RMSE の単位は W/m²） {#tbl-dq tbl-colwidths="[40,15,15,15,15]"}
+
+$\Delta q$ は $T_{s0}-T_{wb}$ とともに増え、この量を使った式が最も良い成績でした。比例係数 $b$ は前側で5.8〜9.9、後側で1.4〜2.0 W/(m²K) です。外れた回（8/18 第4回は P1 しか反応しない、8/22 第6回は距離1.5 m、9/22 第6回）は、いずれもミストがうまく当たらなかった回と考えられます。
+
+**同じ日の中で関係が崩れる。** 点の並びの大部分は日ごとの違いでできているので、各日の平均を引いて、同じ日の中だけの傾きを求めました。前側では、**日の間の傾き約6.8 に対して、日の中の傾きは約29 W/(m²K)** で、4倍以上でした（@fig-slopes）。式 (C.1) が1つの係数で成り立っているとは言えません。
+
+::: {#fig-slopes}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=12.2cm, height=4.9cm, xmin=0, xmax=56, ymin=0.4, ymax=5.6,
+  ytick={1,...,5}, yticklabels={容器側の熱コンダクタンス $1/R_{in}$（前側）,前側の $h$（本文の式）,日の中・基準を引かない熱流束,日の中・$\Delta q$,日の間・$\Delta q$},
+  yticklabel style={font=\footnotesize}, grid=none, xmajorgrids=true, xlabel={傾き・係数 [W/(m$^2$K)]}, clip=false]
+\fill[camber!20] (axis cs:0,4.72) rectangle (axis cs:6.8,5.28);
+\fill[camber] (axis cs:0,3.72) rectangle (axis cs:29,4.28);
+\fill[cteal] (axis cs:0,2.72) rectangle (axis cs:14,3.28);
+\fill[cteal!45] (axis cs:0,1.72) rectangle (axis cs:12.9,2.28);
+\fill[gray!35] (axis cs:41,0.72) rectangle (axis cs:52,1.28);
+\node[font=\scriptsize, anchor=west] at (axis cs:7.3,5) {約6.8};
+\node[font=\scriptsize, anchor=west] at (axis cs:29.5,4) {約29 ← $1/R_{in}$ に近い（装置の性質）};
+\node[font=\scriptsize, anchor=west] at (axis cs:14.5,3) {約14 ← $h$ とほぼ同じ（外側の性質）};
+\node[font=\scriptsize, anchor=west] at (axis cs:13.4,2) {12.9};
+\node[font=\scriptsize, anchor=east] at (axis cs:40.5,1) {41〜52（表4.5）};
+\end{axis}
+\end{tikzpicture}
+```
+
+前側の傾きの比べ方（論文 付録C-1 の値）。$\Delta q$ を同じ日の中で見ると傾きが装置の $1/R_{in}$ に近づき、基準を引かない熱流束で見ると本文の $h$ に近づく。
+:::
+
+**なぜ $\Delta q$ では崩れるのか**（このノートでの補足）。噴霧前は定常に近いので $q_0\approx(T_{in}-T_{s0})/R_{in}$ です。同じ日の中で $T_{s0}$ が $\delta$ だけ低い回（前の回の濡れが残り、センサーが冷えている回）では、容器側から流れ込む熱がすでに $\delta/R_{in}$ だけ大きく、$q_0$ が高くなっています。噴霧中の熱流束が外側の条件で決まるなら、その分だけ $\Delta q=q-q_0$ は小さく見えます。だから、日の中の傾きは $1/R_{in}$ に近い大きさになるのです。**$\Delta q$ は「基準をどの状態で取ったか」に左右される量**です。
+
+噴霧前の値を引かない、噴霧終了直前の熱流束で見ると、日の中の傾きは約14 W/(m²K) となり、日の間の関係となめらかにつながりました。この値は本文の $h$ とほぼ同じです。以上から、論文の本文では、噴霧中の熱流束そのものを使って関係を調べました（§7.5）。
+
+## 広い式と、ミスト内の気温を使う式 {#sec-broad}
+
+湿球温度の式と気温の式の両方を特別な場合として含む、次の広い式とも比べました。$a=b$ なら湿球温度の式、$b=0$ なら気温の式です。
+
+$$
+q=a\,(T_s-T_a)+b\,(T_a-T_{wb})\tag{C.2}
+$$
+
+前側の1日抜きの $R^2$ は0.37 で、湿球温度の式（0.39）と同じくらいでした。**係数を1つ増やしても予測は良くならない**のは、気温と湿球温度の差のばらつきのうち日の中の分が2 ％しかなく、$a$ と $b$ を見分ける情報がほぼ7日の日平均の違いしかないためと考えられます（§8.7）。
+
+**ミスト内の気温を使う式**（$T_a$ の代わりにミスト内の計の気温を使う）は、ミスト内の計がある6日で、前側の $R^2$ が0.36 と、湿球温度の式（同じ6日で0.37）とほぼ同じでした（§8.4 の囲み）。後側では、湿球温度の式の0.32 から **0.55** に上がりました。後側の服は、濡れた面というより、ミストで冷えた空気に接するほとんど乾いた面としてふるまっていたと考えられます。また、後側は切片を許すと湿球温度の式の方がよく当てはまりました（@tbl-cvresult）。部分的に濡れた面の式 (A.12) では、濡れていない部分の項が切片のように働くので（§5.6）、この結果はその考えと合います。
+
+## 容器側の温度と湿球温度だけを使う式 {#sec-tin-only}
+
+式 (A.16) の形で、噴霧中のセンサー温度を使わずに、容器側の温度と外気の温湿度だけで噴霧中の熱流束を予測しました（§6.5）。$R$ は容器側の熱抵抗と外側の熱抵抗 $1/h$ の和にあたる係数です。
+
+| 式 | 前側 RMSE | 前側 $R^2$ | 後側 RMSE | 全体 $R^2$ |
+|--------------------------------|-------:|-------:|-------:|-------:|
+| $(T_{in}-T_a)/R$（気温） | 59.5 | 0.00 | 14.9 | 0.60 |
+| $(T_{in}-T_{wb})/R$（湿球温度） | **39.7** | **0.56** | 18.9 | **0.80** |
+
+: 容器側の温度を使う式の1日抜きの交差検証（論文 表C.2。RMSE の単位は W/m²） {#tbl-tin tbl-colwidths="[40,15,15,15,15]"}
+
+湿球温度を使った式は、前側で $R^2$ 0.56 と、試した式の中で最も良い成績でした。ここから $R_{in}=R-1/h$ として逆算した容器側の熱抵抗は前側で **0.016〜0.018** m²K/W で、装置の熱収支から求めた値（前側で0.019〜0.024、表4.5）に近い値です（@fig-rin）。2つの独立な求め方で容器側の熱抵抗がほぼ同じ値になったことは、**湿球温度の式（外側）と装置の式（内側）の組み合わせが妥当である**ことを示しています。ただし、$T_{in}$ も実測値なので、天気予報だけから計算できる式ではありません。
+
+## 風と日射 {#sec-windsolar}
+
+湿球温度の式でも、前側の $R^2$ は0.39 程度にとどまりました。残りのばらつきの原因として風と日射が考えられますが、実験地点では測っていないので、気象庁の値（風速は実験地点に最も近い堺、全天日射量は大阪）を参考に調べました。
+
+| | 風速（平均、堺） | 全天日射量（平均、大阪） | 前側の $h$ |
+|------------|-----------:|-----------:|-----------:|
+| 8月（3日） | 2.5 m/s | 3.0 MJ/(m²·h) | 11.3 W/(m²K) |
+| 9月（4日） | 1.6 m/s | 2.3 MJ/(m²·h) | 13.2 W/(m²K) |
+
+: 8月と9月の違い（論文 付録C-4） {#tbl-month tbl-colwidths="[25,25,25,25]"}
+
+回ごとの $h$ は、日射が強いほどわずかに小さい傾向がありましたが（順位相関 $-0.36$）、**風速とははっきりした関係がありませんでした**（$-0.16$）。日射との傾向も主に8月と9月の違いで（@tbl-month）、同じ日の中では $h$ と日射にはっきりした関係はありません（$-0.29$）。同じ日の中の風速とは、風が強い回ほど $h$ がやや大きい向きが見られましたが、はっきりしたものではありませんでした（$0.33$、p＝0.060）。8月と9月の違いが風と日射のどちらによるかは区別できません。
+
+向きに注目すると、同じ日の中での「風が強いと $h$ がやや大きい」は、風が強いほど熱が逃げやすいという一般的な予想と合います。一方、8月と9月で比べると、風の強い8月の方が $h$ は小さく、向きが逆です。これは風そのものより、日射など8月と9月のほかの違いを表している可能性があります。日射については、服の表面が温められると外へ流れる熱が減るので、$h$ が小さく見えると考えられます。
+
+::: {.callout-note title="v.3 からの変化（論文 v.3.2・v.3.3）"}
+v.3 では風速に大阪の値を使い、回ごとの $h$ と風速の順位相関は $-0.37$（風が強いほど $h$ が小さい）でした。そのため「屋外の風がミストを横に流し、容器に届くミストが減った可能性」を挙げていました。実験地点に近い堺の値にすると、この関係ははっきりしなくなったので（$-0.16$）、論文は付録C-4（v.3.2）と4-3節（v.3.3）からこの説明を外しました。
+:::
+
+日射の効果を確かめるため、全天日射量 $G$（W/m²）を加えた式を位置ごとに当てはめました。
+
+$$
+q=h\,(T_s-T_{wb})-c\,G\tag{C.3}
+$$
+
+**$c$ の意味**（このノートでの補足）。濡れた外面が日射を $\alpha G$ だけ吸収すると、外面の熱収支は $q+\alpha G=h_c(1+\varepsilon)(T_w-T_{wb})$、服の中は $q=(T_s-T_w)/R_{cl}$ です。$T_w$ を消すと
+
+$$
+q=h\,(T_s-T_{wb})-\frac{h}{h_c(1+\varepsilon)}\,\alpha G
+$$
+
+となり、$c=\alpha\,h/(h_c(1+\varepsilon))$ です。吸収した日射のうち、外へ出ずに服の中へ回る割合が、熱流束を減らす分にあたります。
+
+| 式 | 前側 RMSE | 前側 $R^2$ | 後側 RMSE | 後側 $R^2$ |
+|--------------------------------|-------:|-------:|-------:|-------:|
+| 湿球温度の式 | 46.5 | 0.39 | 20.3 | 0.34 |
+| 日射を加えた式 (C.3) | 47.9 | 0.35 | **11.3** | **0.79** |
+
+: 日射を加えた式の1日抜きの交差検証（論文 表C.3。RMSE の単位は W/m²） {#tbl-solar tbl-colwidths="[40,15,15,15,15]"}
+
+**後側では当てはまりが大きく良くなりました**（$R^2$ 0.34 → 0.79、$c=0.043$〜0.050 で、日射量の約5 ％の分だけ熱流束が減っていた）。後側はあまり濡れないので、日射による加熱の影響が表れやすいと考えられます。前側では良くならず、ミストの当たり方の違いの方が日射より大きく効いていると考えられます。
+
+**止めた後の冷却と日射。** 日射が弱い回ほど、前側の停止5分後の残存率が大きくなりました（順位相関 $-0.39$、p＝0.034。9/26 を加えると $-0.43$、p＝0.012、34回）。外気の乾燥の程度とははっきりした関係がなく（0.31、p＝0.093）、風速とも関係がありませんでした（$-0.27$）。ただし、時刻の誤差の範囲で p 値は0.03〜0.09 と動きます（§10.6）。
+
+## 9/26 で試した式 {#sec-0926-models}
+
+9/26 では、日射がない分だけ熱流束が大きかった可能性と、噴霧前の熱流束が回を追って上がったことを考え、9/26 を含む8日で1日抜きの交差検証をしました（@fig-t48 の (c)）。
+
+- **外の条件だけを使う式**では、9/26 は予測できなかった。湿球温度の式と式 (C.3) の予測は、前側で94・98 W/m²、後側で27・37 W/m²（実測は前側156、後側86）。気温との差と湿球温度との差を分けた式や、前の噴霧の量を入れた式も良くならなかった。
+- **噴霧前の実測値 $q_0$ を入れた式** $q=h(T_s-T_{wb})+\beta q_0$ では、9/26 の予測が前側131、後側81 W/m² と実測に近づいた。後側では $R^2$ 0.85、$\beta\approx0.95$〜1.01、$h\approx1.7$〜2.3 W/(m²K) で、**後側の噴霧中の熱流束は、ほぼ「噴霧前の値に少しの増加を足したもの」**だった。
+
+$q_0$ は噴霧直前の実測値なので、この式は予測式ではなく、「噴霧前の状態が分かれば説明できるか」を確かめるためのものです。9/26 の外れが「噴霧前から高かったこと」で説明できる、という §8.12 の読みと合います。
+
+## 予備解析の経験式 {#sec-empirical}
+
+論文の予備解析では、温度の低下 $\theta=T_{s0}-T_s$ と冷却の速さ $v=-dT_s/dt$（K/min）を使う、噴霧前を基準にした経験式を作っていました。
+
+$$
+\Delta q=b_0+b_T\,\theta+b_v\,v\tag{C.4}
+$$
+
+**この式が装置の性質を表してしまう理由**（このノートでの導出）。装置の式 (2.3) と、噴霧前の定常 $q_0=(T_{in}-T_{s0})/R_{in}$ の差をとると（$T_{in}$ はほぼ一定とする）、
+
+$$
+\Delta q=q-q_0=\frac{T_{s0}-T_s}{R_{in}}+C\left(-\frac{dT_s}{dt}\right)=\frac{\theta}{R_{in}}+C\,v
+$$
+
+です。つまり $b_T$ は $1/R_{in}$ に、$b_v$ は熱容量 $C$ に対応します（$v$ を毎分で入れたので、毎秒の $C$ に直すには60倍）。
+
+| モデル | 噴霧前の基準値 | RMSE（全位置共通） | RMSE（位置別） |
+|------------------------------------|:------:|-------:|-------:|
+| 経験式（$\theta$ のみ） | 必要 | 31.0 | 28.7 |
+| 経験式（$\theta$ と $v$、式 (C.4)） | 必要 | 24.3 | 20.9 |
+| 熱収支の式（$T_{in}$ を一定とみなす） | 不要 | 24.6 | 20.7 |
+| 熱収支の式（式 (2.3)、$T_{in}$ を使う） | 不要 | **19.8** | **18.7** |
+
+: 熱流束の時系列の1日抜きの交差検証（論文 表C.4。RMSE の単位は W/m²、25,592点） {#tbl-empirical tbl-colwidths="[46,16,19,19]"}
+
+熱収支の式は、噴霧前の基準値を使わないのに、経験式より小さい誤差で熱流束の時間変化を再現しました。経験式の係数は、全データで $b_T=34.8$ W/(m²K)、$b_v=60.5$ W/m²/(K/min) でした。
+
+::: {.callout-tip title="数値で確かめる：係数は装置の値と同じ大きさ"}
+- $b_T=34.8$ は、表4.5 の $1/R_{in}$（27〜52 W/(m²K)）と同じ大きさ。$1/34.8\approx0.029$ m²K/W（@fig-rin の◆）。
+- $b_v\times60=60.5\times60\approx3{,}630$ J/(m²K) は、熱容量 $C$（1,900〜4,500 J/(m²K)）と同じ大きさ。
+- $b_v/b_T=60.5/34.8\approx1.74$ 分 ≈ 104秒は、時定数 $\tau=R_{in}C$（65〜110秒）にあたる。
+:::
+
+経験式は「センサーの温度が下がると、温水側から流れ込む熱が増え、内側に蓄えた熱も出てくる」という、**装置の内側の性質**を表していたのです（§9.6）。なお、前側の $b_T$（33〜37）は $1/R_{in}$ に近いものの、後側の $b_T$ は8〜14 と小さく、温度の変化が小さい後側では、差分の式で装置の性質をうまく拾えなかったと考えられます。
+
+# 結論と限界：何が言えて、何が残るか {#sec-conclusion}
+
+::: {.callout-note title="この章で答える問い（論文 第6章）"}
+- 6つの結論は、それぞれこのノートのどこで確かめたか。どの限界がかかるか。
+- 9つの限界は、何を言えなくし、何をすれば解消できるか。
+:::
+
+## 結論と、その根拠の場所 {#sec-conclusions}
+
+論文の6つの結論（数字と「まだ言えないこと」は §1.2 の @tbl-findings）を、根拠の節とかかる限界で結び直します。
+
+| | 結論（論文 6-1節） | 根拠の節 | かかる限界（§12.2） |
+|:--:|--------------------------------------------|--------------|--------------|
+| 1 | ミストの噴霧で、服の内側の熱流束は大きく増えた（前側は中央値約93 W/m²、後側の約5倍） | §8.1・§8.2 | 4（容器 B の前後） |
+| 2 | ミストを浴びた空気は、外気と同じ湿球温度を保った。濡れた熱電対は湿球温度付近まで下がった | §8.3・§4.4 | 2 |
+| 3 | 前側の噴霧中の熱流束は、外気温の式より湿球温度の式でよく推定できた（$h\approx13$、日ごとに10.8〜13.6） | §8.5〜§8.7・§10 | 1・2・5・6・8 |
+| 4 | 記録のない 9/26（曇り）では、式が実測を大きく下回った | §8.12・§11.5 | 3 |
+| 5 | 噴霧を止めた後も冷却は続いた（停止後10分で噴霧中の約半分）。8月の A・B の差は素材の効果とは決められない | §8.8〜§8.11 | 4・7 |
+| 6 | 測定値に含まれる装置の性質（$R_{in}$・$C$・時定数）を分けて評価できた | §8.13・§11.6 | — |
+
+: 結論・根拠・限界の対応 {#tbl-conc tbl-colwidths="[4,52,20,24]"}
+
+::: {.callout-important title="一言でまとめると"}
+**この実験の条件では、ミストで濡れた服を通る熱流束は、外気温より外気の湿球温度を基準にして見積もる方がよい。** そう考えると、蒸し暑い日（湿球温度が高い日）ほどミストの効果は小さくなる。
+
+発表や面談では、条件を落とさずに言うことが大切です。「よく当たる位置で」「別の日の予測で比べて」「7日の日ごとの違いから」の3つを添えれば、§9.1 の2つの限界をふまえた正確な言い方になります。
+:::
+
+## 限界と今後の課題 {#sec-limits}
+
+| | 限界（論文 6-2節） | 何が言えなくなるか | 次にすること |
+|:--:|----------------------------|----------------------------|----------------------------|
+| 1 | 湿球温度の効果は、主に日ごとの違いから求めた | 湿球温度の効果を、風・日射・設置の日ごとの違いから切り離せない（§8.7） | 同じ日の中で湿度だけを変える実験（例：室内でミストを当てる） |
+| 2 | 服の表面での蒸発と、ミストで冷えた空気の効果を分けられない | ミスト内の気温の式と区別できない（§8.4・§11.2） | 服の外表面の温度を測り、$R_{cl}$ と外面から空気への熱伝達を分けて求める |
+| 3 | 解析に使っていない曇りの 9/26 で、式が当てはまらなかった | 式の妥当性は、晴れた7日の中の交差検証でしか確かめていない（§8.12） | 噴霧の前後に素材の重さを量る。曇りや湿った日を含め、条件を記録した確認用の日を前もって決める |
+| 4 | 容器 B の前後と、容器と素材の対応を記録で確かめていない | 前側の $h$ が分け方に左右され（§10.4）、A・B の差を素材の差と言えない（§8.10） | 毎日の設置写真とセンサーのラベルの表を残す。同じ位置で素材だけを入れ替える |
+| 5 | 実験地点で風速と日射を測っていない | 前側の回ごとのばらつき（$R^2$ 0.39 程度）の原因を確かめられない（§11.4） | 実験地点で風速・風向と日射を測る |
+| 6 | 熱流束の絶対値に不確かさがある | 校正の記録がなく、センサー自身の熱抵抗で小さく出ている可能性（$h$ は12.7〜19.8 もありうる。§10.3） | センサーを校正し、$h$ の絶対値の幅を狭める |
+| 7 | 噴霧と送風が一緒に止まった | 停止直後の速い低下が、送風とミストのどちらの停止によるか分けられない（§8.8） | 送風を続けて噴霧だけ止める回や、送風だけの回を入れる |
+| 8 | 確かめた湿球温度は16〜27 ℃ | 真夏の蒸し暑い日（28 ℃ 以上）の効果は未確認。間欠運転も見積もりだけ（§9.2・§9.4） | 蒸し暑い日に測る。実際の間欠運転で直接測る |
+| 9 | 模擬装置である | 汗をかかず、体温も調節しない。人の体にそのまま当てはめられない（§12.3） | 熱マネキンや人での確認。全身への換算 |
+
+: 限界と今後の課題（論文 6-2節） {#tbl-limits tbl-colwidths="[4,27,35,34]"}
+
+## 模擬装置と、人の体 {#sec-human}
+
+::: {.callout-caution title="直感でつかむ：この研究の数字を、人の体にどう持ち込むか"}
+この装置は、**人の体の一部分の「局所の熱流束」を、ファン側と反対側で同時に測る**道具です。人の体とは次の点が違います。
+
+- **汗と体温調節がない**：人は汗をかき、皮膚の血流で体温を調節する。装置の内側は温水で一定に保たれている。
+- **局所の値である**：前側の約93 W/m² は、正面のよく当たる位置の値。全身では、後側の約20 W/m² のような部位も含めて平均することになる（Farnham らの約18〜20 W/m² は全身の平均、§9.3）。
+- **服の重ね方と通気**：PPE のように通気性の低い服では、外側の冷却が皮膚に伝わりにくい。
+
+だから、「作業員の体から何 W 奪えるか」に直すには、部位の面積、着衣、ミストへのさらされ方などの情報が別に必要です。一方で、**湿球温度を基準に考えるという枠組み**（§5 の物理）は、濡れた面であれば人の服でも同じように働くはずで、これがこの研究の結果を外へ持ち出すときの足場になります。
+:::
+
+# 想定問答 {#sec-qa}
+
+各問いは「**答えの骨子** → **添える数字と注意**」の順で答えると、短くても筋が通ります。問いは「研究全体」「物理」「解析の方法」「止めた後と素材」「9/26 と確かさ」の5つの表に分け、右端のかっこに詳しい説明の節を示しました。
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------------|
+| どんな研究？ | ミストで濡れた作業服を通して、体側から逃げる熱がどれだけ増えるかを測り、それを気温と湿球温度のどちらで見積もれるかを比べた | 温水を循環させた容器の模擬装置。8位置の熱流束と温度を1秒ごと。屋外7日・33回＋室内2日（§1.1・§7） |
+| なぜ必要？ | ミストの効果は気温や暑さ指数の低下で評価されることが多いが、濡れた服を通して奪われる熱は、空気の温度だけでは分からない | 2025年6月施行の改正労働安全衛生規則で、熱中症対策の手順が事業者に求められた。暑さ指数 $\mathrm{WBGT}=0.7T_{wb}+0.2T_g+0.1T_a$（論文 式(1.1)）でも湿球温度の重みが最大 |
+| 一番自信のある結果は？ | 前側（ファン側）の増え方がずっと大きいこと。前後の決め方に左右されない容器 A だけでも同じ | 前側の増加の中央値約93、後側約20 W/m²。容器 A だけで約4.7倍、33回すべてで前が大きい（§8.2） |
+| 先行研究と何が違う？ | 服を介した冷却を体側の熱流束で直接測り、外気の湿球温度と結びつけた。短い噴霧のくり返し、止めた後、装置の性質も扱った | Farnham ら（2025）は熱マネキン＋PPE で湿球温度との関係は扱わない。Havenith ら（2008, 2013）は室内の定常試験でミストは扱わない（§9.3） |
+
+: 想定問答（研究全体） {#tbl-qa1 tbl-colwidths="[18,38,44]"}
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------------|
+| なぜミストでこんなに熱が逃げる？ | 水の蒸発が熱を奪うから。濡れた面では、蒸発の経路が対流の約2〜3倍の熱を運ぶ | 実験日の $\varepsilon$ は1.7〜3.2。93 W/m² を蒸発で運ぶには1 m² あたり1時間に約137 g の蒸発（§3.6・§4.5） |
+| ミストで空気が冷えても湿球温度が変わらないのはなぜ？ | 空気が失った顕熱が、水蒸気の潜熱として空気に戻り、エンタルピーがほぼ変わらないから | 実測でも差は平均 +0.29 K（最大1.52 K）。気温は中央値6.5 K 下がった（§4.4・§8.3） |
+| なぜ気温でなく湿球温度？ | 濡れた面から逃げる熱は湿球温度との差にほぼ比例するから。空気・濡れた面・熱流束の3方向から確かめた | 前側の1日抜き $R^2$：湿球温度0.39、気温 $-3.76$。切片を許すと RMSE 49.8 と66.8 で差は縮む。「この条件で、別の日をよく予測した」と言う（§8.6・§9.1） |
+| 気温より冷たいのに熱が出るのはなぜ？ | 服の表面で水が蒸発し、表面が湿球温度付近まで冷えているから | 前側132系列中41系列が気温より冷たく、それでも平均125 W/m² が外向き。ただし冷えた空気でも起こりうる（§8.4） |
+| $h\approx13$ は妥当な値？ | 服の熱抵抗と、濡れた面から空気への熱伝達の直列として説明できる | $1/h\approx0.077$。$h_c=10$〜25 と仮定すると $R_{cl}$ は0.04〜0.07 m²K/W（約0.25〜0.45 clo）（§9.3） |
+| 理論では、蒸し暑い日ほど $h$ が大きいはずでは？ | その通りで、実測は逆向き（8月の方が小さい）だった | $1+\varepsilon$ は16 ℃で約2.7、27 ℃で約4.2。8月の強い日射など、8月と9月のほかの違いが打ち消した可能性。風との関係は、堺の値でははっきりしない（§8.5・§11.4） |
+| 蒸し暑い日はどうなる？ | 湿球温度が高いので、ミストの効果は小さくなる | 33 ℃なら湿度40 ％で約140、70 ％で約70 W/m² の見積もり。確かめたのは湿球温度16〜27 ℃まで（§9.2） |
+
+: 想定問答（物理） {#tbl-qa2 tbl-colwidths="[18,38,44]"}
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------------|
+| なぜ「噴霧前からの増加」で整理しない？ | 前の回の濡れで噴霧前の基準が動き、同じ日の中で関係が崩れたから | $\Delta q$ の日の中の傾きは約29 で装置の $1/R_{in}$ に近い。基準を引かない値では約14 で $h$ とほぼ同じ（§11.1） |
+| なぜ「1日抜き」で評価した？ | 同じ日の点はよく似ているので、点で分けると当たり具合を甘く見積もるから | 独立に近い単位は7日。6日で係数を決め、残る1日を予測、を7回（§7.7） |
+| 日の中と日の間で傾きが逆とは？ | 同じ日の中では装置の内側の関係に沿って動き、日の間では外側の $h$ をなぞるから | 日の中 $-22$、日の間 $+13$。日の中の分は2 ％。$h\approx13$ は7日の日平均どうしで決まる（§8.7） |
+| ミスト内の気温の式とは区別できる？ | できない。蒸発の直接の手がかりは、濡れた熱電対が湿球温度付近まで下がったこと | 6日での $R^2$ は0.36 と0.37。広い式 (C.2) も0.37（§8.4・§11.2） |
+| 時刻はどう合わせた？ | ミストが当たった瞬間の熱流束の跳ねと、メモの時刻を照らし合わせた | 8/18 はロガーが約100秒遅れ（別の時計を持つ温湿度計で確認）。8/22 以降の補正は +12.5〜+16 秒（§7.4） |
+| 外気の温湿度はどう決めた？ | 噴霧の前後で湿度がいちばん動かなかった1台を、日ごとに外気計にした | 湿球温度の不確かさは約1 K（§4.3・§7.6） |
+| 7/21 と 9/26 はなぜ別扱い？ | どちらもメモがない。7/21 は $h$ がほかの日の約4倍で装置の構成が違った可能性があり、湿球温度の確認だけに使った。9/26 は式を確かめる日にした | 9/26 は7日で決めた式をそのまま当てはめた（§7.3・§8.12） |
+| 容器 B の前後はどう決めた？ | 噴霧への応答が大きい側を前とした。配線の記録はない | 容器 A だけで約4.7倍、33回すべてで前が大きい。逆の分け方では B だけが A と逆向きになる。容器 A だけの $h$ は約11。設置時の写真と当時の集計表から、8/1 と 8/18 の間に B の向きか配線が変わった可能性もある（§7.1・§10.4） |
+| 感度定数は合っている？ | ラベルの値を使い、室内のデータで並びを確かめた | 感度が飛び抜けたセンサーの位置は確認できた。残り7個は差が1.5 ％で、どの並びでも $h$ は12.84〜12.98（§10.4） |
+| $R^2$ が0.39 では低くない？ | 当てはまりは粗いと認める | 回ごとのミストの当たり方の違いと考えられるが、実験地点の風を測っていない（限界5、§12.2） |
+| 噴霧中の温度なしで熱流束を見積もれる？ | 容器側の温度と湿球温度だけの式で、前側 $R^2$ 0.56 | 逆算した $R_{in}$ 0.016〜0.018 が装置の値0.019〜0.024 に近い。ただし $T_{in}$ も実測値（§11.3） |
+| 経験式ではだめだった？ | 予備解析の経験式の係数は、ミストではなく装置の熱抵抗と熱容量を表していた | $b_T=34.8$ は $1/R_{in}$ と、$b_v\times60\approx3{,}630$ は $C$ と同じ大きさ（§11.6） |
+| 気象庁の日射を入れた意味は？ | 後側の当てはまりが大きく良くなり、日射の効果が見えた | 後側 $R^2$ 0.34 → 0.79。前側は良くならない。日射の観測所（大阪）は実験地点から約10 km 離れている（§11.4） |
+
+: 想定問答（解析の方法） {#tbl-qa3 tbl-colwidths="[18,38,44]"}
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------------|
+| 「止めても約半分」とは？ | 噴霧前を基準にした追加の放熱量の比（停止後10分 ÷ 噴霧中） | 前側100系列の中央値0.52。停止5分後の残存率（ある瞬間の比、中央値0.25）とは別の量（§8.8・§8.9） |
+| 止めても冷却が続くのはなぜ？ | 服に残った水が蒸発を続けるから。直後の速い低下は送風の停止による | 5分後に約1/4、8分後に約1/7 が残る。装置の時定数（65〜110秒）より長い（§8.8） |
+| 素材で違う？ | 8月の2日間に容器 A・B の差は見られたが、素材の効果とは言えない | 8回だけ、ファンに対する位置も違う、素材の対応自体がこの差から推定（循環論法）、乾きの時定数の比は1.04（§8.10） |
+| 間欠運転で節約できる？ | 5分噴霧・5分停止で、連続の約7割の冷却を半分の噴霧時間で得られる見積もり | 停止後5分の残存率の積分が約2.3分ぶん。粗い見積もりで、実際の運転では測っていない（§9.4） |
+| 送風だけでも冷えるのでは？ | 送風だけの回がなく、送風だけの効果は分けられない | 噴霧を止めると送風も止まる装置だった。送風だけ続ける回を入れるのが課題（限界7、§12.2） |
+
+: 想定問答（止めた後と素材） {#tbl-qa4 tbl-colwidths="[18,38,44]"}
+
+| 聞かれそうなこと | 答えの骨子 | 添える数字と注意 |
+|------------------|----------------------|----------------------------|
+| 9/26 はなぜ外れた？ | 1回目は式と合い、2回目以降は噴霧前の熱流束が回を追って上がった。服に残った水の影響の可能性がある | 実測156 に対し予測約95 W/m²。噴霧による増え方はほかの日と同じくらい。曇りで、最も湿っている（風は特に弱くはない）。水の量は未測定で、条件の記録もない（§8.12） |
+| 9/26 の原因をどう確かめる？ | 噴霧の前後に素材の重さを量り、曇りや湿った日を含めて、条件を記録した確認用の日をつくる | 日射の弱さと空気の湿り具合は 9/26 に重なっていて、今のデータでは分けられない（限界3） |
+| 結果はどのくらい確か？ | 仮定した測定誤差や解析の選び方の範囲では、前側の判断は変わらない | 5,000回すべてで湿球温度の式が上。前側の $h$ は11.9〜13.9。432通りでも100 ％（切片つきの気温の式に対しては94.7 ％）（§10.2・§10.4） |
+| 熱流束の値そのものは正しい？ | 相対的な比較は確か。絶対値は、センサー自身の熱抵抗で小さめに出ている可能性がある | 0〜35 ％の過小評価を仮定すると $h$ は12.7〜19.8。湿球温度か気温かの判断は変わらない（§10.3） |
+| 日射との相関は有意？ | 向きと大きさははっきりしているが、有意かどうかは境目 | p＝0.034 だが、時刻の誤差の範囲で0.03〜0.09 と動く（§10.6・§11.4） |
+| 実際の作業員にどのくらい効く？ | 局所の熱流束を測る模擬装置なので、直接は言えない | 全身に換算するには部位の面積・着衣・さらされ方などが要る。汗や体温調節も再現しない（§12.3） |
+| Farnham らの約18〜20 W/m² より大きいのはなぜ？ | 比べている量と条件が違うから | 向こうは全身平均・距離4〜7 m・PPE。こちらは正面のよく当たる位置・1.5〜2.5 m。こちらでも後側は約20 W/m²（§9.3） |
+| 服の外側で蒸発しても、肌は冷えにくいのでは？ | その通りで、だから蒸発量ではなく体側の熱流束を直接測った | Havenith ら（2013）は、外側の層だけ濡れると皮膚の冷却に役立つ熱は蒸発潜熱から計算した値の4割未満と報告（§9.3） |
+
+: 想定問答（9/26 と確かさ） {#tbl-qa5 tbl-colwidths="[18,38,44]"}
+
+# 付録：論文の式の一覧 {#sec-eqlist .unnumbered}
+
+論文で番号が付いた式と、このノートで説明している節の対応です。
+
+| 番号 | 式 | 意味 | 節 |
+|:-----:|--------------------------------|----------------------------|:-----:|
+| (1.1) | $\mathrm{WBGT}=0.7T_{wb}+0.2T_g+0.1T_a$ | 屋外の暑さ指数。湿球温度の重みが最大 | §13 |
+| (2.1) | $q=h_d(T_s-T_a)$、$h_d=1/(R_{cl}+1/h_c)$ | 乾いた服：気温の式 | §3.3 |
+| (2.2) | $q=h(T_s-T_{wb})$、$h=1/\{R_{cl}+1/(h_c(1+\varepsilon))\}$ | 濡れた服：湿球温度の式 | §5.7 |
+| (2.3) | $q=(T_{in}-T_s)/R_{in}-C\,dT_s/dt$ | 装置の式（内側） | §6.2 |
+| (3.1) | RMSE、$R^2=1-\sum(y-\hat y)^2/\sum(y-\bar y)^2$ | 予測の良さ | §7.7 |
+| (5.1) | $1/h=R_{cl}+1/(h_c(1+\varepsilon))$ | $h$ の内訳 | §9.3 |
+| (A.1) | $q=-k\,dT/dx$ | フーリエの法則 | §3.2 |
+| (A.2) | $q=(T_i-T_o)/R$、$R=d/k$ | 層の熱抵抗 | §3.2 |
+| (A.3) | $q=(T_{in}-T_s)/R_{in}=(T_s-T_o)/R_o$ | センサーの位置で回路を分ける | §3.3 |
+| (A.4) | $p_{sat}=0.61094\exp\{17.625T/(T+243.04)\}$ | 飽和水蒸気圧（Magnus 型） | §4.1 |
+| (A.5) | $\varphi=p_v/p_{sat}$、$x=0.622\,p_v/(p-p_v)$ | 相対湿度と絶対湿度 | §4.2 |
+| (A.6) | $c_p(T_a-T_{wb})=L\{x_s(T_{wb})-x_a\}$ | 湿球温度の定義 | §4.3 |
+| (A.7) | $T_{wb}=f(T_a,\varphi)$（arctan を組み合わせた式） | Stull の近似式 | §4.3 |
+| (A.8) | $c_p\,\Delta T_a+L\,\Delta x=0$ | ミストで空気のエンタルピーは保たれる | §4.4 |
+| (A.9) | $q=h_c(T_w-T_a)+(h_cL/c_p)\{x_s(T_w)-x_a\}$ | 濡れた面の熱収支 | §5.3 |
+| (A.10) | $q=h_c(T_w-T_{wb})+(h_cL/c_p)\{x_s(T_w)-x_s(T_{wb})\}$ | 温度の0点を湿球温度に移す | §5.4 |
+| (A.11) | $q=h_c(1+\varepsilon)(T_w-T_{wb})$、$\varepsilon=s/\gamma$ | 曲線を直線で近似 | §5.5 |
+| (A.12) | $q=h_c(1+w\varepsilon)(T_w-T_{wb})-h_c(1-w)(T_a-T_{wb})$ | 一部だけ濡れた面 | §5.6 |
+| (A.13) | $C\,dT/dt=q_i-q_e$ | 熱容量の収支 | §6.2 |
+| (A.14) | $T(t)=T_o+\{T(0)-T_o\}e^{-t/\tau}$、$\tau=RC$ | 指数関数の応答と時定数 | §6.3 |
+| (A.15) | $C\,dT_s/dt=(T_{in}-T_s)/R_{in}-q$ | センサーの位置の熱収支 | §6.2 |
+| (A.16) | $q=(T_{in}-T_{wb})/(R_{in}+1/h)$ | 内側と外側をつなぐ | §6.5 |
+| (C.1) | $\Delta q\approx b(T_{s0}-T_{wb})$ | 噴霧前からの増加の式 | §11.1 |
+| (C.2) | $q=a(T_s-T_a)+b(T_a-T_{wb})$ | 広い式 | §11.2 |
+| (C.3) | $q=h(T_s-T_{wb})-cG$ | 日射を加えた式 | §11.4 |
+| (C.4) | $\Delta q=b_0+b_T\theta+b_vv$ | 予備解析の経験式 | §11.6 |
+
+: 論文の式の一覧 {#tbl-eqlist tbl-colwidths="[8,54,30,8]"}

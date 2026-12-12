@@ -1,0 +1,491 @@
+---
+title: "ミスト服研究の基礎ノート（卒業論文 v.3 対応・統合版）"
+subtitle: "論文の流れに沿って、式と物理・模式図・データの読み方・確かさを1冊で理解する"
+date: 2026-12-06
+date-format: "YYYY年M月D日"
+lang: ja
+number-sections: true
+crossref:
+  eq-prefix: "式"
+  tbl-prefix: "表"
+  fig-prefix: "図"
+format:
+  pdf:
+    pdf-engine: lualatex
+    latex-auto-install: false
+    documentclass: scrartcl
+    classoption: ["parskip=half"]
+    papersize: a4
+    fontsize: 10pt
+    linestretch: 1.22
+    geometry:
+      - top=17mm
+      - bottom=19mm
+      - left=18mm
+      - right=18mm
+    toc: false
+    colorlinks: true
+    linkcolor: "mteal"
+    urlcolor: "mteal"
+    callout-icon: false
+    tbl-cap-location: top
+    fig-pos: "htbp"
+    include-in-header:
+      - text: |
+          \usepackage{luatexja-fontspec}
+          \setmainfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setsansfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setmainjfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \setsansjfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+          \usepackage{xcolor}
+          \definecolor{mteal}{HTML}{006A60}
+          \definecolor{mblue}{HTML}{295F8B}
+          \definecolor{mamber}{HTML}{9A560F}
+          \definecolor{mink}{HTML}{172B36}
+          \definecolor{minksub}{HTML}{50626B}
+          \definecolor{mtint}{HTML}{EDF7F3}
+          \definecolor{mline}{HTML}{CDDBD9}
+          \AtBeginDocument{%
+            \definecolor{quarto-callout-note-color}{HTML}{006A60}%
+            \definecolor{quarto-callout-note-color-frame}{HTML}{006A60}%
+            \definecolor{quarto-callout-tip-color}{HTML}{295F8B}%
+            \definecolor{quarto-callout-tip-color-frame}{HTML}{295F8B}%
+            \definecolor{quarto-callout-warning-color}{HTML}{9A560F}%
+            \definecolor{quarto-callout-warning-color-frame}{HTML}{9A560F}%
+            \definecolor{quarto-callout-important-color}{HTML}{8A3B2E}%
+            \definecolor{quarto-callout-important-color-frame}{HTML}{8A3B2E}%
+            \definecolor{quarto-callout-caution-color}{HTML}{5B4B8A}%
+            \definecolor{quarto-callout-caution-color-frame}{HTML}{5B4B8A}%
+          }
+          \addtokomafont{disposition}{\sffamily\bfseries}
+          \addtokomafont{section}{\color{mteal}}
+          \addtokomafont{subsection}{\color{mink}}
+          \addtokomafont{subsubsection}{\color{mink}}
+          \addtokomafont{title}{\color{mink}}
+          \setkomafont{subtitle}{\normalsize\sffamily\color{minksub}}
+          \addtokomafont{caption}{\small}
+          \addtokomafont{captionlabel}{\bfseries}
+          \usepackage{etoolbox}
+          \AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.25}}
+          \usepackage{float}
+          \usepackage{multicol}
+          \usepackage{tikz}
+          \usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning,calc,decorations.pathmorphing,patterns}
+          \usepackage{pgfplots}
+          \pgfplotsset{compat=1.18}
+          \usepgfplotslibrary{fillbetween}
+          \definecolor{cteal}{HTML}{00927F}
+          \definecolor{camber}{HTML}{C2650E}
+          \definecolor{cblue}{HTML}{2F6DB5}
+          \definecolor{crose}{HTML}{B03A5B}
+          \pgfplotsset{mstyle/.style={axis lines=left, tick label style={font=\footnotesize}, label style={font=\small}, grid=major, grid style={line width=.2pt, draw=gray!25}, legend style={font=\footnotesize, draw=none, fill=white, fill opacity=0.85, text opacity=1}, legend cell align=left}}
+          \raggedbottom
+          \DeclareRobustCommand{\focusbadge}{\colorbox{mamber}{\textcolor{white}{\footnotesize\sffamily\bfseries\,重点\,}}\enspace}
+          \newcommand{\focus}{\texorpdfstring{\focusbadge}{【重点】}}
+          \makeatletter\@secpenalty=0\makeatother
+          \makeatletter\newdimen\LTfix@colroom\newcount\LTfix@page
+          \AtBeginEnvironment{longtable}{\global\LTfix@colroom\@colroom\global\LTfix@page\c@page}
+          \AfterEndEnvironment{longtable}{\ifnum\c@page=\LTfix@page\global\@colroom\LTfix@colroom\fi}\makeatother
+          \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+          \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+---
+
+```{=latex}
+\begingroup\small
+\setcounter{tocdepth}{2}
+\begin{multicols}{2}
+\tableofcontents
+\end{multicols}
+\endgroup
+```
+
+# はじめに {.unnumbered}
+
+このノートは、卒業論文 v.3（以下「**論文**」）を理解するための1冊です。これまでの3つの資料を、論文 v.3 の内容に合わせて直し、1つにまとめました。
+
+| これまでの資料 | 主な中身 | このノートでの扱い |
+|------------------|----------------------|------------------------------|
+| 基礎ノート　式と物理の詳しい解説 | 式の導出、熱と湿り空気の物理、統計の道具 | 第2〜6章の土台。論文の付録Aの順に組み直し、記号を v.3 にそろえた |
+| 模式図と数式の対応（スライド） | 層ごとの式と、それを直列につないだ研究の式 | 第1章の全体の地図（@fig-map）と @tbl-map にまとめた |
+| 基礎ノート　わかりやすい版 | 研究の要点、言葉の表、装置とデータ処理、想定問答 | 第1章・第7章・第8章・第13章に入れ、v.3 の結果と表現に合わせた |
+
+: これまでの3つの資料と、このノートでの扱い {#tbl-sources tbl-colwidths="[28,32,40]"}
+
+重なっていた説明（湿球温度の考え方、熱抵抗の足し算、装置の遅れ、1日抜きの交差検証など）は、いちばん詳しい説明を1か所に残し、ほかの場所からはそこを指すようにしました。v.3 で論文から外れた内容（服の水の量を状態に持つモデル、放射の一次近似の詳しい扱い、ビオ数など）は載せていません。
+
+## 読み方 {.unnumbered}
+
+- **まず全体をつかむ**：第1章 → 第8章（結果）→ 第12章（結論と限界）→ 第13章（想定問答）。
+- **式と物理を根本から理解する**：第2章 → 第3〜6章（論文の第2章と付録Aにあたる）。
+- **確かさを説明できるようにする**：第7章の最後の2節 → 第10章 → 第11章。
+
+| 論文 | 内容 | このノート |
+|------------|------------------------------|------------------|
+| 要旨・第1章 | 背景・未解明の点・目的 | 第1章 |
+| 記号表・用語 | 記号と言葉の決まり | 第2章 |
+| 第2章・付録A | 理論と式の導出 | 第3章（2-1、A-1）、第4章（2-2、A-2・A-3）、第5章（2-2(3)・2-3、A-4）、第6章（2-4、A-5） |
+| 第3章 | 実験と解析の方法 | 第7章 |
+| 第4章 | 結果 | 第8章 |
+| 第5章 | 考察 | 第9章 |
+| 付録B・付録C | 結果の確かさ・補助の解析 | 第10章・第11章 |
+| 第6章 | 結論と課題 | 第12章 |
+| 付録D | 時計の照合・全測定日の記録 | 第7章（時計の照合だけ） |
+
+: 論文の章と、このノートの章の対応 {#tbl-chapters tbl-colwidths="[18,32,50]"}
+
+## このノートの決まり {.unnumbered}
+
+- 右端に **(2.2)** や **(A.11)** のように番号が付いた式は、論文と同じ番号の式です。番号のない式は、説明のためにこのノートで足した式です。
+- 「論文 2-3節」「論文 表4.3」は論文の節・表を、「§5.7」はこのノートの節を指します。
+- 囲みの色で役割を分けました。**緑**＝この章で答える問いと先に結論、**青**＝数値で確かめる、**紫**＝直感でつかむ、**茶**＝注意、**赤茶**＝山場。見出しの \focusbadge{}は、つまずきやすいので特に丁寧に読んでほしい所です。
+- 実験データでない数値（説明のために置いた値や、このノートで式から計算した値）は、その都度「説明用」と書きました。
+
+::: {.callout-warning title="v.2 から v.3 で変わった所（このノートの読み方に関わるもの）"}
+- **記号**：飽和水蒸気圧曲線の傾きは $\Delta$ ではなく $s$、蒸発による倍率は $\Delta/\gamma$ ではなく $\varepsilon=s/\gamma$、濡れた面の熱伝達率は $h_{wet}$ ではなく $h_c(1+\varepsilon)$ と書く。$\Delta$ は「差」（$\Delta q$ など）にだけ使う。
+- **言い方**：素材の対応（A＝ポリエステル、B＝綿）は「推定」、9/26 の外れは「服に残った水の影響の**可能性**」、ミストを浴びた空気の気温を基準にした式とは「区別できない」、湿球温度の効果は「主に日ごとの違いから求めた」。
+- **理論との関係**：理論は「蒸し暑い日ほど $h$ が大きい」と予想するが、実測は逆向きだった（§8.5）。
+- **外した内容**：服の水の量を状態に持つモデル（旧第6章・旧付録B）は論文から外れたので、このノートにも載せていない。
+:::
+
+# 研究の全体像 {#sec-overview}
+
+::: {.callout-note title="この章で答える問い"}
+- この研究は何を問い、何を測ったのか。
+- 何が分かり、何がまだ言えないのか。
+- 研究の式は、装置のどの場所の、どの物理から組み上がっているのか。
+:::
+
+## 何を調べたか
+
+屋外作業の暑さ対策として、ミストファンが広く使われています。ミストの効果は「気温が何度下がったか」で語られることが多いのですが、**服がミストで濡れたとき、体から逃げる熱がどれだけ増えるか、それが外気のどの条件で決まるか**は、あまり調べられていません（論文 1-3節）。
+
+乾いた服なら、体から逃げる熱は「服の内側の温度 $T_s$ と気温 $T_a$ の差」に比例すると考えられます。濡れた服で、$T_a$ の代わりに何を使えばよいか。これがこの研究の中心の問いです（@fig-question）。
+
+::: {#fig-question}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=0.78cm,y=1cm,>=Stealth,font=\small]
+\fill[mtint] (18.6,-1.15) rectangle (36.6,3.45);
+\draw[->,line width=.8pt,color=mink] (19,0) -- (36.3,0) node[anchor=west,font=\footnotesize]{℃};
+\foreach \t in {20,22,...,36} {\draw[color=mink] (\t,0.07)--(\t,-0.07) node[anchor=north,font=\scriptsize]{\t};}
+\fill[mblue] (21.9,0) circle (3.2pt);
+\node[anchor=north,text=mblue,align=center,font=\footnotesize] at (21.9,-0.42) {外気の湿球温度\\$T_{wb}=21.9$};
+\fill[cblue!55] (24,0) circle (2.6pt);
+\node[anchor=north,text=cblue,align=center,font=\footnotesize] at (25.4,-0.42) {ミストを浴びた\\空気 約24};
+\fill[mteal] (30,0) circle (3.2pt);
+\node[anchor=north,text=mteal,align=center,font=\footnotesize] at (29.6,-0.42) {服の内側 $T_s$\\（説明用 30）};
+\fill[camber] (31,0) circle (3.2pt);
+\node[anchor=north,text=camber,align=center,font=\footnotesize] at (32.4,-0.42) {外気の気温\\$T_a$ 約31};
+% 気温の式
+\node[anchor=west,font=\footnotesize\bfseries,text=crose] at (18.8,2.85) {気温の式 $q=h_d(T_s-T_a)$};
+\draw[->,line width=2pt,color=crose] (31,2.35) -- (30.1,2.35);
+\node[anchor=west,font=\footnotesize,text=crose] at (31.2,2.35) {$T_s<T_a$ なので $q<0$：熱は入ってくるはず};
+\draw[dotted,color=crose] (31,0.1) -- (31,2.35);
+% 湿球温度の式
+\node[anchor=west,font=\footnotesize\bfseries,text=mteal] at (18.8,1.6) {湿球温度の式 $q=h(T_s-T_{wb})$};
+\draw[->,line width=2pt,color=mteal] (30,1.1) -- (22.0,1.1);
+\node[anchor=north,font=\footnotesize,text=mteal] at (26,1.0) {$T_s>T_{wb}$ なので $q>0$：熱は外へ};
+\draw[dotted,color=mteal] (30,0.1) -- (30,2.35);
+\draw[dotted,color=mblue] (21.9,0.1) -- (21.9,1.1);
+\node[anchor=north east,align=right,font=\scriptsize,text=mink] at (36.5,3.4) {実測（前側132系列）：41系列で $T_s<T_a$。\\それでも熱流束は平均125 W/m$^2$ で外向き};
+\end{tikzpicture}
+```
+
+研究の問いを温度の数直線で見る。値は9/19 第4回のもの（論文 4-1節。$T_s$ だけ説明用）。服の内側が気温より冷たいとき、2つの式は熱の向きについて逆の予測をする。実測は湿球温度の式の向きだった（§8.4）。
+:::
+
+**測ったもの。** 約37 ℃の温水を循環させた容器を人の体の代わりにし、その表面に熱流束センサーと作業服素材を重ねた模擬装置を屋外に置きました（論文 3-1節）。容器はA・Bの2つで、それぞれ前（ファン側）に2点、後ろに2点、合わせて8位置（P1〜P8）で、服の内側の**熱流束 $q$** と**温度 $T_s$** を1秒ごとに記録しました。ミストファンで5分または10分噴霧し、**7日・33回**（264系列）を解析しました。ほかに、ミストを使わない室内の基準測定を2日行いました。
+
+**比べた2つの式**（論文 2-3節）
+
+$$
+q=h_d\,(T_s-T_a)\quad\text{（気温の式）}\qquad\qquad q=h\,(T_s-T_{wb})\quad\text{（湿球温度の式）}
+$$
+
+## 分かったこと・まだ言えないこと {#sec-findings}
+
+論文の結論6つを、根拠の数字と「まだ言えないこと」と一緒に並べます（論文 6-1節）。
+
+| | 分かったこと | 根拠の数字 | まだ言えないこと |
+|:--:|------------------------|------------------------|------------------------|
+| 1 | ミストで服の内側の熱流束が大きく増えた | 前側の増加 $\Delta q$ は中央値約93 W/m²、後側の約5倍。容器Aだけでも約4.7倍 | 容器Bの前後は「応答が大きい側」で決めた |
+| 2 | ミストを浴びた空気は、外気と同じ湿球温度を保った | 気温は中央値6.5 K下がっても、湿球温度の差は平均 +0.29 K。濡れた熱電対は湿球温度付近まで下がった | 湿球温度の不確かさは約1 K |
+| 3 | よく当たる位置では、湿球温度の式が気温の式より別の日をよく予測した | $h\approx13$ W/(m²K)、日ごとに10.8〜13.6。1日抜きで7日すべて湿球温度の式が勝ち | ミスト内の気温の式とは区別できない。情報は7日分の日ごとの違いだけ |
+| 4 | 曇りの9/26では、式が実測を大きく下回った | 実測156 W/m² に対し予測約95。1回目は合い、2回目以降は噴霧前の値が上昇 | 服に残った水は「可能性」。水の量は未測定 |
+| 5 | 噴霧を止めた後も冷却が続いた | 停止後10分の追加放熱は噴霧中の約半分（中央値0.52） | 8月のA・Bの差は、素材の効果とは決められない |
+| 6 | 測定値に含まれる装置の性質を分けて評価できた | $R_{in}$ 約0.02〜0.05 m²K/W、$C$ 約1,900〜4,500 J/(m²K)、時定数65〜110秒 | 容器壁の材質と厚さは要確認 |
+
+: 論文の結論と、その根拠・限界 {#tbl-findings tbl-colwidths="[4,28,36,32]"}
+
+**一言でまとめると**：この実験の条件では、ミストで濡れた服を通る熱流束は、外気温より外気の湿球温度を基準にして見積もる方がよい。そう考えると、蒸し暑い日（湿球温度が高い日）ほどミストの効果は小さくなる（§9.2）。
+
+## 全体の地図：場所ごとの式と、研究の式 {#sec-map}
+
+研究の式は、温水から外気までの熱の通り道を、層ごとの式でつなぐと出てきます。@fig-map は通り道を電気回路にたとえた地図、@tbl-map はその場所で成り立つ式の一覧です。
+
+::: {#fig-map}
+```{=latex}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\scriptsize]
+\def\H{2.9}
+\fill[mamber!16] (0,0) rectangle (1.6,\H);
+\fill[gray!16] (1.6,0) rectangle (3.9,\H);
+\fill[mteal!16] (3.9,0) rectangle (5.3,\H);
+\fill[cblue!8] (5.3,0) rectangle (7.7,\H);
+\fill[cblue!24] (7.7,0) rectangle (9.3,\H);
+\fill[cblue!13] (9.3,0) rectangle (11.2,\H);
+\fill[cblue!5] (11.2,0) rectangle (14.6,\H);
+\fill[gray!7] (14.6,0) rectangle (17.2,\H);
+\foreach \x/\t in {0.8/温水, 2.75/①\,容器壁・\\シリコン布, 4.6/②\,セン\\サー面, 6.5/③\,作業服\\＋空気層, 8.5/④\,濡れた\\外面, 10.25/⑤\,境界層, 12.9/⑥\,ミストの層, 15.9/⑦\,外気}{
+  \node[anchor=north,font=\scriptsize\bfseries,align=center] at (\x,\H-0.05) {\t};}
+\node[align=center] at (0.8,1.6) {$T_{in}$\\約35〜36 ℃};
+\node[align=center] at (2.75,1.6) {熱抵抗 $R_{in}$\\熱容量 $C$};
+\node[align=center] at (4.6,1.6) {$T_s$、$q$\\（測る）};
+\node[align=center] at (6.5,1.6) {熱抵抗 $R_{cl}$\\（伝導）};
+\node[align=center] at (8.5,1.6) {$T_w$\\対流＋蒸発};
+\node[align=center] at (10.25,1.65) {$h_c$、$\delta$\\熱と水蒸気が\\分子の動きで通る};
+\node[align=center] at (12.9,1.75) {気温↓・湿度↑\\湿球温度は一定};
+\node[align=center] at (15.9,1.75) {$T_a$、$\varphi$ から\\$T_{wb}$ を計算};
+% circuit
+\draw[line width=.8pt,color=mink] (0.8,0.55) -- (16.3,0.55);
+\draw[line width=.8pt,fill=white] (2.25,0.4) rectangle (3.25,0.7); \node[anchor=south] at (2.75,0.72) {};
+\node at (2.75,0.55) {$R_{in}$};
+\draw[line width=.8pt,fill=white] (6.0,0.4) rectangle (7.0,0.7); \node at (6.5,0.55) {$R_{cl}$};
+\draw[line width=.8pt,fill=white] (9.0,0.38) rectangle (11.5,0.72); \node at (10.25,0.55) {$1/\{h_c(1+\varepsilon)\}$};
+\fill[mamber] (0.8,0.55) circle (2.4pt);
+\fill[mteal] (4.6,0.55) circle (2.4pt);
+\fill[mblue] (8.5,0.55) circle (2.4pt);
+\fill[mblue] (16.3,0.55) circle (2.4pt);
+\node[anchor=north] at (0.8,0.45) {$T_{in}$};
+\node[anchor=north] at (8.5,0.45) {$T_w$};
+\node[anchor=north] at (16.3,0.45) {$T_{wb}$};
+\draw[line width=.8pt] (4.6,0.55) -- (4.6,0.3);
+\draw[line width=1.3pt] (4.35,0.3) -- (4.85,0.3);
+\draw[line width=1.3pt] (4.35,0.2) -- (4.85,0.2);
+\node[anchor=west] at (4.88,0.25) {$C$};
+\node[anchor=east] at (4.55,0.45) {$T_s$};
+\node[align=center,text=minksub] at (13.4,0.25) {ミストの層の中でも外でも\\湿球温度は同じ $T_{wb}$};
+% arrows
+\draw[->,line width=1.1pt,color=mteal] (0.3,\H+0.25) -- (7.2,\H+0.25);
+\node[anchor=west,text=mteal,font=\scriptsize\bfseries] at (7.3,\H+0.25) {熱流束 $q$（容器側→外を正）};
+\draw[<-,line width=1.1pt,color=mblue] (11.6,\H+0.25) -- (17.0,\H+0.25);
+\node[anchor=south,text=mblue,font=\scriptsize\bfseries] at (14.3,\H+0.28) {ファンの風とミスト（1.5〜2.5 m）};
+% braces
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},line width=.7pt,color=mamber] (0,-0.12) -- (5.3,-0.12);
+\node[anchor=north,align=center,font=\scriptsize] at (2.65,-0.32) {\textbf{装置の式（内側）}\\$q=\dfrac{T_{in}-T_s}{R_{in}}-C\dfrac{dT_s}{dt}$\quad(2.3)};
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},line width=.7pt,color=mteal] (4.6,-1.55) -- (16.3,-1.55);
+\node[anchor=north,align=center,font=\scriptsize] at (10.45,-1.75) {\textbf{湿球温度の式（外側）}\quad $q=h\,(T_s-T_{wb})$,\quad $h=\dfrac{1}{R_{cl}+1/\{h_c(1+\varepsilon)\}}$\quad(2.2)};
+\draw[decorate,decoration={brace,amplitude=5pt},line width=.7pt,color=minksub] (16.3,-2.75) -- (0.8,-2.75);
+\node[anchor=north,font=\scriptsize] at (8.55,-2.95) {\textbf{内側と外側をつなぐ}（噴霧中に $T_s$ がほぼ一定のとき）\quad $q=\dfrac{T_{in}-T_{wb}}{R_{in}+1/h}$\quad(A.16)};
+\end{tikzpicture}
+```
+
+全体の地図。温度の差を電圧、熱流束を電流、熱抵抗を電気抵抗、熱容量をコンデンサーにたとえた。①〜⑦は @tbl-map の場所の番号。層の厚さは誇張してある。
+:::
+
+| 場所 | そこで成り立つ式 | 論文 | このノート |
+|------------|------------------------------------|----------|----------|
+| ① 容器壁・シリコン布 | 熱容量 $C$ にたまる熱：$C\,dT_s/dt=(T_{in}-T_s)/R_{in}-q$ | (A.15)→(2.3) | §6.2 |
+| ② センサー面 | 電圧を感度で割って $q$。噴霧前の値 $q_0$、増加 $\Delta q=q-q_0$ | 3-2節、3-4節 | §7.3 |
+| ③ 作業服＋空気層 | 伝導：$q=(T_s-T_w)/R_{cl}$、$R=d/k$ | (A.1)(A.2) | §3.2 |
+| ④ 濡れた外面 | 熱収支：$q=h_c(T_w-T_a)+\dfrac{h_cL}{c_p}\{x_s(T_w)-x_a\}$ → $q=h_c(1+\varepsilon)(T_w-T_{wb})$ | (A.9)〜(A.12) | §5.3〜§5.6 |
+| ⑤ 境界層 | 熱も水蒸気も同じ層を通る（ルイスの関係）。$h_c\approx k_{air}/\delta$ | A-4節 | §3.3、§5.2 |
+| ⑥ ミストの層 | 蒸発してもエンタルピー一定：$c_p\Delta T_a+L\Delta x=0$ → 湿球温度は変わらない | (A.8) | §4.4 |
+| ⑦ 外気 | 湿球温度の定義：$c_p(T_a-T_{wb})=L\{x_s(T_{wb})-x_a\}$、計算は Stull の式 | (A.4)〜(A.7) | §4.1〜§4.3 |
+| 直列につなぐ | $T_s-T_{wb}=q\bigl[R_{cl}+1/\{h_c(1+\varepsilon)\}\bigr]$ → 研究の式 | (2.2) | §5.7 |
+| 解析の式 | 原点を通る最小二乗で $h$、1日抜きで RMSE と $R^2$ | (3.1) | §7.8、§7.9 |
+
+: 場所ごとの式と、論文・このノートの対応 {#tbl-map tbl-colwidths="[17,47,15,21]"}
+
+::: {.callout-caution title="直感でつかむ：研究の式を読むための3つの鍵"}
+1. **「差」×「通しやすさ」＝流れ。** 熱は温度の差に押されて流れ、流れやすさは $h$（＝熱抵抗の逆数）。層を順に通るなら熱抵抗は足し算（§3.2）。
+2. **たまる量と流れ。** 「たまる熱の増え方 ＝ 入る熱 − 出る熱」。熱容量のある所では温度が遅れて変わる（§2.3、第6章）。
+3. **温度と湿り気の両替。** 蒸発は「湿り気の差」が押し出す熱。両替レート $\gamma$ で温度の差に直すと、出口が $1+\varepsilon$ 倍に広がった対流と同じ形になり、基準の温度が湿球温度に移る（§4.5、第5章）。
+:::
+
+# 記号・言葉・数学の道具 {#sec-tools}
+
+この章は辞書として使います。\focusbadge{}の付いた3つの節（§2.3、§2.4、§2.6）は、ほかの章の土台なので最初に読んでください。
+
+## 記号
+
+論文の記号表（論文 表1）の15個に、付録とこのノートで使う記号を足しました。温度の「差」は K（ケルビン）で書きます。1 K の差は 1 ℃ の差と同じです。
+
+| 記号 | 意味 | 単位 | 補足 |
+|--------|----------------------------|--------|------------------------------|
+| $q$ | 熱流束（センサー面を体側から外へ通る向きを正） | W/m² | 1 m² を毎秒通る熱 |
+| $q_0$ | 噴霧前の熱流束（基準区間の中央値） | W/m² | 基準区間は噴霧開始の180〜31秒前 |
+| $\Delta q$ | 噴霧による熱流束の増加（噴霧中の平均 − $q_0$） | W/m² | $\Delta$ はこのノートでは「差」にだけ使う |
+| $T_s$ | センサー面の温度（服の内側。皮膚温にあたる） | ℃ | 服の外面の温度ではない |
+| $T_{in}$ | 容器側の温度（容器の内側の、温水に接する部分） | ℃ | GL820 の CH1〜8 |
+| $T_a$、$T_{wb}$ | 外気の気温、外気の湿球温度 | ℃ | 湿球温度は Stull の式で計算 |
+| $h$ | 湿球温度の式 $q=h(T_s-T_{wb})$ の係数 | W/(m²K) | 前側で約13 |
+| $h_d$ | 気温の式 $q=h_d(T_s-T_a)$ の係数 | W/(m²K) | |
+| $h_c$ | 服の表面と空気の間の対流熱伝達率 | W/(m²K) | 風が強いほど大きい |
+| $\varepsilon$ | 蒸発による熱伝達の増え方（$s/\gamma$） | − | 濡れた面では熱伝達が $1+\varepsilon$ 倍。1.7〜3.2 |
+| $R_{cl}$、$R_{in}$ | 服の熱抵抗、容器側の熱抵抗 | m²K/W | $R_{in}$ は温水〜センサー面 |
+| $C$、$\tau$ | センサーの内側の層の熱容量、時定数 $R_{in}C$ | J/(m²K)、s | |
+
+: 論文の記号表の記号 {#tbl-sym-main tbl-colwidths="[12,44,12,32]"}
+
+| 記号 | 意味 | 単位 | 出てくる所 |
+|--------|----------------------------|--------|------------------------------|
+| $T_w$ | 濡れた面（服の外面）の温度。測っていない | ℃ | (A.9)〜(A.12) |
+| $T_i$、$T_o$ | 層の体側の面と外側の面の温度。$T_o$ は外側の基準の温度にも使う | ℃ | (A.2)(A.3)(A.14) |
+| $R_o$ | センサーより外側の熱抵抗 | m²K/W | (A.3) |
+| $k$、$d$ | 熱伝導率、層の厚さ | W/(m K)、m | (A.1)(A.2) |
+| $p$、$p_v$、$p_{sat}(T)$ | 大気圧（101.325）、水蒸気圧、飽和水蒸気圧 | kPa | (A.4)(A.5) |
+| $\varphi$ | 相対湿度。(A.5) では0〜1、Stull の式 (A.7) では％のまま | − | (A.5)(A.7) |
+| $x$、$x_a$、$x_s(T)$ | 絶対湿度（乾き空気1 kg あたりの水蒸気の kg）、外気の値、温度 $T$ での飽和値 | kg/kg | (A.5)(A.6) |
+| $s$ | 飽和水蒸気圧曲線の傾き $dp_{sat}/dT$ | kPa/K | (A.11) |
+| $\gamma$ | 乾湿計定数 $c_pp/(0.622L)\approx0.067$ | kPa/K | (A.11) |
+| $c_p$、$L$ | 空気の定圧比熱 1,006、水の蒸発潜熱 $2.45\times10^6$ | J/(kg K)、J/kg | (A.6)(A.9) |
+| $w$ | 濡れた面積の割合（0〜1） | − | (A.12) |
+| $\theta$、$v$ | 温度の低下 $T_{s0}-T_s$、冷却の速さ $-dT_s/dt$ | K、K/min | (C.4) |
+| $T_{s0}$ | 噴霧前のセンサー面温度 | ℃ | (C.1) |
+| $G$、$c$ | 気象庁の全天日射量、日射が熱流束を減らす割合 | W/m²、− | (C.3) |
+| $\beta$ | 噴霧前の熱流束 $q_0$ の係数 | − | 論文 C-5節 |
+| $\omega_i$、$u_i$ | 最小二乗の重み、説明に使う温度差 | −、K | §7.9 |
+
+: 付録とこのノートで使う記号 {#tbl-sym-sub tbl-colwidths="[16,46,14,24]"}
+
+::: {.callout-warning title="取り違えやすい記号"}
+- $\varepsilon$ は**蒸発による倍率**。放射の教科書では放射率を $\varepsilon$ と書くが、このノートでは放射率を $e$ と書く。
+- $\Delta$ は**差**だけ（$\Delta q$、$\Delta T_a$、$\Delta x$）。v.2 の「飽和曲線の傾き $\Delta$」は $s$ になった。
+- $T_o$ は「外側の基準の温度」。乾いた服なら $T_a$、濡れた服なら $T_{wb}$ が入る（§3.2）。
+:::
+
+## 言葉
+
+論文の用語（論文 記号表の後）と、物理・統計の言葉をまとめます。
+
+| 言葉 | 意味 |
+|--------------|----------------------------------------------------|
+| 容器 A・B | 左右に並べた2つの容器。A にポリエステル、B に綿を付けたと**推定**（§7.1） |
+| 前側・後側 | ファンに向いた面が前側（よく当たる）、その反対が後側。P1・P2＝A前、P3・P4＝A後、P5・P6＝B後、P7・P8＝B前 |
+| 系列 | 1回の噴霧の、1つの位置の記録。33回 × 8位置 ＝ 264系列 |
+| 基準区間・超過分・残存率 | 噴霧開始180〜31秒前／$q-q_0$／停止後の超過分が停止直前の何割残っているか |
+| 外気計・ミスト内の計 | 外気の代表とした温湿度計と、ミストを浴びていた温湿度計（§7.7） |
+| 熱抵抗・熱伝達率 | 熱の通しにくさ（m²K/W）と、表面と空気の間の通しやすさ（W/(m²K)）。逆数どうし |
+| 顕熱・潜熱 | 温度を変える熱と、水が蒸発するとき水蒸気と一緒に運ばれる熱 |
+| 熱容量 | 1 m² あたり、温度を 1 K 変えるのに要る熱。「熱をためる器の大きさ」 |
+| 定常・集中定数 | 時間がたっても変わらない状態／厚みのある物の温度を1つの温度で代表させる考え方 |
+| 時定数 | 変化全体の約63％まで進むのにかかる時間（§2.6） |
+| 境界層 | 表面のすぐそばの、空気がほとんど動かない薄い層（§3.3） |
+| 飽和・飽差 | 含める限りの水蒸気を含んだ状態／その空気がまだ受け入れられる水蒸気圧の余裕 |
+| 湿球温度 | 空気に水を蒸発させて飽和させたとき、空気が行き着く温度（§4.3） |
+| エンタルピー | 空気がもつ顕熱と潜熱の合計 |
+| ルイス数 | 空気の中で熱が広がる速さと水蒸気が広がる速さの比。ほぼ1（§5.2） |
+| 交差検証（1日抜き） | 1日を除いた残りの日で係数を決め、除いた日を予測する（§7.8） |
+| RMSE・決定係数 $R^2$ | 予測のずれの典型的な大きさ／平均値を答える予測と比べた当たり具合（§7.9） |
+| モンテカルロ計算・ブートストラップ | 誤差を乱数で与えて計算をくり返す／データを重複を許して選び直す（第10章） |
+| 順位相関 | 値を順位に置き換えて求めた相関。一方向の関係なら直線でなくても捉える |
+
+: 言葉の一覧 {#tbl-terms tbl-colwidths="[24,76]"}
+
+## \focus 根本から：「たまる量」と「流れ」を分ける {#sec-stockflow}
+
+この研究の式の多くは、**たまる量**と、**それを増やしたり減らしたりする流れ**の関係です。
+
+| | たまる量（ストック） | 流れ（フロー） |
+|----------|------------------------------|------------------------------|
+| お金 | 貯金の残高［円］ | 収入・支出［円/月］ |
+| 熱 | たまっている熱［J/m²］ | 熱流束 $q$［W/m² ＝ J/(m²s)］ |
+| 空気の熱 | エンタルピー［J/kg］ | ミストの蒸発では、外との出入りなし |
+| 追加の放熱 | 追加の放熱量［kJ/m²］ | 超過分 $q-q_0$［W/m²］ |
+
+: たまる量と流れ {#tbl-stockflow tbl-colwidths="[16,42,42]"}
+
+決まりごとは3つです。
+
+1. **たまる量の増える速さ ＝ 入る流れ − 出る流れ。** 式では $\dfrac{d(\text{たまる量})}{dt}=\text{入る}-\text{出る}$。熱なら $C\,dT_s/dt=q_{\text{入}}-q$（(A.13)(A.15)）。**微分は流れの差し引きの結果**です。
+2. **流れを時間で足し合わせると、たまる量の変化になる。** 熱流束（W/m²）を秒で積分すると熱の量（J/m²）。論文の「追加の放熱量」は超過分を時間で積分した量です（論文 表3.5）。
+3. **入る ＝ 出る なら、たまる量は変わらない（定常）。** 服の外面はほとんど熱をためないので、第5章の式はすべて「釣り合い」の式です。
+
+**温度は「熱の量」ではなく「熱の濃さ」。** 温度の変化は「入った熱 ÷ 器の大きさ」（$\Delta T=Q/C$）です。同じ熱を入れても、器（熱容量 $C$）が大きいと温度はあまり変わりません。装置の温度が熱流束より遅れて変わるのはこのためです（第6章）。
+
+::: {.callout-caution title="直感でつかむ：J（ジュール）と W（ワット）を取り違えない"}
+J は熱の**量**、W ＝ J/s は熱の**流れの速さ**です（電気の kWh と W の関係と同じ）。$q$［W/m²］は流れ、$C$［J/(m²K)］や追加の放熱量［kJ/m²］は量の側です。式の各項の単位が流れどうしでそろっているかを確かめると、意味を取り違えにくくなります。たとえば $C\,dT_s/dt$ は J/(m²K) × K/s ＝ W/m² で、熱流束と同じ単位です。
+:::
+
+## \focus 根本から：単位を「〜あたり」と読む {#sec-units}
+
+係数のほとんどは「何かの差 1 あたり、どれだけ流れるか」です。単位の「/」を「あたり」と読むと、意味がそのまま分かります。
+
+| 記号 | 単位 | 「〜あたり」で読むと |
+|--------|----------------|------------------------------------|
+| $h$、$h_c$、$h_d$ | W/(m²K) | 温度差 1 K あたり、1 m² から毎秒何 J 流れるか（**通しやすさ**） |
+| $R$ | m²K/W | 1 m² あたり 1 W 流すのに、何 K の温度差が要るか（**通しにくさ**） |
+| $C$ | J/(m²K) | 1 m² あたり、温度を 1 K 変えるのに何 J 要るか（**器の大きさ**） |
+| $\tau=R_{in}C$ | m²K/W × J/(m²K) ＝ s | 時間。器の大きさ × 通しにくさ |
+| $s$ | kPa/K | 温度 1 K あたり、飽和水蒸気圧が何 kPa 増えるか（**曲線の傾き**） |
+| $\gamma$ | kPa/K | 蒸発で空気が 1 K 冷えるあたり、水蒸気圧が何 kPa 上がるか（**両替レート**、§4.5） |
+| $c_p$、$L$ | J/(kg K)、J/kg | 空気 1 kg を 1 K 温める熱、水 1 kg を蒸発させる熱 |
+
+: 単位を「〜あたり」で読む {#tbl-units tbl-colwidths="[16,26,58]"}
+
+**同じ単位どうしの割り算は「倍率」。** $s$ と $\gamma$ はどちらも kPa/K なので、$\varepsilon=s/\gamma$ は単位のない数で、「蒸発の出口が、対流の出口の何倍か」を表します（§4.5）。
+
+## 数学の道具
+
+**微分は変化の速さ。** $dT_s/dt$ は「センサー面温度が1秒あたり何 K 変わるか」（K/s）。30秒で0.5 K 下がれば約 $-0.017$ K/s ＝ $-1$ K/min です。データからは、前後の値の差を時間で割って求めます（中心差分）。
+
+**一次近似。** 曲線 $f$ の近い2点では $f(b)-f(a)\approx f'(c)\,(b-a)$（$c$ は $a$ と $b$ の間）。§5.5 で飽和水蒸気圧の曲線に使います。
+
+**Σ は足し合わせ、∂ は偏微分。** $\sum_i\omega_iq_i=\omega_1q_1+\omega_2q_2+\cdots$。偏微分は、ほかの文字を定数とみなして1つの文字だけで微分すること（§7.9 の切片つきの最小二乗）。
+
+**指数関数 $e^{-x}$。** $e\approx2.718$。$x$ が1増えるごとに約0.368倍になり、0に近づきます。$e^{-t/\tau}$ を $t$ で微分すると、自分の $-1/\tau$ 倍になります：$\dfrac{d}{dt}e^{-t/\tau}=-\dfrac{1}{\tau}e^{-t/\tau}$。
+
+| $x$ | 0 | 0.5 | 0.69 | 1 | 2 | 3 | 5 |
+|----|---:|---:|---:|---:|---:|---:|---:|
+| $e^{-x}$（残っている割合） | 1 | 0.607 | 0.50 | 0.368 | 0.135 | 0.050 | 0.007 |
+| $1-e^{-x}$（進んだ割合） | 0 | 0.393 | 0.50 | 0.632 | 0.865 | 0.950 | 0.993 |
+
+: 指数関数の値 {#tbl-exp tbl-colwidths="[30,10,10,10,10,10,10,10]"}
+
+## \focus 指数と対数の「意味」 {#sec-expmeaning}
+
+計算の規則より、「その数が何を表しているか」をつかむことが大事です。
+
+**① $e^{-t/\tau}$ は「同じ時間ごとに、同じ割合で減る」。** 10秒ごとに残りの差が0.89倍になる減り方を続けると、差は 1 → 0.89 → 0.79 → 0.70 → … と減ります。「毎回、そのときの残りの一定割合が減る」減り方は、いつも指数関数になります（§6.3）。
+
+**② 時定数 $\tau$ は「最初の勢いのまま進んだら、差がなくなる時間」。** $t=0$ での接線は、ちょうど $t=\tau$ で0に届きます（@fig-tau-meaning）。実際は勢いが落ちるので、$t=\tau$ では63％まで。
+
+**③ 半減の時間は $\tau\ln2\approx0.69\,\tau$。** $e^{-t/\tau}=\tfrac12$ の両辺の対数をとると $-t/\tau=-\ln2$。対数は「何倍になったか」から「指数（ここでは時間）」を逆算する道具です。
+
+**④ 指数関数の下の面積は「高さ × 時定数」。** $\int_0^\infty e^{-t/\tau}dt=\tau$。超過分が $\Delta q_0$ から時定数 $\tau$ で減るなら、追加で逃げる熱の合計は $\Delta q_0\,\tau$ です（100 W/m²、90秒なら 9 kJ/m²）。論文の「停止後の残存率を時間で積分すると約2.3分ぶん」（§9.4）は、この考え方の応用です。
+
+| 時定数 $\tau$ | 半分（50％） | 63％ | 95％（$3\tau$） |
+|---:|---:|---:|---:|
+| 65秒 | 45秒 | 65秒 | 195秒（約3分） |
+| 90秒 | 62秒 | 90秒 | 270秒（4.5分） |
+| 110秒 | 76秒 | 110秒 | 330秒（5.5分） |
+
+: 装置の時定数の範囲での目安（$1-e^{-t/\tau}$ から計算） {#tbl-tau tbl-colwidths="[25,25,25,25]"}
+
+::: {#fig-tau-meaning}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11.5cm, height=5.4cm, xmin=0, xmax=5, ymin=0, ymax=1.12,
+  xlabel={時間 $t/\tau$（時間を時定数で割ったもの）}, ylabel={残っている差の割合},
+  xtick={0,0.693,1,2,3,4,5}, xticklabels={0,0.69,1,2,3,4,5},
+  legend style={at={(0.99,0.99)}, anchor=north east, font=\scriptsize}]
+\addplot[domain=0:5, samples=100, draw=none, fill=cteal!14, forget plot] {exp(-x)} \closedcycle;
+\addplot[domain=0:5, samples=100, line width=1.3pt, color=cteal] {exp(-x)};
+\addlegendentry{$e^{-t/\tau}$}
+\addplot[domain=0:1, samples=2, dashed, line width=1.1pt, color=camber] {1-x};
+\addlegendentry{$t=0$ での接線（最初の勢い）}
+\addplot[densely dotted, line width=1pt, color=cblue] coordinates {(0,1) (1,1) (1,0)};
+\addlegendentry{高さ1・幅 $\tau$ の長方形（面積は色の部分と同じ）}
+\addplot[only marks, mark=*, mark size=2.2pt, color=mink, forget plot] coordinates {(1,0.368) (0.693,0.5) (3,0.05)};
+\node[font=\scriptsize, anchor=south west] at (axis cs:1.1,0.39) {$t=\tau$ で 0.368（63\,\% 進んだ）};
+\draw[thin, gray] (axis cs:0.72,0.51) -- (axis cs:1.58,0.57);
+\node[font=\scriptsize, anchor=west] at (axis cs:1.6,0.57) {$t=0.69\tau$ で半分};
+\node[font=\scriptsize, anchor=south west] at (axis cs:3.05,0.06) {$t=3\tau$ で 0.05（95\,\%）};
+\end{axis}
+\end{tikzpicture}
+```
+
+指数関数 $e^{-t/\tau}$ の読み方。最初の勢い（接線）のまま進むと $t=\tau$ で差がなくなるが、実際には勢いが落ちるので63 ％まで。色を付けた曲線の下の面積は、点線の長方形（高さ1・幅 $\tau$）の面積と等しい。
+:::

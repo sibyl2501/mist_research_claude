@@ -1,0 +1,423 @@
+
+# 熱の伝わり方と熱抵抗 {#sec-heat}
+
+::: {.callout-note title="この章で答える問い（論文 2-1節・付録A-1）"}
+- 熱はどんな道筋で移るのか。なぜ式はどれも「差 × 通しやすさ」の形になるのか。
+- 服の**内側**で測った熱流束と温度から、服の**外側**の変化がなぜ分かるのか。
+
+**先に結論**：伝導・対流・放射は「温度の差」が熱を押し出し、どれも熱抵抗として回路に入れられる。蒸発だけは「湿り気の差」が押し出すので、そのままでは回路に入らない（第5章で温度の差に直す）。センサーの位置で回路を内側と外側に分けると、外側が熱を逃がしやすくなったとき「$q$ が増え、$T_s$ が下がる」ことが式 (A.3) から分かる。
+:::
+
+## 熱流束と熱抵抗
+
+熱流束 $q$ は、1 m² の面を1秒間に通る熱の量（W/m²）です。この研究では、センサー面を**容器側（体側）から外へ向かう向きを正**とします。熱は温度の高い方から低い方へ流れるので、容器側（約36 ℃）から外へ流れるのが普通の向きです。
+
+熱の流れは、電気回路と同じ形で書けます（@tbl-ohm）。この対応を使うと、層を順に通る熱を「抵抗の直列」として扱えます。
+
+| 電気 | 熱 | このノートの記号 |
+|----------------|----------------|------------------------------|
+| 電圧（電位の差） | 温度の差 | $T_{in}-T_s$、$T_s-T_{wb}$ など |
+| 電流 | 熱流束 | $q$ |
+| 電気抵抗 | 熱抵抗 | $R_{in}$、$R_{cl}$、$1/h_c$ |
+| コンデンサー | 熱容量 | $C$（第6章） |
+
+: 電気回路と熱の対応 {#tbl-ohm tbl-colwidths="[28,28,44]"}
+
+## 伝導：フーリエの法則から熱抵抗へ {#sec-conduction}
+
+固体や静止した空気の中を伝わる熱は、温度の勾配（1 m あたりの温度の変わり方）に比例します（フーリエの法則）。
+
+$$
+q=-k\,\frac{dT}{dx}\tag{A.1}
+$$
+
+$k$ は熱伝導率（W/(m K)）、マイナスは「温度が下がる向きに熱が流れる」ことを表します。厚さ $d$ の平らな層を、熱が定常に通る場合を1行ずつ追います。
+
+$$
+\begin{aligned}
+&\text{層の中で熱が生まれず、たまりもしない} &&\Rightarrow\ q\ \text{はどの深さでも同じ}\\
+&q=-k\,dT/dx\ \text{が一定} &&\Rightarrow\ dT/dx\ \text{が一定（温度は直線で変わる）}\\
+&dT/dx=-(T_i-T_o)/d &&\text{体側の面 }T_i\text{ から外側の面 }T_o\text{ まで直線}
+\end{aligned}
+$$
+
+$$
+q=\frac{T_i-T_o}{R},\qquad R=\frac{d}{k}\tag{A.2}
+$$
+
+$R$ が1 m² あたりの熱抵抗（m²K/W）です。**熱が何枚かの層を順に通るとき**、定常ではどの層も同じ $q$ が通り、各層の温度差は $qR_i$ です。全体の温度差は各層の温度差の和なので、全体の熱抵抗は $\sum_iR_i$（足し算）になります。建築の壁の熱貫流と同じ考え方です。
+
+| 層・量 | 熱抵抗［m²K/W］ | 出典・計算 |
+|------------------------------|----------:|------------------------------|
+| 厚さ2 mm のプラスチック壁（$k=0.15$） | 0.013 | 論文 4-6節(2) |
+| 厚さ1 mm の静止した空気（$k=0.026$） | 0.038 | $0.001/0.026$（説明用） |
+| 容器側 $R_{in}$（屋外データ／室内の段差） | 0.019〜0.037／0.024〜0.048 | 論文 表4.5、4-6節(2) |
+| 服 $R_{cl}$（作業服素材とその内側の空気層） | 0.04〜0.07 | 論文 5-2節の見積もり |
+| 参考：衣服の熱抵抗の単位 1 clo | 0.155 | 論文 5-2節 |
+
+: 熱抵抗の大きさの目安 {#tbl-rvalues tbl-colwidths="[44,26,30]"}
+
+1 mm の静止した空気でも、2 mm のプラスチックの約3倍の熱抵抗があります。服の熱抵抗の大部分は、繊維そのものより、繊維の間や服と体の間に閉じ込められた空気によるものです。
+
+## センサーの位置で回路を2つに分ける {#sec-split}
+
+センサーの位置で、熱の通り道を温水側（熱抵抗 $R_{in}$）と外側（熱抵抗 $R_o$、外側の基準の温度 $T_o$）に分けます。定常では、両側を同じ $q$ が通ります。
+
+$$
+q=\frac{T_{in}-T_s}{R_{in}}=\frac{T_s-T_o}{R_o}\tag{A.3}
+$$
+
+これを $T_s$ について解きます。
+
+$$
+\begin{aligned}
+R_o\,(T_{in}-T_s)&=R_{in}\,(T_s-T_o) &&\text{両辺に }R_{in}R_o\text{ を掛けた}\\
+T_s\,(R_{in}+R_o)&=R_o\,T_{in}+R_{in}\,T_o &&T_s\text{ の項を左に集めた}\\
+T_s&=\frac{R_o\,T_{in}+R_{in}\,T_o}{R_{in}+R_o},\qquad q=\frac{T_{in}-T_o}{R_{in}+R_o} &&q\text{ は全体の温度差 ÷ 全体の熱抵抗}
+\end{aligned}
+$$
+
+**読み方。** 外側が熱を逃がしやすくなる（$R_o$ が小さくなる、または $T_o$ が下がる）と、$q$ は増え、$T_s$ は下がります。ミストを当てると熱流束が増えてセンサー温度が下がるのは、この関係によります。外側に何が入るかで、2つの式が出てきます。
+
+- **乾いた服**：$R_o=R_{cl}+1/h_c$、$T_o=T_a$。これが気温の式です。
+
+$$
+q=h_d\,(T_s-T_a),\qquad h_d=\frac{1}{R_{cl}+1/h_c}\tag{2.1}
+$$
+
+- **濡れた服**：$R_o=R_{cl}+1/\{h_c(1+\varepsilon)\}$、$T_o=T_{wb}$。これが湿球温度の式 (2.2) で、なぜこうなるかが第5章の主題です。
+
+::: {.callout-tip title="数値で確かめる：乾いた服と濡れた服（説明用の値）"}
+$T_{in}=36$ ℃、$R_{in}=0.030$、$R_{cl}=0.05$、$h_c=10$ とします。
+
+- **乾いた服**（$T_a=31$ ℃）：$R_o=0.05+0.10=0.15$。$q=(36-31)/(0.03+0.15)=27.8$ W/m²、$T_s=36-0.03\times27.8=35.2$ ℃。
+- **濡れた服**（$T_{wb}=22$ ℃、$\varepsilon=2.4$）：$R_o=0.05+1/34=0.079$。$q=(36-22)/(0.03+0.079)=128$ W/m²、$T_s=36-0.03\times128=32.2$ ℃。
+
+外側の熱抵抗が約半分になり、基準の温度が9 K 下がったことで、$q$ は約4.6倍になり、$T_s$ は約3 K 下がりました。実験の前側の応答（噴霧前約30 W/m² から100〜200 W/m²、論文 4-1節）と同じ程度の大きさです。
+:::
+
+## 対流と境界層 {#sec-convection}
+
+表面から空気へ風が熱を運ぶのが**対流**です。表面の温度を $T_w$、気温を $T_a$ とすると、$q=h_c\,(T_w-T_a)$ と書きます（ニュートンの冷却の法則）。$h_c$ が対流熱伝達率で、$1/h_c$ は「表面から空気まで」の熱抵抗として、ほかの熱抵抗と直列に足せます。
+
+表面のすぐそばには、空気がほとんど動かない薄い層（**境界層**）があります。熱はこの層を主に分子の動き（伝導）で横切るので、層の厚さを $\delta$ とすると $h_c\approx k_{air}/\delta$ です。風が強いほど境界層は薄くなり、$h_c$ は大きくなります（@fig-boundary）。論文では、ファンの風が当たる面の $h_c$ を10〜25 W/(m²K) 程度と仮定しています（論文 5-2節）。これは境界層の厚さ約1〜2.6 mm に当たります。
+
+::: {#fig-boundary}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=10cm, height=5.2cm, xmin=0, xmax=6, ymin=24, ymax=31,
+  xlabel={表面からの距離 [mm]}, ylabel={空気の温度 [℃]}, clip=false,
+  legend style={at={(0.98,0.97)}, anchor=north east}]
+\addplot[domain=0:6, samples=100, line width=1.3pt, color=cteal] {25+5*exp(-x/2.6)};
+\addlegendentry{弱い風（$\delta=2.6$ mm、$h_c\approx10$）}
+\addplot[domain=0:6, samples=100, line width=1.3pt, color=cblue] {25+5*exp(-x/1.0)};
+\addlegendentry{強い風（$\delta=1.0$ mm、$h_c\approx26$）}
+\addplot[domain=0:2.6, samples=2, dashed, color=minksub] {30-5/2.6*x};
+\addplot[domain=0:1.0, samples=2, dashed, color=minksub] {30-5*x};
+\addplot[only marks, mark=*, mark size=1.8pt, color=mink] coordinates {(2.6,25) (1.0,25)};
+\node[font=\scriptsize, anchor=north] at (axis cs:2.6,24.95) {$\delta=2.6$};
+\node[font=\scriptsize, anchor=north] at (axis cs:1.0,24.95) {$\delta=1.0$};
+\draw[dotted, color=minksub] (axis cs:0,25) -- (axis cs:6,25);
+\node[font=\scriptsize, anchor=north east, text=minksub] at (axis cs:6,24.95) {気温 25 ℃};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.08,30.4) {表面 30 ℃};
+\end{axis}
+\end{tikzpicture}
+```
+
+表面のすぐそばの空気の温度（模式図）。破線は、表面での温度の傾きをまっすぐ延ばした線で、気温に届くまでの距離が境界層の厚さ $\delta$ の目安。傾きが急なほど、表面から空気へ流れる熱 $k_{air}\times$（傾き）は大きい。
+:::
+
+::: {.callout-caution title="直感でつかむ：境界層は「表面にはりついた薄い毛布」"}
+動かない空気は熱をよく遮ります（@tbl-rvalues）。風はこの毛布を薄くはぎ取る働きをします。同じ境界層を、水蒸気も分子の動きで横切ります。そのため、風は熱と水蒸気を**同じ割合で**運びやすくします。これが第5章の「ルイスの関係」の直感的な中身です。
+:::
+
+## 放射と日射（論文では $h$ と誤差に含めた） {#sec-radiation}
+
+表面と周りの物（地面・空・建物）の間では、放射でも熱が移ります。放射率を $e$ とすると $q_{rad}=e\,\sigma\,(T^4-T_r^4)$ で（温度は絶対温度）、温度差が小さければ $q_{rad}\approx h_r\,(T-T_r)$、$h_r=4e\sigma T_m^3\approx5.5$ W/(m²K) と直線で近似できます（$e=0.9$、$T_m=300$ K）。周りの物の温度 $T_r$ は測っていないので、論文では放射を $h$ と誤差に含めて扱いました（論文 2-1節、2-3節の仮定4）。
+
+**日射**は、服の外面に吸収されると外面を温め、体側から外へ出る熱流束を減らします。実験地点では日射を測っていないので、気象庁の全天日射量を参考に、日射の項を足した式 (C.3) を別に調べました（§11.4）。
+
+## 蒸発と潜熱 {#sec-latent}
+
+水が蒸発するとき、水1 kg あたり $L=2.45\times10^6$ J の熱（**蒸発潜熱**）を周りから奪い、水蒸気と一緒に運び去ります。これは非常に大きな値で、水1 g を蒸発させる熱で、水585 g を1 K 温められます（@fig-latent）。
+
+::: {#fig-latent}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\small,scale=0.92]
+\fill[camber] (0,0) rectangle (0.13,-0.13);
+\node[anchor=north, align=center, font=\footnotesize] at (0.08,-0.35) {水 1 g を\\蒸発させる};
+\node[font=\Large] at (1.35,-1.8) {＝};
+\foreach \i in {0,...,584}{
+  \pgfmathtruncatemacro\c{mod(\i,30)}
+  \pgfmathtruncatemacro\r{div(\i,30)}
+  \fill[cteal] (2.3+\c*0.2,-\r*0.2) rectangle ++(0.13,-0.13);
+}
+\node[anchor=north, font=\footnotesize] at (5.25,-4.05) {水 585 g を 1 K 温める（1マス＝1 g）};
+\node[anchor=south, font=\footnotesize\bfseries] at (5.25,0.2) {どちらも同じ熱（約2,450 J）};
+\end{tikzpicture}
+```
+
+蒸発に要る熱の大きさ。左の1マスの水を蒸発させる熱で、右の585マスの水を1 K 温められる（$2450/4.19\approx585$）。
+:::
+
+::: {.callout-tip title="数値で確かめる：熱流束を蒸発の量に直す"}
+1 W/m² の熱を蒸発だけで運ぶには、1 m² あたり毎秒 $1/(2.45\times10^6)$ kg、1時間で約1.47 g の水が蒸発すればよい計算です。前側の増加 $\Delta q\approx93$ W/m² は、1 m² あたり1時間に約137 g（1分に約2.3 g）の蒸発に当たります。ただし、論文は蒸発した水の量を測っていません。服の外側で蒸発した熱のすべてが体側の冷却に使われるわけでもありません（§9.3）。
+:::
+
+## 4つの経路のまとめ {#sec-paths}
+
+::: {#fig-paths}
+```{=latex}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+\fill[mamber!12] (0,-1.9) rectangle (2.2,2.4);
+\fill[gray!12] (2.3,-1.9) rectangle (4.6,2.4);
+\draw[line width=2pt, color=mink] (2.25,-1.9) -- (2.25,2.4);
+\draw[line width=2.4pt, color=cblue] (4.65,-1.9) -- (4.65,2.4);
+\node[align=center] at (1.1,2.05) {\textbf{容器側}\\（温水）};
+\node[align=center] at (3.45,2.05) {\textbf{服}\\（素材＋空気層）};
+\node[align=center, anchor=north] at (2.25,-1.95) {センサー面\\$T_s$};
+\node[align=center, anchor=north] at (4.65,-1.95) {濡れた外面\\$T_w$};
+\node[anchor=west] at (4.8,2.75) {\textbf{外気}（$T_a$、$x_a$）・\textbf{周りの物}（$T_r$）};
+\draw[->, line width=1.4pt, color=cteal] (0.4,0) -- (4.5,0);
+\node[anchor=south, align=center] at (3.45,0.08) {伝導\\$\dfrac{T_s-T_w}{R_{cl}}$};
+\node[anchor=north] at (1.1,-0.1) {熱流束 $q$};
+\draw[->, line width=1.4pt, color=cteal] (4.8,0.9) -- (7.2,0.9);
+\node[anchor=west] at (7.3,0.9) {対流 $h_c\,(T_w-T_a)$};
+\draw[->, line width=1.4pt, color=cteal, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, post length=4pt}] (4.8,-0.4) -- (7.2,-0.4);
+\node[anchor=west] at (7.3,-0.4) {放射 $h_r\,(T_w-T_r)$（論文では $h$ と誤差に含める）};
+\draw[->, line width=1.4pt, color=camber, dashed] (4.8,1.6) -- (7.2,1.75);
+\node[anchor=west] at (7.3,1.6) {蒸発 $\dfrac{h_cL}{c_p}\,\{x_s(T_w)-x_a\}$};
+\draw[<-, line width=1.4pt, color=cblue, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, pre length=4pt}] (4.8,-1.4) -- (7.2,-1.4);
+\node[anchor=west] at (7.3,-1.4) {日射 $\alpha G$（入ってくる。§11.4）};
+\end{tikzpicture}
+```
+
+濡れた服のまわりの熱の経路（模式図）。矢印は式の値が正のときの向き。伝導・対流・放射は温度の差で、蒸発（破線）だけは湿り気（絶対湿度）の差で熱を押し出す。
+:::
+
+| 経路 | 熱を押し出すもの | 式 | 論文での扱い |
+|----------|----------------|------------------------|------------------------|
+| 伝導（服の中） | 温度の差 | $(T_s-T_w)/R_{cl}$ | (A.2)。熱抵抗 $R_{cl}$ |
+| 対流（外面→空気） | 温度の差 | $h_c(T_w-T_a)$ | (A.9) の第1項。熱抵抗 $1/h_c$ |
+| 放射・日射 | 温度の差・日射 | $h_r(T_w-T_r)$、$\alpha G$ | $h$ と誤差に含める。日射は (C.3) |
+| 蒸発（外面→空気） | **湿り気の差** | $\dfrac{h_cL}{c_p}\{x_s(T_w)-x_a\}$ | (A.9) の第2項。第5章で温度の差に直す |
+
+: 熱の4つの経路 {#tbl-paths tbl-colwidths="[18,18,30,34]"}
+
+# 湿り空気と湿球温度 {#sec-moist}
+
+::: {.callout-note title="この章で答える問い（論文 2-2節(1)(2)・付録A-2・A-3）"}
+- 湿球温度とは何か。外気の気温と湿度から、どう計算したのか。
+- ミストで空気を冷やしても、なぜ湿球温度は変わらないのか。
+- 蒸発による倍率 $\varepsilon=s/\gamma$ は、何を表しているのか。
+
+**先に結論**：湿球温度は「空気に水を蒸発させて飽和させたとき、空気が行き着く温度」。蒸発で空気が失う顕熱と、水蒸気として増える潜熱が等しいので、ミストで冷えた空気も同じ湿球温度を保つ。だから、ミストで空気は湿球温度より下に冷やせない。$\varepsilon$ は、湿り気の差を温度の差に両替したときの「蒸発の出口の広さ」で、実験日には1.7〜3.2だった。
+:::
+
+## 飽和水蒸気圧 {#sec-psat}
+
+空気は、乾き空気と水蒸気の混合物です。大気圧 $p$ は、乾き空気の分圧と水蒸気圧 $p_v$ の和です。温度 $T$ の空気が含める水蒸気には上限があり、そのときの水蒸気圧を**飽和水蒸気圧** $p_{sat}(T)$ と言います。論文では次の近似式を使いました（$T$ は ℃、$p_{sat}$ は kPa）。
+
+$$
+p_{sat}(T)=0.61094\,\exp\!\left(\frac{17.625\,T}{T+243.04}\right)\tag{A.4}
+$$
+
+$p_{sat}$ は温度とともに急に増えます（20 ℃で2.34 kPa、30 ℃で4.24 kPa）。曲線の傾き $s=dp_{sat}/dT$ は、(A.4) を微分すると $s=p_{sat}(T)\cdot\dfrac{17.625\times243.04}{(T+243.04)^2}$ で、20 ℃で約0.14 kPa/K、30 ℃で約0.24 kPa/K です。**温度が高いほど傾きが大きい**ことが、後で「蒸し暑い日ほど $\varepsilon$ が大きい」につながります。
+
+## 相対湿度・絶対湿度・飽差 {#sec-humidity}
+
+$$
+\varphi=\frac{p_v}{p_{sat}(T_a)},\qquad x=0.622\,\frac{p_v}{p-p_v}\tag{A.5}
+$$
+
+相対湿度 $\varphi$ は「上限の何割の水蒸気を含んでいるか」、絶対湿度 $x$ は「乾き空気1 kg あたりの水蒸気の質量」です。0.622は水と乾き空気の分子量の比（$18/29$）です。水が蒸発しても乾き空気の量は変わらないので、「乾き空気1 kg あたり」で数えると、増えた水蒸気をそのまま足し引きできます。**飽差** $p_{sat}(T_a)-p_v$ は、その空気がまだ受け入れられる水蒸気圧の余裕です。
+
+同じ量の水蒸気を含む空気でも、温度が下がると相対湿度は上がります（@fig-rh-wb の左）。**相対湿度だけでは、その空気がどれだけ水を蒸発させられるかは決まりません。** 気温と湿度の両方をまとめた1つの温度が、次の湿球温度です。
+
+::: {.callout-tip title="数値で確かめる：32 ℃・相対湿度40 ％の空気（説明用）"}
+$p_{sat}(32)=4.75$ kPa なので $p_v=0.40\times4.75=1.90$ kPa。絶対湿度は $x=0.622\times1.90/(101.3-1.90)=0.0119$ kg/kg ＝ 11.9 g/kg。飽差は $4.75-1.90=2.85$ kPa。水蒸気の量を変えずに冷やすと、$p_{sat}=1.90$ kPa になる16.7 ℃（露点）で飽和します。
+:::
+
+## 湿球温度 {#sec-wetbulb}
+
+外との熱のやりとりなしに空気へ水を蒸発させると、空気が失う顕熱は、水の蒸発に使われる潜熱と等しくなります。乾き空気1 kg あたりで書くと、
+
+$$
+c_p\,(T_a-T_{wb})=L\,\{x_s(T_{wb})-x_a\}\tag{A.6}
+$$
+
+左辺は「空気が $T_{wb}$ まで冷えるときに出す顕熱」、右辺は「飽和するまでに蒸発した水の潜熱」です。この式を満たす $T_{wb}$ が湿球温度（厳密には断熱飽和温度）です。風を当てた湿球温度計の読みも、空気と水の組み合わせでは、ほぼこの温度になります。(A.6) は $T_{wb}$ について直接は解けないので、試す $T_{wb}$ を動かして両辺が等しくなる所を探します（@fig-rh-wb の右）。
+
+::: {#fig-rh-wb}
+```{=latex}
+\centering
+\begin{minipage}[t]{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=8.2cm, height=5.6cm, xmin=10, xmax=36, ymin=0, ymax=6.4,
+  xlabel={温度 $T$ [℃]}, ylabel={水蒸気圧 [kPa]}, clip=false,
+  legend style={at={(0.03,0.97)}, anchor=north west, font=\scriptsize}]
+\addplot[domain=10:36, samples=80, line width=1.3pt, color=cteal] {0.61094*exp(17.625*x/(x+243.04))};
+\addlegendentry{飽和水蒸気圧 $p_{sat}(T)$}
+\addplot[domain=10:36, samples=2, dashed, line width=1.1pt, color=camber] {1.90};
+\addlegendentry{この空気の $p_v=1.90$ kPa}
+\addplot[only marks, mark=*, mark size=2.1pt, color=mink] coordinates {(32,1.90) (24,1.90) (16.72,1.90)};
+\draw[<->, line width=.8pt, color=mink] (axis cs:32.6,1.95) -- (axis cs:32.6,4.70);
+\node[font=\scriptsize, anchor=west, align=left] at (axis cs:32.8,3.3) {飽差\\2.85};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:32,1.75) {32 ℃\\40 ％};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:24,1.75) {24 ℃に\\冷やすと64 ％};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:16.72,1.75) {露点16.7 ℃\\100 ％};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=8.2cm, height=5.6cm, xmin=18, xmax=25, ymin=4, ymax=22,
+  xlabel={試す湿球温度 $T_{wb}$ [℃]}, ylabel={温度に換算した値 [K]},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize}]
+\addplot[line width=1.3pt, color=cblue] coordinates {(18,14) (25,7)};
+\addlegendentry{左辺 $T_a-T_{wb}$}
+\addplot[line width=1.3pt, dashed, color=cteal] coordinates {(18,2.484) (18.4,3.3) (18.8,4.135) (19.2,4.99) (19.6,5.865) (20,6.759) (20.4,7.675) (20.8,8.612) (21.2,9.57) (21.6,10.55) (22,11.55) (22.4,12.58) (22.8,13.63) (23.2,14.7) (23.6,15.8) (24,16.92) (24.4,18.07) (24.8,19.25) (25,19.84)};
+\addlegendentry{右辺 $\frac{L}{c_p}\{x_s(T_{wb})-x_a\}$}
+\addplot[only marks, mark=*, mark size=2.5pt, color=mink] coordinates {(21.557,10.443)};
+\draw[dotted, color=minksub] (axis cs:21.557,4) -- (axis cs:21.557,10.443);
+\node[font=\scriptsize, anchor=south west] at (axis cs:21.6,4.1) {交点 $T_{wb}\approx21.6$ ℃};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+```
+
+32 ℃・40 ％の空気（説明用）。左：水蒸気の量を変えずに温度だけ下げると、相対湿度は上がる。右：湿球温度を、式 (A.6) の両辺の交点として求める（このノートで計算）。
+:::
+
+実際の解析では、気温 $T_a$［℃］と相対湿度 $\varphi$［％］から湿球温度を直接求める Stull の近似式を使いました（論文 3-5節、付録A-2(3)）。
+
+$$
+\begin{aligned}
+T_{wb}={}&T_a\arctan\!\left[0.151977\,(\varphi+8.313659)^{1/2}\right]+\arctan(T_a+\varphi)-\arctan(\varphi-1.676331)\\
+&+0.00391838\,\varphi^{3/2}\arctan(0.023101\,\varphi)-4.686035
+\end{aligned}\tag{A.7}
+$$
+
+この式は標準的な海面気圧で作られ、相対湿度5〜99 ％・気温 $-20$〜50 ℃で使えます。誤差は $-1$〜+0.65 ℃、平均絶対誤差は0.3 ℃未満とされています。実験日の外気（28.4〜34.9 ℃、23〜56 ％）はこの範囲に入ります。32 ℃・40 ％では Stull の式は22.1 ℃で、(A.6) の交点（21.6 ℃）との差はこの誤差の範囲です。
+
+::: {.callout-warning title="湿球温度の確かさ（論文 3-5節）"}
+- 現地の気圧で (A.6) を厳密に解くと、湿球温度は平均0.38 K 低くなったが、結論は変わらなかった。
+- 気象庁（大阪）の気温・湿度から求めた湿球温度と比べると、外気計の方が平均0.46 K 低く（標準偏差0.75 K、33回）、おおむね一致した。
+- これらから、湿球温度の不確かさは**約1 K** と見積もった。前側の $T_s-T_{wb}$（噴霧前で6.2〜17.8 K）に対して1割前後です（論文 表B.1）。
+:::
+
+## ミストで空気が冷えても、湿球温度は変わらない {#sec-mistwb}
+
+ミストの水滴が空気中で蒸発するときも、外との熱のやりとりはほぼありません。気温の変化を $\Delta T_a$、絶対湿度の変化を $\Delta x$ とすると、
+
+$$
+c_p\,\Delta T_a+L\,\Delta x=0\tag{A.8}
+$$
+
+つまり、空気のエンタルピー（顕熱と潜熱の和）は変わりません。一方、湿球温度は「この空気を断熱的に飽和させたら行き着く温度」でした（(A.6)）。ミストで途中まで水が蒸発した空気は、断熱飽和の道筋の**途中**にいます。そこからさらに飽和まで蒸発させても、元の空気から飽和させた場合と**同じ終点**に行き着きます。だから途中の状態の湿球温度は、元の空気と同じです（@fig-psychro の矢印）。
+
+::: {.callout-tip title="数値で確かめる：両替レートと9/19の例"}
+(A.8) から $\Delta x=-c_p\Delta T_a/L$。空気が1 K 冷えるごとに、絶対湿度は $1006/(2.45\times10^6)=0.41$ g/kg 増えます。逆に言えば、**1 g/kg の水蒸気 ≈ 2.4 K の温度**です。
+
+9/19 第4回では、ミストを浴びた温湿度計の気温が約31 ℃から約24 ℃に、約7 K 下がりました（論文 4-1節）。このとき絶対湿度は約2.9 g/kg 増え、相対湿度は約8割まで上がる計算です（実測の噴霧中の最大値は中央値86 ％）。それでも湿球温度は外気と同じ約21.9 ℃のままです。実測でも、ミストを浴びた空気と外気の湿球温度の差は、平均 +0.29 K（標準偏差0.54 K、最大1.52 K）でした（論文 4-2節(1)、§8.3）。
+:::
+
+::: {#fig-psychro}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=7cm,
+  xmin=14, xmax=36, ymin=0, ymax=30,
+  xlabel={気温 $T$ [℃]}, ylabel={絶対湿度 $x$ [g/kg]},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\small},
+  grid=major, grid style={line width=.2pt, draw=gray!25},
+  declare function={ps(\t)=0.61094*exp(17.625*\t/(\t+243.04)); xs(\t)=622*ps(\t)/(101.325-ps(\t));},
+  legend style={font=\footnotesize, draw=none, fill=white, fill opacity=0.9, text opacity=1, at={(0.02,0.98)}, anchor=north west},
+  legend cell align=left,
+]
+\addplot[domain=14:31.5, samples=80, line width=1.4pt, color=mteal] {xs(x)};
+\addlegendentry{飽和（相対湿度100 ％）}
+\addplot[domain=16:36, samples=2, dashed, color=mblue, line width=0.8pt] {xs(16)-0.41061*(x-16)};
+\addlegendentry{湿球温度が一定の線（右端の数字）}
+\addplot[only marks, mark=*, mark size=1.9pt, color=crose] coordinates {(34.5,17.8) (34.4,19.3) (34.5,18.3) (32.8,12.4) (30.4,12.5) (28.8,5.8) (28.7,9.7)};
+\addlegendentry{実験日の外気（論文 表A.1）}
+\addplot[only marks, mark=o, mark size=2.3pt, color=crose, line width=0.9pt] coordinates {(28.75,17.2)};
+\addlegendentry{9/26（解析外の確認日）}
+\addplot[domain=20:36, samples=2, dashed, color=mblue, line width=0.8pt, forget plot] {xs(20)-0.41061*(x-20)};
+\addplot[domain=24:36, samples=2, dashed, color=mblue, line width=0.8pt, forget plot] {xs(24)-0.41061*(x-24)};
+\addplot[domain=28:36, samples=2, dashed, color=mblue, line width=0.8pt, forget plot] {xs(28)-0.41061*(x-28)};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,3.4) {16};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,8.4) {20};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,14.2) {24};
+\node[font=\scriptsize, text=mblue, anchor=south west] at (axis cs:35.2,21.0) {28 ℃};
+\draw[-{Stealth[length=3mm]}, line width=1.4pt, color=mamber] (axis cs:32,11.88) -- (axis cs:26,14.35);
+\draw[densely dashed, line width=0.9pt, color=mamber] (axis cs:26,14.35) -- (axis cs:21.6,16.17);
+\fill[mamber] (axis cs:32,11.88) circle (2.2pt);
+\fill[mamber] (axis cs:21.6,16.17) circle (2.2pt);
+\node[font=\scriptsize, text=mamber, anchor=north, align=center] at (axis cs:31.2,11.3) {例：32 ℃・40 ％\\（湿球温度 約21.6 ℃）};
+\node[font=\scriptsize, text=mamber, anchor=south east, align=right] at (axis cs:21.4,16.6) {ここより下には\\冷やせない};
+\node[font=\scriptsize, text=mamber, anchor=south, rotate=-12] at (axis cs:28.4,13.5) {ミストの蒸発で動く向き};
+\node[font=\scriptsize, text=crose, anchor=south] at (axis cs:34.5,19.6) {8月の3日};
+\node[font=\scriptsize, text=crose, anchor=north] at (axis cs:28.8,5.5) {9/22};
+\node[font=\scriptsize, text=crose, anchor=south east] at (axis cs:28.6,17.4) {9/26};
+\end{axis}
+\end{tikzpicture}
+```
+
+簡易湿り空気線図（式 (A.4)〜(A.6) からこのノートで計算）。破線は湿球温度が一定の線。ミストが蒸発すると、空気の状態は湿球温度一定の線に沿って左上へ動き、飽和の曲線にぶつかる湿球温度が冷やせる下限になる。点は実験日の外気（気温と相対湿度の中央値から計算）。7日間で湿球温度は約16〜27 ℃と10 K 以上違い、9/26 は気温が低いのに湿った空気だった。
+:::
+
+## 両替レート $\gamma$ と、蒸発の倍率 $\varepsilon$ {#sec-gamma}
+
+(A.6) の絶対湿度を、$x\approx0.622\,p_v/p$（$p_v\ll p$ のとき）で水蒸気圧に直します。
+
+$$
+\begin{aligned}
+c_p\,(T_a-T_{wb})&=L\cdot\frac{0.622}{p}\,\{p_{sat}(T_{wb})-p_v\} &&x_s-x_a\text{ を水蒸気圧の差に直した}\\
+p_{sat}(T_{wb})-p_v&=\gamma\,(T_a-T_{wb}) &&\text{両辺を }0.622L/p\text{ で割った}\\
+\gamma&=\frac{c_p\,p}{0.622\,L}=\frac{1006\times101.3}{0.622\times2.45\times10^6}\approx0.067\ \text{kPa/K} &&\text{乾湿計定数}
+\end{aligned}
+$$
+
+**$\gamma$（乾湿計定数）は「空気が1 K 冷えるあたり、水蒸気圧が何 kPa 上がるか」という両替レート**です。乾いた温度計と濡れた温度計の読みから湿度を求める乾湿計は、この式 $p_v=p_{sat}(T_{wb})-\gamma\,(T_a-T_{wb})$ を使っています。
+
+濡れた面では、面の温度が湿球温度より $\Delta T$ 高いと、面のすぐそばの飽和水蒸気圧は約 $s\,\Delta T$ 高くなります（$s$ は曲線の傾き）。この水蒸気圧の差を $\gamma$ で温度に両替すると、$(s/\gamma)\,\Delta T$ ぶんの「蒸発の押し」になります。
+
+$$
+\varepsilon=\frac{s}{\gamma}\quad\text{＝ 面の温度が1 K 高いとき、蒸発の出口が対流の出口の何倍の熱を運ぶか}
+$$
+
+$s$ は温度が高いほど大きいので、$\varepsilon$ も温度とともに増えます（@fig-eps）。実験日の湿球温度（16.0〜27.2 ℃）では $\varepsilon=1.7$〜3.2 で、**濡れた面では蒸発の経路が対流の約2〜3倍の熱を運び、熱伝達は合わせて $1+\varepsilon=2.7$〜4.2倍**になります（論文 2-2節(3)、表A.1）。
+
+::: {#fig-eps}
+```{=latex}
+\centering
+\begin{tikzpicture}
+\begin{axis}[mstyle, width=11cm, height=5.4cm, xmin=10, xmax=32, ymin=0, ymax=4.3,
+  xlabel={湿球温度 $T_{wb}$ [℃]}, ylabel={$\varepsilon=s/\gamma$（蒸発 ÷ 対流）},
+  legend style={at={(0.02,0.98)}, anchor=north west}]
+\fill[mamber!10] (axis cs:15.8,0) rectangle (axis cs:27.2,4.3);
+\addplot[line width=1.3pt, color=cteal] coordinates {(10,1.226) (11,1.3) (12,1.378) (13,1.46) (14,1.547) (15,1.637) (16,1.732) (17,1.831) (18,1.936) (19,2.045) (20,2.16) (21,2.28) (22,2.405) (23,2.537) (24,2.674) (25,2.818) (26,2.969) (27,3.126) (28,3.289) (29,3.461) (30,3.639) (31,3.826) (32,4.02)};
+\addlegendentry{$\varepsilon$（式 (A.4) と $\gamma=0.067$ から計算）}
+\addplot[only marks, mark=*, mark size=2.4pt, color=camber] coordinates {(16,1.73) (19.3,2.08) (21.9,2.39) (22.7,2.5) (26.5,3.05) (26.7,3.08) (27.2,3.16)};
+\addlegendentry{実験日（論文 表A.1）}
+\node[font=\scriptsize, anchor=north west] at (axis cs:16.0,1.7) {9/22};
+\node[font=\scriptsize, anchor=north west] at (axis cs:19.3,2.05) {9/27};
+\node[font=\scriptsize, anchor=south east] at (axis cs:21.9,2.42) {9/19};
+\node[font=\scriptsize, anchor=north west] at (axis cs:22.7,2.47) {9/6};
+\node[font=\scriptsize, anchor=south east] at (axis cs:26.4,3.12) {8/18・8/22・8/1};
+\node[font=\scriptsize, text=mamber, anchor=south] at (axis cs:21.5,0.1) {実験日の湿球温度の範囲};
+\end{axis}
+\end{tikzpicture}
+```
+
+蒸発の倍率 $\varepsilon$ と湿球温度の関係。湿球温度が高い（蒸し暑い）ほど $\varepsilon$ は大きい。帯は実験日の湿球温度の範囲。
+:::
+
+::: {.callout-caution title="直感でつかむ：「両替」の意味"}
+熱を押し出す力には、温度の差（顕熱）と湿り気の差（潜熱）の2つの通貨があります。$\gamma$ は「湿り気（水蒸気圧）1 kPa は温度何 K ぶんか」の両替レート（1 K ↔ 0.067 kPa）、$s$ は濡れた面で「温度1 K の差が、水蒸気圧何 kPa の差を生むか」です。両方を使うと、蒸発の押しを温度の通貨で $\varepsilon$ 倍と数えられます。両替して同じ通貨にそろえたから、第5章で「対流＋蒸発」を1本の熱抵抗 $1/\{h_c(1+\varepsilon)\}$ にまとめられるのです。
+:::
